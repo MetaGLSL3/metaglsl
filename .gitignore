@@ -1,7 +1,17 @@
-# Secrets et données privées de l'admin : ne jamais publier
+# Private admin data: never publish
 data/config.json
+data/drafts.json
+data/sessions.json
+data/stats.json
 data/backups/
+data/history/
+data/logs/
+*.tmp
+.env
+.env.*
 
 node_modules/
+test-results/
+playwright-report/
 .DS_Store
 Thumbs.db

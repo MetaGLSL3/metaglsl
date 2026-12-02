@@ -2,87 +2,158 @@
 
 Site immersif pour exposer vos shaders GLSL en temps réel, avec une page d'administration.
 
-## Lancer le site
+- Site en ligne : https://metaglsl3.github.io/metaglsl/
+- Documentation développeur : [DEVELOPMENT.md](DEVELOPMENT.md)
+- Mettre l'admin sur un serveur (facultatif) : [DEPLOY.md](DEPLOY.md)
+- Suite des travaux : [ROADMAP.md](ROADMAP.md)
 
-Il faut [Node.js](https://nodejs.org) 18 ou plus récent. Aucune installation de paquet n'est nécessaire.
+## Lancer le site et l'admin
+
+Il faut [Node.js](https://nodejs.org) 18 ou plus récent. Le serveur n'a besoin d'aucun paquet.
 
 ```bash
 node server.js
 ```
 
 - Site : http://localhost:3000
-- Admin : http://localhost:3000/admin (mot de passe initial : **admin**, à changer tout de suite dans *Sécurité*)
+- Admin : http://localhost:3000/admin
+  - utilisateur **admin**, mot de passe initial **admin** ;
+  - changez-le tout de suite dans *Sécurité & sauvegardes*.
 
 Pour un autre port : `PORT=8080 node server.js` (ou `$env:PORT=8080; node server.js` sous PowerShell).
 
+Pour les outils de développement (minification à la publication, tests), lancez une fois `npm install`. Ensuite :
+
+| Commande | Rôle |
+|---|---|
+| `npm start` | lance le site et l'admin |
+| `npm run build` | génère `docs/` à la main (normalement, le bouton *Publier* le fait) |
+| `npm test` | tests unitaires et API |
+| `npm run test:e2e` | tests dans un vrai navigateur (Chrome) |
+| `npm run typecheck` | vérification des types |
+
 ## Ajouter un shader Shadertoy
 
-1. Admin → **+ Nouveau shader**.
-2. Collez le code de l'onglet **Image** de Shadertoy (la fonction `mainImage`).
-3. L'aperçu se compile pendant que vous tapez. Les erreurs s'affichent avec leur numéro de ligne (cliquez dessus pour y aller).
-4. Remplissez le titre, la description et les tags, puis cliquez sur **Valider**, puis sur **Enregistrer** (ou `Ctrl+S`).
+### Import automatique (recommandé)
 
-Autre méthode : **Importer depuis Shadertoy** avec le lien du shader et votre clé API personnelle
-(gratuite, sur https://www.shadertoy.com/howto). Le shader doit être publié en « Public + API ».
+1. Admin → **Importer depuis Shadertoy**.
+2. Collez le lien du shader et votre clé API personnelle. Elle est gratuite sur https://www.shadertoy.com/howto ; le shader doit être publié en « Public + API ».
+3. Tout est reconstruit automatiquement :
+   - les passes (Common, Buffers A à D, Image, Sound) ;
+   - les entrées de chaque canal et leurs réglages (filtre, wrap, vflip).
+
+   Cochez *Copier les textures* pour les enregistrer dans votre médiathèque.
+4. **Valider**, puis **Enregistrer** (`Ctrl+S`).
+
+**Import en lot** : plusieurs liens d'un coup, ou tous les shaders d'un utilisateur. Ils arrivent en brouillon.
+
+### À la main
+
+1. **+ Nouveau shader**, puis collez le code de l'onglet **Image**.
+2. Ajoutez d'autres passes avec **+ Passe…**, au-dessus de l'éditeur.
+3. Choisissez ce que reçoit chaque `iChannel` : textures, buffers, clavier, webcam, micro, cubemap, volume, image de la médiathèque.
+
+L'éditeur :
+
+- compile pendant que vous tapez et souligne les erreurs dans le code ;
+- complète les noms (`Ctrl+Espace`), cherche et remplace (`Ctrl+F`) et replie les blocs ;
+- garde un brouillon automatique en cas de fermeture ou de plantage.
 
 ### Ce qui est pris en charge
 
-- Uniforms : `iResolution`, `iTime`, `iTimeDelta`, `iFrame`, `iFrameRate`, `iMouse`, `iDate`, `iSampleRate`, `iChannel0-3`, `iChannelResolution`, `iChannelTime`.
-- `iChannel0-3` : texture de bruit RGBA 256×256 (par défaut), noir, ou une image (URL). Pour une image locale, déposez-la dans `public/images/` et indiquez `/images/mon-image.jpg`.
-- L'onglet **Common** est ajouté automatiquement lors de l'import.
-- Les **buffers A-D**, cubemaps, son, vidéo et clavier ne sont pas pris en charge : seule la passe Image est rendue.
-- Sur le site, `iMouse.xy` suit aussi le survol, pas seulement le clic, pour rendre les vignettes vivantes.
+- **Passes** : Image, Common, Buffers A à D (rendu flottant, image précédente disponible) et Sound (bouton ♪).
+- **Uniforms** : `iResolution`, `iTime`, `iTimeDelta`, `iFrame`, `iFrameRate`, `iMouse`, `iDate`, `iSampleRate`, `iChannel0-3`, `iChannelResolution`, `iChannelTime`.
+- **Entrées** :
+  - textures standard recréées (bruits, Organic, Abstract, Rock…), cubemaps, textures 3D ;
+  - clavier, webcam et micro (sur la page du shader, après autorisation) ;
+  - images de la médiathèque.
+- **Réglages pour les visiteurs** : déclarez `uniform float uVitesse; // @slider 0 5 1` ou `uniform vec3 uTeinte; // @color #ff8800`. Le réglage apparaît dans l'admin et dans le panneau *Tweak* du site.
+- **Vieux appareils** : repli automatique en WebGL1.
 
-## Ce que l'admin permet de modifier
+## Ce que l'admin permet de faire
 
-- **Shaders** : créer, éditer, dupliquer, supprimer, réordonner par glisser-déposer, mettre en avant (★) sur l'accueil, passer en brouillon, choisir le fond de l'accueil.
-- **Contenu du site** : nom, logo, couleur d'accent, grand titre (`*mot*` = italique), manifeste, bandeau défilant, page À propos, contact, réseaux, qualité de rendu.
-- **Sécurité** : mot de passe, export/import JSON, restauration des 30 dernières sauvegardes automatiques.
+- **Shaders** :
+  - créer, éditer, dupliquer, supprimer, réordonner par glisser-déposer ;
+  - mettre en avant (★), passer en brouillon, choisir le fond de l'accueil ;
+  - grouper en **séries** ;
+  - décrire les étapes de création (**page Process**, avec curseur avant / après) ;
+  - marquer un shader **lourd** (image fixe sur mobile).
+- **Historique** de chaque shader : versions du code, comparaison, restauration.
+- **Aperçu comme sur le site** : carte, page détail et mobile côte à côte, sans rien publier.
+- **Médias** : images (réduites à 2048 px) et sons, pour les textures ou la musique du mode démo.
+- **Contenu du site** :
+  - textes, couleurs, réseaux ;
+  - post-process global, mode démo ;
+  - adresse publique, statistiques ;
+  - qualité de rendu.
+- **Publication** en un clic (voir plus bas).
+- **Sécurité & sauvegardes** :
+  - mot de passe, double authentification (2FA) ;
+  - comptes administrateur / éditeur ;
+  - export / import JSON, 30 dernières sauvegardes automatiques.
+- **Annuler / rétablir** (`Ctrl+Z` / `Ctrl+Y`).
+- **Interface en français ou en anglais.**
+
+Les brouillons restent dans `data/drafts.json`, jamais envoyé sur GitHub.
+
+## Publier sur GitHub Pages
+
+L'admin reste sur votre PC. GitHub Pages sert seulement la version publique, générée dans `docs/`.
+
+### Chaque fois : un clic
+
+Admin → **Publication** → **Publier maintenant**. L'admin :
+
+1. enregistre vos modifications ;
+2. vérifie que chaque shader publié compile (sinon il refuse) ;
+3. génère `docs/` : pages pré-rendues, aperçus pour X, sitemap, fichiers minifiés ;
+4. fait le commit, en vérifiant qu'aucun fichier privé (mots de passe, brouillons, sauvegardes) n'en fait partie ;
+5. pousse sur GitHub ;
+6. affiche **En ligne ✓** dès que le site est à jour (une à deux minutes).
+
+Le commit ne contient que `docs/` et `data/site.json`. Il porte votre nom Git, sans co-auteur.
+
+### La première fois seulement
+
+1. Le dossier doit être un dépôt git relié à GitHub (c'est déjà le cas pour `MetaGLSL3/metaglsl`).
+2. Sur GitHub : **Settings → Pages → Build and deployment**.
+   - Source : *Deploy from a branch* ;
+   - Branch : `main`, dossier **`/docs`**.
+3. Dans l'admin, onglet **Publication → Réglages** :
+   - le nom du dépôt (`metaglsl`), ou rien si le site est à la racine d'un domaine ;
+   - la branche ;
+   - l'adresse publique.
+
+## Nom de domaine personnel (facultatif)
+
+1. Achetez un domaine, par exemple `metaglsl.com`, chez un registraire (OVH, Gandi, Cloudflare, Namecheap…).
+2. Chez le registraire, créez ces enregistrements DNS :
+   - pour `metaglsl.com` : 4 enregistrements **A** vers `185.199.108.153`, `185.199.109.153`, `185.199.110.153` et `185.199.111.153` ;
+   - pour `www.metaglsl.com` : un **CNAME** vers `metaglsl3.github.io`.
+3. Admin → **Publication → Réglages** :
+   - *Nom de domaine* : `metaglsl.com` ;
+   - *Nom du dépôt* : vide ;
+   - **Publier**. Le fichier `CNAME` est créé automatiquement.
+4. Sur GitHub, **Settings → Pages → Custom domain** : `metaglsl.com`. Cochez **Enforce HTTPS** quand GitHub le propose (parfois après quelques heures).
+
+## Statistiques de visite sans cookies (facultatif)
+
+1. Créez un compte gratuit sur https://www.goatcounter.com, par exemple avec le code `metaglsl`.
+2. Admin → **Contenu du site → Référencement & statistiques → Code GoatCounter** : `metaglsl`.
+3. **Enregistrer**, puis **Publier**. Les visites apparaissent sur `https://metaglsl.goatcounter.com`, sans cookie ni bandeau de consentement.
+
+Les « j'aime » et compteurs de vues sur le site public demandent que l'admin soit en ligne : voir [DEPLOY.md](DEPLOY.md).
 
 ## Structure
 
 ```
-server.js                 serveur HTTP + API (aucune dépendance)
-data/site.json            tout le contenu (shaders + textes)
-data/config.json          hash du mot de passe (créé au premier lancement)
-data/backups/             sauvegarde automatique à chaque enregistrement
-public/index.html         site public (SPA)
-public/js/shader-engine.js  moteur WebGL2 compatible Shadertoy
-public/js/app.js          transitions, smooth scroll, curseur, pages
-public/css/style.css
-public/admin/             interface d'administration
+server.js            serveur HTTP + API + publication (aucune dépendance)
+build.js             génération de docs/ pour GitHub Pages
+lib/                 écriture atomique, validation, 2FA
+data/site.json       contenu publié (shaders + textes)
+data/drafts.json     brouillons — privé, ignoré par git
+data/config.json     comptes et réglages de publication — privé, ignoré par git
+public/              site public (index.html, js/app/, js/shader-engine.js, css/, fonts/)
+public/admin/        interface d'administration
+test/, e2e/          tests automatiques
 ```
-
-## Mise en ligne gratuite sur GitHub Pages
-
-L'admin reste sur votre PC. GitHub Pages ne sert que la version publique du site, générée dans le dossier `docs/`.
-
-### Première fois
-
-1. Créez un compte sur https://github.com et un **nouveau dépôt public**, par exemple `metaglsl`.
-2. Générez le site avec le **nom du dépôt** (sans barre) :
-   ```bash
-   node build.js --base metaglsl
-   ```
-   Si le dépôt s'appelle `votre-pseudo.github.io`, ou si vous utilisez votre propre nom de domaine, lancez simplement `node build.js`. Avec un nom de domaine, ajoutez `--domain www.exemple.com`.
-3. Envoyez le dossier du projet sur GitHub. Le plus simple est [GitHub Desktop](https://desktop.github.com) : *Add local repository*, puis *Publish repository*.
-   Le fichier `.gitignore` empêche d'envoyer le mot de passe (`data/config.json`) et les sauvegardes.
-4. Sur GitHub, dans le dépôt : **Settings → Pages → Build and deployment**
-   - Source : *Deploy from a branch*
-   - Branch : `main`, dossier **`/docs`** → *Save*
-5. Après une ou deux minutes, le site est en ligne sur `https://votre-pseudo.github.io/metaglsl/`.
-
-### À chaque mise à jour
-
-1. `node server.js`, puis modifiez dans l'admin → **Enregistrer**
-2. `node build.js --base metaglsl`
-3. Dans GitHub Desktop : *Commit*, puis *Push*. Le site se met à jour en une ou deux minutes.
-
-Ce que contient `docs/` :
-- le site (en anglais), avec une vraie page pour chaque adresse ;
-- uniquement les shaders publiés : les brouillons ne sont jamais envoyés ;
-- ni l'admin, ni le mot de passe.
-
-## Mise en ligne avec l'admin (serveur Node)
-
-Pour avoir aussi l'admin en ligne, il faut un hébergeur qui accepte Node et dont le dossier `data/` est persistant (VPS, Oracle Cloud Free…). Placez-le derrière HTTPS : sinon, le cookie de session de l'admin passe en clair.

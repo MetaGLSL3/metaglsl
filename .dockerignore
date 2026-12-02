@@ -1,0 +1,12 @@
+node_modules
+test-results
+playwright-report
+data/config.json
+data/drafts.json
+data/sessions.json
+data/stats.json
+data/backups
+data/history
+data/logs
+.env*
+.git

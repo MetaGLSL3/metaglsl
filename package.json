@@ -1,0 +1,34 @@
+{
+  "name": "metaglsl",
+  "version": "2.0.0",
+  "private": true,
+  "description": "MetaGLSL — real-time GLSL shader portfolio (static site + local admin)",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "node server.js",
+    "build": "node build.js --base metaglsl",
+    "test": "node --test \"test/*.test.js\"",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -p jsconfig.json",
+    "vendor": "node tools/vendor-codemirror.js",
+    "fonts": "node tools/fetch-fonts.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/legacy-modes": "^6.5.5",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.2",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.20.7",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

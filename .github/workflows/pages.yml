@@ -1,0 +1,47 @@
+# Optional: build the site on GitHub instead of on your PC.
+# To use it: Settings → Pages → Source: "GitHub Actions", then Actions → "Build site on GitHub" → Run workflow.
+# With the default setup (branch main, folder /docs) this workflow is not needed.
+name: Build site on GitHub
+
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Repository name used as base path (empty for a custom domain)
+        default: metaglsl
+      domain:
+        description: Custom domain (optional)
+        default: ''
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node build.js --base "${{ inputs.base }}" --domain "${{ inputs.domain }}" --site-url "https://${{ github.repository_owner }}.github.io/${{ inputs.base }}" --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

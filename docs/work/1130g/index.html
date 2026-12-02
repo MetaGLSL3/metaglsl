@@ -4,21 +4,33 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Vortex Fold — MetaGLSL</title>
-  <meta name="description" content="MetaGLSL — a collection of real-time GLSL shaders by Asger Andersen.">
+  
   <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
   <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
-  <link rel="stylesheet" href="/metaglsl/css/style.css">
+  <link rel="stylesheet" href="/metaglsl/assets/style.e14cec85f0.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Monochrome log-polar fractal raymarching">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/1130g/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Vortex Fold — MetaGLSL">
+  <meta property="og:description" content="Monochrome log-polar fractal raymarching">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/1130g/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Vortex Fold — MetaGLSL">
+  <meta name="twitter:description" content="Monochrome log-polar fractal raymarching">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Vortex Fold","description":"Monochrome log-polar fractal raymarching","author":{"@type":"Person","name":"MetaGLSL"},"dateCreated":"2026","keywords":"3D, Raymarching, Fractal, Monochrome, Log-Polar","genre":"Real-time GLSL shader","url":"https://metaglsl3.github.io/metaglsl/work/1130g/"}</script>
 </head>
 <body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
 
   <canvas id="stage" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- Preloader -->
   <div id="preloader" aria-hidden="true">
     <div class="pre__top">
       <span class="pre__logo" data-logo></span>
@@ -28,43 +40,88 @@
     <div class="pre__bar"><span id="preBar"></span></div>
   </div>
 
-  <!-- Curseur -->
   <div class="cursor" aria-hidden="true">
     <div class="cursor__ring"><span class="cursor__label"></span></div>
     <div class="cursor__dot"></div>
   </div>
 
-  <!-- Navigation -->
   <header class="nav">
-    <a class="nav__logo" href="/metaglsl/" data-link data-logo data-magnetic></a>
-    <nav class="nav__links"></nav>
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
     <div class="nav__right">
-      <button class="nav__burger" aria-label="Menu" data-magnetic><span></span><span></span></button>
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
     </div>
   </header>
 
-  <!-- Menu plein écran -->
   <div id="menu" aria-hidden="true">
-    <div class="menu__inner">
+    <nav class="menu__inner" aria-label="Menu">
       <ul class="menu__links"></ul>
       <div class="menu__foot mono"></div>
-    </div>
+    </nav>
   </div>
 
-  <!-- Rideau de transition -->
   <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
     <div class="curtain__panel"></div>
     <div class="curtain__label"></div>
   </div>
 
-  <!-- Contenu (smooth scroll) -->
   <div id="scroll">
-    <main id="page"></main>
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Vortex Fold</h1><p>Monochrome log-polar fractal raymarching</p><p>A monochrome raymarched fractal folding through log-polar space, with subtle pixel quantization and glowing distance fields.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>3D</li><li>Raymarching</li><li>Fractal</li><li>Monochrome</li><li>Log-Polar</li></ul></dd><dt>Author</dt><dd>MetaGLSL</dd></dl>
+
+<h2>Source</h2><pre><code>void mainImage(out vec4 O, vec2 F)
+{
+    float S = max(1., floor(iResolution.y / 360.));
+    float G, d, R;
+    vec3 P = vec3(0., .9092974, .4161468);
+    vec3 W = P;
+    vec3 D = (
+        .5 - vec3(
+            (floor(F / S) + .5) * S,
+            .5
+        ) / iResolution.x
+    ) * .7;
+    D.zy *= mat2(
+        -.4161468,
+        .9092974,
+        -.9092974,
+        -.4161468
+    );
+    for (
+        float i;
+        i++ &lt; 100.;
+        d = (length(W) - 2.) / 512.
+    )
+        for (
+            G += .01 * exp(-max(d, 0.) * 200.),
+            W = P += D * max(d, .002) * R,
+            R = max(length(W.xz), .0001),
+            W = mod(
+                vec3(
+                    log(R) - iTime,
+                    W.y / R + R * .5,
+                    atan(W.x + .00001, W.z) * 2. + iTime
+                ) / .7 + 1.,
+                2.
+            ) - .9,
+            d = 1.;
+            d++ &lt; 9.;
+        )
+            W.xy -= min(W.x + W.y, 0.),
+            W.xz -= min(W.x + W.z, 0.),
+            W.zy -= min(W.y + W.z, 0.),
+            W = W * 2. - 1.;
+    O = vec4(vec3(G), 1.);
+}</code></pre><p><a href="https://www.shadertoy.com/view/ffByDD">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/1130g">Vortex Fold</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
   </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-  <noscript><p style="padding:2rem;color:#fff">This site requires JavaScript and WebGL2.</p></noscript>
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
 
-  <script src="/metaglsl/js/shader-engine.js"></script>
-  <script src="/metaglsl/js/app.js"></script>
+  <script src="/metaglsl/assets/engine.43debf0823.js"></script>
+  <script type="module" src="/metaglsl/assets/app.2f6df2b96b.js"></script>
 </body>
 </html>

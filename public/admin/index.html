@@ -4,42 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Admin — Shaders</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <title>Admin — MetaGLSL</title>
+  <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
   <canvas id="thumbs" aria-hidden="true"></canvas>
 
-  <!-- Connexion -->
+  <!-- Login -->
   <section id="login" hidden>
     <canvas id="loginBg"></canvas>
     <form class="login__box" autocomplete="on">
-      <div class="login__brand"><span class="orb"></span><span>Studio</span><em>admin</em></div>
-      <label class="field">
-        <span>Mot de passe</span>
-        <input type="password" name="password" autocomplete="current-password" required autofocus>
-      </label>
-      <button class="btn btn--accent btn--block" type="submit">Entrer</button>
+      <div class="login__brand"><span class="orb"></span><span>MetaGLSL</span><em>admin</em></div>
+      <label class="field"><span data-t="Utilisateur">Utilisateur</span><input name="username" autocomplete="username" value="admin" required></label>
+      <label class="field"><span data-t="Mot de passe">Mot de passe</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
+      <label class="field" id="codeField" hidden><span data-t="Code à 6 chiffres (application d'authentification)">Code à 6 chiffres (application d'authentification)</span><input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}"></label>
+      <button class="btn btn--accent btn--block" type="submit" data-t="Entrer">Entrer</button>
       <p class="login__err" role="alert"></p>
-      <a class="login__back" href="/">← Retour au site</a>
+      <div class="login__foot"><a class="login__back" href="/" data-t="← Retour au site">← Retour au site</a><button type="button" class="lang-toggle mono" data-lang-toggle>EN</button></div>
     </form>
   </section>
 
-  <!-- Application -->
+  <!-- App -->
   <div id="app" hidden>
     <aside class="side">
-      <div class="side__brand"><span class="orb"></span><span data-site-name>Studio</span></div>
-      <nav class="side__nav">
-        <button data-tab="shaders" class="is-active"><svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z"/></svg>Shaders <sup data-count></sup></button>
-        <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Contenu du site</button>
-        <button data-tab="security"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Sécurité &amp; sauvegardes</button>
+      <div class="side__brand"><span class="orb"></span><span data-site-name>MetaGLSL</span></div>
+      <nav class="side__nav" aria-label="Sections">
+        <button data-tab="shaders" class="is-active"><svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z"/></svg><span data-t="Shaders">Shaders</span> <sup data-count></sup></button>
+        <button data-tab="media"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg><span data-t="Médias">Médias</span></button>
+        <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span data-t="Contenu du site">Contenu du site</span></button>
+        <button data-tab="publish"><svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><span data-t="Publication">Publication</span></button>
+        <button data-tab="security"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="Sécurité & sauvegardes">Sécurité & sauvegardes</span></button>
       </nav>
       <div class="side__foot">
-        <a class="btn btn--ghost btn--block" href="/" target="_blank">Voir le site ↗</a>
-        <button class="btn btn--ghost btn--block" id="logout">Déconnexion</button>
+        <span class="side__user mono" id="whoami"></span>
+        <button type="button" class="btn btn--ghost btn--block lang-toggle" data-lang-toggle>EN</button>
+        <a class="btn btn--ghost btn--block" href="/" target="_blank" data-t="Voir le site ↗">Voir le site ↗</a>
+        <button class="btn btn--ghost btn--block" id="logout" data-t="Déconnexion">Déconnexion</button>
       </div>
     </aside>
 
@@ -50,54 +51,108 @@
           <p class="top__sub" id="tabSub"></p>
         </div>
         <div class="top__actions">
-          <span class="dirty" id="dirty">Modifications non enregistrées</span>
-          <button class="btn btn--accent" id="save" disabled>Enregistrer <kbd>Ctrl S</kbd></button>
+          <button class="icon-btn" id="undoBtn" data-t-title="Annuler (Ctrl+Z)" title="Annuler (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>
+          <button class="icon-btn" id="redoBtn" data-t-title="Rétablir (Ctrl+Y)" title="Rétablir (Ctrl+Y)" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button>
+          <span class="dirty" id="dirty" data-t="Modifications non enregistrées">Modifications non enregistrées</span>
+          <button class="btn btn--accent" id="save" disabled><span data-t="Enregistrer">Enregistrer</span> <kbd>Ctrl S</kbd></button>
         </div>
       </header>
 
       <div class="banner" id="pwBanner" hidden>
-        ⚠ Vous utilisez le mot de passe par défaut. <button class="link" data-goto="security">Changez-le maintenant →</button>
+        <span data-t="⚠ Vous utilisez le mot de passe par défaut.">⚠ Vous utilisez le mot de passe par défaut.</span> <button class="link" data-goto="security" data-t="Changez-le maintenant →">Changez-le maintenant →</button>
+      </div>
+      <div class="banner banner--info" id="restoreBanner" hidden>
+        <span id="restoreText"></span> <button class="link" id="restoreYes" data-t="Restaurer">Restaurer</button> · <button class="link" id="restoreNo" data-t="Ignorer">Ignorer</button>
       </div>
 
-      <!-- Onglet Shaders -->
+      <!-- Shaders -->
       <section class="tab" data-panel="shaders">
         <div class="toolbar">
-          <input class="search" id="search" type="search" placeholder="Rechercher un shader…">
+          <input class="search" id="search" type="search" data-t-ph="Rechercher un shader…" placeholder="Rechercher un shader…">
           <div class="toolbar__right">
-            <button class="btn btn--ghost" id="importBtn">Importer depuis Shadertoy</button>
-            <button class="btn btn--accent" id="newBtn">+ Nouveau shader</button>
+            <button class="btn btn--ghost" id="batchBtn" data-t="Import en lot">Import en lot</button>
+            <button class="btn btn--ghost" id="importBtn" data-t="Importer depuis Shadertoy">Importer depuis Shadertoy</button>
+            <button class="btn btn--accent" id="newBtn" data-t="+ Nouveau shader">+ Nouveau shader</button>
           </div>
         </div>
-        <p class="hint">Glissez-déposez les cartes pour changer l'ordre d'affichage sur le site. ★ = mis en avant sur l'accueil.</p>
+        <p class="hint" data-t="Glissez-déposez les cartes pour changer l'ordre d'affichage sur le site. ★ = mis en avant sur l'accueil.">Glissez-déposez les cartes pour changer l'ordre d'affichage sur le site. ★ = mis en avant sur l'accueil.</p>
         <div class="cards" id="cards"></div>
       </section>
 
-      <!-- Onglet Réglages -->
+      <!-- Media -->
+      <section class="tab" data-panel="media" hidden>
+        <label class="dropzone" id="dropzone">
+          <input type="file" id="mediaFile" accept="image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/ogg" multiple hidden>
+          <strong data-t="Déposez des images ou des sons ici">Déposez des images ou des sons ici</strong>
+          <span class="muted" data-t="ou cliquez pour choisir · PNG, JPEG, WebP, GIF, MP3, OGG · les images de plus de 2048 px sont réduites">ou cliquez pour choisir · PNG, JPEG, WebP, GIF, MP3, OGG · les images de plus de 2048 px sont réduites</span>
+        </label>
+        <div class="media" id="mediaList"></div>
+      </section>
+
+      <!-- Settings -->
       <section class="tab" data-panel="settings" hidden>
         <form id="settingsForm" class="settings"></form>
       </section>
 
-      <!-- Onglet Sécurité -->
+      <!-- Publish -->
+      <section class="tab" data-panel="publish" hidden>
+        <div class="panels">
+          <div class="panel panel--wide">
+            <h3><span data-t="Publier le site">Publier le site</span><small data-t="Génère docs/, vérifie que tout compile, puis commit et push vers GitHub. Le site est en ligne 1 à 2 minutes plus tard.">Génère docs/, vérifie que tout compile, puis commit et push vers GitHub. Le site est en ligne 1 à 2 minutes plus tard.</small></h3>
+            <label class="field"><span data-t="Message (facultatif)">Message (facultatif)</span><input id="pubMsg" maxlength="120" data-t-ph="Ex : nouveau shader Liquid Chrome" placeholder="Ex : nouveau shader Liquid Chrome"></label>
+            <div class="row-btns"><button class="btn btn--accent" id="pubGo" data-t="Publier maintenant">Publier maintenant</button><a class="btn btn--ghost" id="pubSite" target="_blank" rel="noopener" data-t="Ouvrir le site en ligne ↗">Ouvrir le site en ligne ↗</a></div>
+            <div class="pub-state" id="pubState"></div>
+            <ol class="pub-log mono" id="pubLog"></ol>
+          </div>
+          <form class="panel panel--wide" id="pubCfg">
+            <h3><span data-t="Réglages de publication">Réglages de publication</span><small data-t="Dépôt GitHub Pages et nom de domaine.">Dépôt GitHub Pages et nom de domaine.</small></h3>
+            <div class="grid2">
+              <label class="field"><span data-t="Nom du dépôt (base)">Nom du dépôt (base)</span><input name="base" placeholder="metaglsl"><small data-t="Vide si le site est à la racine d'un domaine.">Vide si le site est à la racine d'un domaine.</small></label>
+              <label class="field"><span data-t="Branche">Branche</span><input name="branch" placeholder="main"></label>
+              <label class="field"><span data-t="Adresse publique du site">Adresse publique du site</span><input name="siteUrl" type="url" placeholder="https://metaglsl3.github.io/metaglsl"></label>
+              <label class="field"><span data-t="Nom de domaine personnel (facultatif)">Nom de domaine personnel (facultatif)</span><input name="domain" placeholder="www.metaglsl.com"><small data-t="Crée le fichier CNAME. Voir README → Nom de domaine.">Crée le fichier CNAME. Voir README → Nom de domaine.</small></label>
+            </div>
+            <div class="row-btns"><button class="btn btn--ghost" type="submit" data-t="Enregistrer les réglages">Enregistrer les réglages</button><span class="msg" id="pubCfgMsg"></span></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Security -->
       <section class="tab" data-panel="security" hidden>
         <div class="panels">
           <form class="panel" id="pwForm">
-            <h3>Mot de passe administrateur</h3>
-            <label class="field"><span>Mot de passe actuel</span><input type="password" name="current" autocomplete="current-password" required></label>
-            <label class="field"><span>Nouveau mot de passe (6 caractères min.)</span><input type="password" name="next" autocomplete="new-password" minlength="6" required></label>
-            <button class="btn btn--accent" type="submit">Changer le mot de passe</button>
+            <h3 data-t="Mot de passe">Mot de passe</h3>
+            <label class="field"><span data-t="Mot de passe actuel">Mot de passe actuel</span><input type="password" name="current" autocomplete="current-password" required></label>
+            <label class="field"><span data-t="Nouveau mot de passe (8 caractères min.)">Nouveau mot de passe (8 caractères min.)</span><input type="password" name="next" autocomplete="new-password" minlength="8" required></label>
+            <button class="btn btn--accent" type="submit" data-t="Changer le mot de passe">Changer le mot de passe</button>
             <p class="msg" id="pwMsg"></p>
           </form>
+          <div class="panel" id="tfaPanel">
+            <h3><span data-t="Double authentification (2FA)">Double authentification (2FA)</span><small data-t="Un code à 6 chiffres d'une application (Aegis, Google Authenticator, 1Password…) en plus du mot de passe.">Un code à 6 chiffres d'une application (Aegis, Google Authenticator, 1Password…) en plus du mot de passe.</small></h3>
+            <div id="tfaBody"></div>
+          </div>
+          <div class="panel panel--wide" id="usersPanel" hidden>
+            <h3><span data-t="Comptes">Comptes</span><small data-t="Administrateur : tout. Éditeur : shaders, médias et contenu (pas de publication ni de sécurité).">Administrateur : tout. Éditeur : shaders, médias et contenu (pas de publication ni de sécurité).</small></h3>
+            <ul class="users" id="users"></ul>
+            <form class="user-add" id="userAdd">
+              <input name="name" data-t-ph="nom" placeholder="nom" required pattern="[a-z0-9-]+">
+              <input name="password" type="password" data-t-ph="mot de passe (8+)" placeholder="mot de passe (8+)" minlength="8" required autocomplete="new-password">
+              <select name="role"><option value="editor" data-t="Éditeur">Éditeur</option><option value="admin" data-t="Administrateur">Administrateur</option></select>
+              <button class="btn btn--ghost" type="submit" data-t="Ajouter">Ajouter</button>
+            </form>
+            <p class="msg" id="userMsg"></p>
+          </div>
           <div class="panel">
-            <h3>Export / import</h3>
-            <p class="muted">Téléchargez tout le contenu (shaders + textes) en JSON, ou restaurez un fichier exporté.</p>
+            <h3 data-t="Export / import">Export / import</h3>
+            <p class="muted" data-t="Téléchargez tout le contenu (shaders + textes) en JSON, ou restaurez un fichier exporté.">Téléchargez tout le contenu (shaders + textes) en JSON, ou restaurez un fichier exporté.</p>
             <div class="row-btns">
-              <button class="btn btn--ghost" id="exportBtn">Exporter le JSON</button>
-              <label class="btn btn--ghost">Importer un JSON<input type="file" accept="application/json,.json" id="importFile" hidden></label>
+              <button class="btn btn--ghost" id="exportBtn" data-t="Exporter le JSON">Exporter le JSON</button>
+              <label class="btn btn--ghost"><span data-t="Importer un JSON">Importer un JSON</span><input type="file" accept="application/json,.json" id="importFile" hidden></label>
             </div>
           </div>
-          <div class="panel panel--wide">
-            <h3>Sauvegardes automatiques</h3>
-            <p class="muted">Une copie est créée à chaque enregistrement (30 dernières conservées).</p>
+          <div class="panel">
+            <h3 data-t="Sauvegardes automatiques">Sauvegardes automatiques</h3>
+            <p class="muted" data-t="Une copie est créée à chaque enregistrement (30 dernières conservées).">Une copie est créée à chaque enregistrement (30 dernières conservées).</p>
             <ul class="backups" id="backups"></ul>
           </div>
         </div>
@@ -105,15 +160,17 @@
     </main>
   </div>
 
-  <!-- Éditeur de shader -->
+  <!-- Shader editor -->
   <div id="editor" hidden>
     <header class="ed__top">
-      <button class="btn btn--ghost" id="edClose">← Retour</button>
-      <div class="ed__title"><span id="edName">Nouveau shader</span><span class="status" id="edStatus"></span></div>
+      <button class="btn btn--ghost" id="edClose" data-t="← Retour">← Retour</button>
+      <div class="ed__title"><span id="edName"></span><span class="status" id="edStatus"></span><span class="mono ed__draft" id="edDraft"></span></div>
       <div class="ed__actions">
         <span class="fps mono" id="edFps"></span>
-        <button class="btn btn--ghost" id="edDelete">Supprimer</button>
-        <button class="btn btn--accent" id="edApply">Valider</button>
+        <button class="btn btn--ghost btn--sm" id="edHistory" data-t="Historique">Historique</button>
+        <button class="btn btn--ghost btn--sm" id="edPreviewSite" data-t="Aperçu site">Aperçu site</button>
+        <button class="btn btn--ghost btn--sm btn--danger" id="edDelete" data-t="Supprimer">Supprimer</button>
+        <button class="btn btn--accent" id="edApply" data-t="Valider">Valider</button>
       </div>
     </header>
     <div class="ed__body">
@@ -121,47 +178,102 @@
         <div class="ed__preview" id="edPreviewWrap">
           <canvas id="edCanvas"></canvas>
           <div class="ed__pctrl">
-            <button class="chip" id="edPause">Pause</button>
+            <button class="chip" id="edPause" data-t="Pause">Pause</button>
             <button class="chip" id="edRestart">↺ 0.00</button>
-            <select class="chip" id="edRatio"><option value="16/9">16:9</option><option value="4/3">4:3</option><option value="1/1">1:1</option><option value="3/4">3:4</option></select>
+            <select class="chip" id="edRatio"><option value="16/9">16:9</option><option value="4/3">4:3</option><option value="1/1">1:1</option><option value="9/16">9:16</option></select>
+            <button class="chip" id="edSound" hidden>♪</button>
+            <button class="chip" id="edCam" hidden data-t="Caméra">Caméra</button>
+            <button class="chip" id="edMic" hidden data-t="Micro">Micro</button>
             <button class="chip" id="edFull">⤢</button>
           </div>
         </div>
+        <div class="ed__params" id="edParams"></div>
         <div class="ed__errors" id="edErrors"></div>
         <form class="ed__form" id="edForm"></form>
       </div>
       <div class="ed__code">
-        <div class="code__bar mono">
-          <span>mainImage — GLSL</span>
-          <span class="code__help">Compilation auto · Tab = indentation · Ctrl+Entrée = compiler</span>
+        <div class="pass-bar">
+          <div class="pass-tabs" id="passTabs" role="tablist"></div>
+          <div class="pass-add">
+            <select id="passAdd" class="chip" aria-label="Ajouter une passe"></select>
+          </div>
         </div>
-        <div class="code__wrap">
-          <pre class="gutter" id="edGutter" aria-hidden="true"></pre>
-          <textarea id="edCode" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        <div class="ch-bar" id="chBar"></div>
+        <div class="cm-host" id="cmHost"></div>
+        <div class="code__bar mono">
+          <span id="passInfo">mainImage — GLSL</span>
+          <span class="code__help" data-t="Compilation auto · Ctrl+Entrée = compiler · Ctrl+F = rechercher · Ctrl+Espace = complétion">Compilation auto · Ctrl+Entrée = compiler · Ctrl+F = rechercher · Ctrl+Espace = complétion</span>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Import Shadertoy -->
+  <!-- Shadertoy import -->
   <dialog id="importDlg">
     <form method="dialog" class="dlg">
-      <h3>Importer depuis Shadertoy</h3>
-      <p class="muted">Collez le lien ou l'ID d'un shader <strong>public + API</strong>. Il faut une clé API personnelle (gratuite) : <a href="https://www.shadertoy.com/howto" target="_blank" rel="noopener">shadertoy.com/howto</a>. La clé reste dans ce navigateur.</p>
-      <label class="field"><span>Lien ou ID du shader</span><input name="id" placeholder="https://www.shadertoy.com/view/XsXXXX"></label>
-      <label class="field"><span>Clé API Shadertoy</span><input name="key" placeholder="ex : rt8KwN"></label>
+      <h3 data-t="Importer depuis Shadertoy">Importer depuis Shadertoy</h3>
+      <p class="muted"><span data-t="Collez le lien ou l'ID d'un shader public + API. Il faut une clé API personnelle (gratuite) :">Collez le lien ou l'ID d'un shader public + API. Il faut une clé API personnelle (gratuite) :</span> <a href="https://www.shadertoy.com/howto" target="_blank" rel="noopener">shadertoy.com/howto</a></p>
+      <label class="field"><span data-t="Lien ou ID du shader">Lien ou ID du shader</span><input name="id" placeholder="https://www.shadertoy.com/view/XsXXXX"></label>
+      <label class="field"><span data-t="Clé API Shadertoy">Clé API Shadertoy</span><input name="key" placeholder="rt8KwN"></label>
+      <label class="switch"><input type="checkbox" name="media" checked> <span data-t="Copier les textures dans la médiathèque">Copier les textures dans la médiathèque</span></label>
       <p class="msg" id="importMsg"></p>
-      <p class="muted small">Pas de clé ? Créez simplement un « Nouveau shader » et collez le code de l'onglet <em>Image</em>.</p>
       <div class="row-btns end">
-        <button type="button" class="btn btn--ghost" onclick="this.closest('dialog').close()">Annuler</button>
-        <button class="btn btn--accent" id="importGo" value="go">Importer</button>
+        <button type="button" class="btn btn--ghost" data-close data-t="Annuler">Annuler</button>
+        <button class="btn btn--accent" id="importGo" value="go" data-t="Importer">Importer</button>
       </div>
     </form>
   </dialog>
 
-  <div class="toast" id="toast"></div>
+  <!-- Batch import -->
+  <dialog id="batchDlg">
+    <form method="dialog" class="dlg">
+      <h3 data-t="Import en lot">Import en lot</h3>
+      <label class="field"><span data-t="Liens ou IDs (un par ligne)">Liens ou IDs (un par ligne)</span><textarea name="ids" rows="5" placeholder="https://www.shadertoy.com/view/XsXXXX&#10;4dXGR8"></textarea></label>
+      <div class="grid2">
+        <label class="field"><span data-t="… ou recherche Shadertoy">… ou recherche Shadertoy</span><input name="q" placeholder="raymarching"></label>
+        <label class="field"><span data-t="Filtrer par utilisateur">Filtrer par utilisateur</span><input name="user" placeholder="iq"></label>
+      </div>
+      <label class="field"><span data-t="Clé API Shadertoy">Clé API Shadertoy</span><input name="key"></label>
+      <p class="muted small" data-t="Les shaders importés arrivent en brouillon : rien n'est publié sans votre accord.">Les shaders importés arrivent en brouillon : rien n'est publié sans votre accord.</p>
+      <ol class="batch-log mono" id="batchLog"></ol>
+      <div class="row-btns end">
+        <button type="button" class="btn btn--ghost" data-close data-t="Fermer">Fermer</button>
+        <button class="btn btn--accent" id="batchGo" value="go" data-t="Importer">Importer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- History -->
+  <dialog id="historyDlg" class="dlg-wide">
+    <div class="dlg">
+      <h3 data-t="Historique du code">Historique du code</h3>
+      <div class="hist">
+        <ul class="hist__list" id="histList"></ul>
+        <div class="hist__view">
+          <div class="row-btns"><select id="histPass" class="chip"></select><button class="btn btn--accent btn--sm" id="histRestore" data-t="Restaurer cette version">Restaurer cette version</button></div>
+          <pre class="diff" id="histDiff"></pre>
+        </div>
+      </div>
+      <div class="row-btns end"><button type="button" class="btn btn--ghost" data-close data-t="Fermer">Fermer</button></div>
+    </div>
+  </dialog>
+
+  <!-- Site preview -->
+  <dialog id="previewDlg" class="dlg-full">
+    <div class="pv">
+      <div class="pv__head"><strong data-t="Aperçu comme sur le site">Aperçu comme sur le site</strong><span class="muted small" data-t="Données non enregistrées incluses · rien n'est publié">Données non enregistrées incluses · rien n'est publié</span><button type="button" class="btn btn--ghost btn--sm" data-close data-t="Fermer">Fermer</button></div>
+      <div class="pv__grid">
+        <figure><figcaption class="mono" data-t="Carte (page Work)">Carte (page Work)</figcaption><div class="pv__frame pv__frame--desk"><iframe id="pvCard" title="Work"></iframe></div></figure>
+        <figure><figcaption class="mono" data-t="Page détail">Page détail</figcaption><div class="pv__frame pv__frame--desk"><iframe id="pvDetail" title="Detail"></iframe></div></figure>
+        <figure><figcaption class="mono" data-t="Mobile">Mobile</figcaption><div class="pv__frame pv__frame--mobile"><iframe id="pvMobile" title="Mobile"></iframe></div></figure>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
 
   <script src="/js/shader-engine.js"></script>
+  <script src="/admin/vendor/codemirror.js"></script>
   <script src="/admin/admin.js"></script>
 </body>
 </html>
