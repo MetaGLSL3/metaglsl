@@ -10,10 +10,8 @@
   const clone = o => JSON.parse(JSON.stringify(o));
   const slugify = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'shader';
   const uid = () => Math.random().toString(36).slice(2, 9);
-  // Textes bilingues { en, no } (accepte aussi l'ancien format chaîne simple)
-  const LANGS = [['en', 'EN — English'], ['no', 'NO — Norsk']];
-  const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
-  const i18n = v => isObj(v) ? { en: v.en ?? '', no: v.no ?? '' } : { en: v ?? '', no: '' };
+  // Anciennes données bilingues { en, no } : on garde l'anglais
+  const en = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v.en ?? '') : (v ?? '');
 
   const DEFAULT_CODE = `// New shader — paste the code from Shadertoy's "Image" tab here
 void mainImage(out vec4 fragColor, in vec2 fragCoord)
@@ -188,7 +186,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     const q = $('#search').value.trim().toLowerCase();
     const wrap = $('#cards');
     const hero = st.data.settings.heroShaderId;
-    const list = st.data.shaders.map((s, i) => ({ s, i })).filter(({ s }) => !q || [s.title, ...Object.values(i18n(s.subtitle)), ...(s.tags || [])].join(' ').toLowerCase().includes(q));
+    const list = st.data.shaders.map((s, i) => ({ s, i })).filter(({ s }) => !q || [s.title, en(s.subtitle), ...(s.tags || [])].join(' ').toLowerCase().includes(q));
     wrap.innerHTML = list.map(({ s, i }) => `
       <article class="card" draggable="${q ? 'false' : 'true'}" data-i="${i}">
         <div class="card__thumb" data-thumb="${i}">
@@ -289,8 +287,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
       channels: ['noise', 'noise', 'noise', 'noise'], color: '#8a7dff', createdAt: new Date().toISOString()
     }, preset || {}) : clone(st.data.shaders[i]);
     ed.s.channels = (ed.s.channels || []).concat(['noise', 'noise', 'noise', 'noise']).slice(0, 4);
-    ed.s.subtitle = i18n(ed.s.subtitle);
-    ed.s.description = i18n(ed.s.description);
+    ed.s.subtitle = en(ed.s.subtitle);
+    ed.s.description = en(ed.s.description);
     ed.slugAuto = isNew || !ed.s.slug;
     ed.initial = JSON.stringify(ed.s);
     $('#edDelete').hidden = isNew;
@@ -343,12 +341,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
         <label class="field"><span>Titre</span><input name="title" value="${esc(s.title)}" placeholder="Ex : Liquid Chrome"></label>
         <label class="field"><span>Adresse (slug)</span><input name="slug" value="${esc(s.slug)}" placeholder="auto"><small>/work/<b data-slug>${esc(s.slug || slugify(s.title))}</b></small></label>
       </div>
-      <div class="field"><span>Sous-titre</span><div class="grid2">
-        ${LANGS.map(([l, n]) => `<label class="field i18n"><span>${n}</span><input name="subtitle_${l}" value="${esc(s.subtitle[l])}" placeholder="${l === 'en' ? 'A short phrase' : 'En kort setning'}"></label>`).join('')}
-      </div></div>
-      <div class="field"><span>Description <small>(*mot* = italique)</small></span><div class="grid2">
-        ${LANGS.map(([l, n]) => `<label class="field i18n"><span>${n}</span><textarea name="description_${l}" rows="5">${esc(s.description[l])}</textarea></label>`).join('')}
-      </div></div>
+      <label class="field"><span>Sous-titre</span><input name="subtitle" value="${esc(s.subtitle)}" placeholder="A short phrase"></label>
+      <label class="field"><span>Description <small>(*mot* = italique)</small></span><textarea name="description" rows="5">${esc(s.description)}</textarea></label>
       <div class="grid3">
         <label class="field"><span>Tags (virgules)</span><input name="tags" value="${esc((s.tags || []).join(', '))}" placeholder="3D, Raymarching"></label>
         <label class="field"><span>Année</span><input name="year" type="number" value="${esc(s.year)}"></label>
@@ -384,8 +378,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     if (!f.elements.title) return;
     s.title = v('title').trim();
     s.slug = v('slug').trim() ? slugify(v('slug')) : (s.title ? slugify(s.title) : '');
-    s.subtitle = { en: v('subtitle_en').trim(), no: v('subtitle_no').trim() };
-    s.description = { en: v('description_en'), no: v('description_no') };
+    s.subtitle = v('subtitle').trim();
+    s.description = v('description');
     s.tags = v('tags').split(',').map(t => t.trim()).filter(Boolean);
     s.year = parseInt(v('year'), 10) || '';
     s.author = v('author').trim();
@@ -545,20 +539,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
   function renderSettings() {
     const S = st.data.settings;
     const shaderOpts = st.data.shaders.map(s => `<option value="${esc(s.id)}" ${S.heroShaderId === s.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('');
-    const BI = new Set(['tagline', 'heroTitle', 'heroSubtitle', 'introText', 'marqueeText', 'aboutTitle', 'aboutText', 'aboutSkills', 'contactTitle']);
     const F = (key, label, opts = {}) => {
-      const val = S[key] ?? '';
+      const val = en(S[key]);
       const hint = opts.hint ? `<small>${opts.hint}</small>` : '';
-      if (BI.has(key)) {
-        const o = i18n(val);
-        const one = l => {
-          const x = Array.isArray(o[l]) ? o[l].join('\n') : (o[l] ?? '');
-          return opts.area
-            ? `<textarea data-k="${key}" data-lang="${l}" rows="${opts.rows || 3}">${esc(x)}</textarea>`
-            : `<input data-k="${key}" data-lang="${l}" value="${esc(x)}">`;
-        };
-        return `<div class="field"><span>${label}</span><div class="grid2">${LANGS.map(([l, n]) => `<label class="field i18n"><span>${n}</span>${one(l)}</label>`).join('')}</div>${hint}</div>`;
-      }
       if (opts.area) return `<label class="field"><span>${label}</span><textarea data-k="${key}" rows="${opts.rows || 3}">${esc(Array.isArray(val) ? val.join('\n') : val)}</textarea>${hint}</label>`;
       return `<label class="field"><span>${label}</span><input data-k="${key}" type="${opts.type || 'text'}" value="${esc(val)}" placeholder="${esc(opts.ph || '')}">${hint}</label>`;
     };
@@ -610,8 +593,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
       let v = t.value;
       if (k === 'aboutSkills') v = v.split('\n').map(x => x.trim()).filter(Boolean);
       if (k === 'quality') { v = parseFloat(v); $('#qVal').textContent = Math.round(v * 100) + '%'; }
-      if (t.dataset.lang) { const o = isObj(S[k]) ? S[k] : { en: S[k] ?? '', no: '' }; o[t.dataset.lang] = v; S[k] = o; }
-      else S[k] = v;
+      S[k] = v;
       if (k === 'accent') {
         $$('[data-k="accent"]').forEach(x => { if (x !== t) x.value = v; });
         document.documentElement.style.setProperty('--accent', v);

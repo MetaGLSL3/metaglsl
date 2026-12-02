@@ -2,56 +2,22 @@
   "settings": {
     "siteName": "MetaGLSL",
     "logoText": "MetaGLSL",
-    "tagline": {
-      "en": "Real-time shader laboratory",
-      "no": "Laboratorium for sanntidsshadere"
-    },
-    "heroTitle": {
-      "en": "Light\n*computed*\npixel by pixel",
-      "no": "Lys\n*beregnet*\npiksel for piksel"
-    },
-    "heroSubtitle": {
-      "en": "A living collection of fragment shaders, written in GLSL and rendered in real time in your browser.",
-      "no": "En levende samling fragment-shadere, skrevet i GLSL og gjengitt i sanntid i nettleseren din."
-    },
-    "introText": {
-      "en": "None of the images here really exist. Each one is recomputed sixty times per second from a few lines of mathematics: noise, distance, light. Move your mouse, click, stay a while. These shaders respond.",
-      "no": "Ingen av bildene her finnes egentlig. Hvert av dem beregnes på nytt seksti ganger i sekundet ut fra noen få linjer matematikk: støy, avstand, lys. Beveg musen, klikk, bli en stund. Disse shaderne svarer."
-    },
-    "marqueeText": {
-      "en": "GLSL · RAYMARCHING · FRACTALS · NOISE · REALTIME ·",
-      "no": "GLSL · RAYMARCHING · FRAKTALER · STØY · SANNTID ·"
-    },
-    "aboutTitle": {
-      "en": "Code that becomes *light*",
-      "no": "Kode som blir til *lys*"
-    },
-    "aboutText": {
-      "en": "MetaGLSL is a notebook of visual experiments. Pieces born on Shadertoy, polished here in a setting that gives them all the room they need.\n\nEach piece fits in a single file and relies on no images or 3D models: only functions, loops and a great deal of patience.",
-      "no": "MetaGLSL er en notatbok med visuelle eksperimenter. Verk født på Shadertoy, finpusset her i en ramme som gir dem all den plassen de trenger.\n\nHvert verk får plass i én enkelt fil og bruker verken bilder eller 3D-modeller: bare funksjoner, løkker og mye tålmodighet."
-    },
-    "aboutSkills": {
-      "en": [
-        "Raymarching",
-        "Signed distance fields",
-        "Domain warping",
-        "Fractals",
-        "Post-processing",
-        "WebGL2"
-      ],
-      "no": [
-        "Raymarching",
-        "Signerte avstandsfelt (SDF)",
-        "Domain warping",
-        "Fraktaler",
-        "Etterbehandling",
-        "WebGL2"
-      ]
-    },
-    "contactTitle": {
-      "en": "Let’s create something\nthat *shines*",
-      "no": "La oss skape noe\nsom *skinner*"
-    },
+    "tagline": "Real-time shader laboratory",
+    "heroTitle": "Light\n*computed*\npixel by pixel",
+    "heroSubtitle": "A living collection of fragment shaders, written in GLSL and rendered in real time in your browser.",
+    "introText": "None of the images here really exist. Each one is recomputed sixty times per second from a few lines of mathematics: noise, distance, light. Move your mouse, click, stay a while. These shaders respond.",
+    "marqueeText": "GLSL · RAYMARCHING · FRACTALS · NOISE · REALTIME ·",
+    "aboutTitle": "Code that becomes *light*",
+    "aboutText": "MetaGLSL is a notebook of visual experiments. Pieces born on Shadertoy, polished here in a setting that gives them all the room they need.\n\nEach piece fits in a single file and relies on no images or 3D models: only functions, loops and a great deal of patience.",
+    "aboutSkills": [
+      "Raymarching",
+      "Signed distance fields",
+      "Domain warping",
+      "Fractals",
+      "Post-processing",
+      "WebGL2"
+    ],
+    "contactTitle": "Let’s create something\nthat *shines*",
     "contactEmail": "metaglsl@proton.me",
     "socials": [
       {
@@ -77,14 +43,8 @@
       "id": "silk",
       "slug": "silk",
       "title": "Silk",
-      "subtitle": {
-        "en": "A fabric of light",
-        "no": "Et stoff av lys"
-      },
-      "description": {
-        "en": "A dark silk with iridescent highlights. A simple loop of sinusoidal distortions, with the mouse creasing the fabric.",
-        "no": "En mørk silke med iriserende glans. En enkel løkke av sinusformede forvrengninger, og musen som legger folder i stoffet."
-      },
+      "subtitle": "A fabric of light",
+      "description": "A dark silk with iridescent highlights. A simple loop of sinusoidal distortions, with the mouse creasing the fabric.",
       "tags": [
         "2D",
         "Warp",
@@ -109,14 +69,8 @@
       "id": "aurora",
       "slug": "aurora-drift",
       "title": "Aurora Drift",
-      "subtitle": {
-        "en": "Warped fractal noise",
-        "no": "Forvrengt fraktal støy"
-      },
-      "description": {
-        "en": "Three nested layers of fbm (domain warping). A cosine palette slides the aurora from cyan to magenta.",
-        "no": "Tre nestede lag med fbm (domain warping). En cosinuspalett lar nordlyset gli fra cyan til magenta."
-      },
+      "subtitle": "Warped fractal noise",
+      "description": "Three nested layers of fbm (domain warping). A cosine palette slides the aurora from cyan to magenta.",
       "tags": [
         "2D",
         "Noise",
@@ -141,14 +95,8 @@
       "id": "chrome",
       "slug": "liquid-chrome",
       "title": "Liquid Chrome",
-      "subtitle": {
-        "en": "Reflective metaballs",
-        "no": "Reflekterende metaballer"
-      },
-      "description": {
-        "en": "Six spheres fused by a smooth union (smooth-min), raymarched inside a procedural studio environment. Move the mouse to orbit around them.",
-        "no": "Seks kuler smeltet sammen med en myk union (smooth-min), rendret med raymarching i et prosedyrisk studiomiljø. Beveg musen for å gå rundt dem."
-      },
+      "subtitle": "Reflective metaballs",
+      "description": "Six spheres fused by a smooth union (smooth-min), raymarched inside a procedural studio environment. Move the mouse to orbit around them.",
       "tags": [
         "3D",
         "Raymarching",
@@ -173,14 +121,8 @@
       "id": "tunnel",
       "slug": "neon-tunnel",
       "title": "Neon Tunnel",
-      "subtitle": {
-        "en": "Inverted polar coordinates",
-        "no": "Inverterte polarkoordinater"
-      },
-      "description": {
-        "en": "An endless tunnel made by inverting the radius: 1/r becomes depth. Rings and rays light up like neon.",
-        "no": "En endeløs tunnel laget ved å invertere radien: 1/r blir dybde. Ringer og stråler lyser opp som neon."
-      },
+      "subtitle": "Inverted polar coordinates",
+      "description": "An endless tunnel made by inverting the radius: 1/r becomes depth. Rings and rays light up like neon.",
       "tags": [
         "2D",
         "Polar",
@@ -205,14 +147,8 @@
       "id": "kifs",
       "slug": "fractal-bloom",
       "title": "Fractal Bloom",
-      "subtitle": {
-        "en": "Iterated kaleidoscope",
-        "no": "Iterert kaleidoskop"
-      },
-      "description": {
-        "en": "Nine iterations of folding, rotation and scaling. Each level adds a glowing outline and a new hue.",
-        "no": "Ni iterasjoner med folding, rotasjon og skalering. Hvert nivå legger til en lysende kontur og en ny fargetone."
-      },
+      "subtitle": "Iterated kaleidoscope",
+      "description": "Nine iterations of folding, rotation and scaling. Each level adds a glowing outline and a new hue.",
       "tags": [
         "2D",
         "Fractal",
@@ -237,14 +173,8 @@
       "id": "waves",
       "slug": "signal-waves",
       "title": "Signal Waves",
-      "subtitle": {
-        "en": "A dreamed oscilloscope",
-        "no": "Et drømt oscilloskop"
-      },
-      "description": {
-        "en": "Twelve waves modulating one another. Bring the mouse close and they swell beneath the cursor.",
-        "no": "Tolv bølger som modulerer hverandre. Før musen nærmere, og de vokser under markøren."
-      },
+      "subtitle": "A dreamed oscilloscope",
+      "description": "Twelve waves modulating one another. Bring the mouse close and they swell beneath the cursor.",
       "tags": [
         "2D",
         "Lines",
@@ -269,14 +199,8 @@
       "id": "gyroid",
       "slug": "gyroid-caves",
       "title": "Gyroid Caves",
-      "subtitle": {
-        "en": "Infinite membranes",
-        "no": "Uendelige membraner"
-      },
-      "description": {
-        "en": "A triply periodic gyroid surface, hollowed into thin membranes. Fog, approximate occlusion and a depth-based palette.",
-        "no": "En trippelperiodisk gyroideflate, uthulet til tynne membraner. Tåke, tilnærmet okklusjon og en dybdebasert palett."
-      },
+      "subtitle": "Infinite membranes",
+      "description": "A triply periodic gyroid surface, hollowed into thin membranes. Fog, approximate occlusion and a depth-based palette.",
       "tags": [
         "3D",
         "Raymarching",

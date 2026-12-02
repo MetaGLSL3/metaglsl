@@ -33,16 +33,6 @@ Autre méthode : **Importer depuis Shadertoy** avec le lien du shader et votre c
 - Les **buffers A-D**, cubemaps, son, vidéo et clavier ne sont pas pris en charge : seule la passe Image est rendue.
 - Sur le site, `iMouse.xy` suit aussi le survol, pas seulement le clic, pour rendre les vignettes vivantes.
 
-## Langues (anglais / norvégien)
-
-Le site public existe en **anglais** (`/`, `/work`, `/about`…) et en **norvégien bokmål** (`/no`, `/no/work`, `/no/about`…).
-
-- Le sélecteur **EN / NO** se trouve en haut à droite (et dans le menu sur mobile).
-- À la première visite, un navigateur réglé en norvégien (`nb`, `nn`, `no`) est redirigé vers `/no`. Le choix est ensuite mémorisé.
-- Dans l'admin, chaque texte traduisible a deux champs, **EN — English** et **NO — Norsk**. Si un champ NO est vide, le texte anglais s'affiche à la place.
-- Le titre d'un shader, ses tags et son code sont communs aux deux langues ; le sous-titre et la description se traduisent.
-- Les libellés fixes de l'interface (menus, boutons…) sont dans `public/js/app.js`, objet `UI`.
-
 ## Ce que l'admin permet de modifier
 
 - **Shaders** : créer, éditer, dupliquer, supprimer, réordonner par glisser-déposer, mettre en avant (★) sur l'accueil, passer en brouillon, choisir le fond de l'accueil.
@@ -89,7 +79,7 @@ L'admin reste sur votre PC. GitHub Pages ne sert que la version publique du site
 3. Dans GitHub Desktop : *Commit*, puis *Push*. Le site se met à jour en une ou deux minutes.
 
 Ce que contient `docs/` :
-- le site en anglais et en norvégien, avec une vraie page pour chaque adresse ;
+- le site (en anglais), avec une vraie page pour chaque adresse ;
 - uniquement les shaders publiés : les brouillons ne sont jamais envoyés ;
 - ni l'admin, ni le mot de passe.
 

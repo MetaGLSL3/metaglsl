@@ -121,7 +121,7 @@ Objectif : 60 images/s sur un portable moyen, rien de cassé sur mobile.
 - [ ] **6.1** 🔴 `M` — **Pré-rendu HTML côté serveur** de chaque route (titre, description, contenu) ; l'application JS prend ensuite le relais.
 - [ ] **6.2** 🔴 `S` — **Balises Open Graph / Twitter** par shader (avec la vignette générée en 4.3), `sitemap.xml`, `robots.txt`, données structurées `CreativeWork`.
 - [ ] **6.3** 🔴 `M` — **Accessibilité** : navigation clavier complète, focus visible, `aria-label` sur les contrôles, alternative texte aux shaders, contrastes. Objectif WCAG AA.
-- [x] **6.4** 🟢 `L` — **Bilingue EN/NO** : textes du site et des shaders traduisibles dans l'admin, anglais à `/`, norvégien à `/no/…`, sélecteur EN / NO, `hreflang`, détection de la langue du navigateur.
+- [ ] **6.4** 🟢 `L` — **Multilingue** (optionnel) : le site est aujourd'hui uniquement en anglais ; prévoir des langues supplémentaires si besoin.
 - [ ] **6.5** 🟠 `S` — **Page 404 et erreurs WebGL** soignées, avec un repli élégant (gradient ou vidéo pré-enregistrée).
 - [ ] **6.6** 🟢 `S` — **Analytics sans cookies** (Plausible, Umami, ou compteur maison).
 

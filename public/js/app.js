@@ -34,9 +34,8 @@
   };
   const byId = id => state.data.shaders.find(s => s.id === id);
 
-  // ---------------------------------------------------------------- langues (EN / NO)
-  const UI = {
-    en: {
+  // ---------------------------------------------------------------- textes de l'interface
+  const T = {
       locale: 'en-GB', home: 'Home', work: 'Work', about: 'About', contact: 'Contact',
       preloader: 'Compiling shaders', serverDown: 'Server not found — run “node server.js”',
       view: 'View', open: 'Open', next: 'Next', scroll: 'Scroll', liveShaders: 'Live shaders',
@@ -52,72 +51,29 @@
       copy: 'Copy code', copied: 'Copied ✓', showAll: 'Show all code', nextProject: 'Next project',
       approach: '(Approach)',
       skills: '(Expertise)', notFound: 'This shader doesn’t exist (yet).', backHome: 'Back to home'
-    },
-    no: {
-      locale: 'nb-NO', home: 'Hjem', work: 'Arbeider', about: 'Om', contact: 'Kontakt',
-      preloader: 'Kompilerer shadere', serverDown: 'Fant ikke serveren — kjør «node server.js»',
-      view: 'Se', open: 'Åpne', next: 'Neste', scroll: 'Rull', liveShaders: 'Shadere live',
-      manifesto: '(01) — Manifest', selection: '(02) — Utvalg', selectedTitle: 'Utvalgte *arbeider*',
-      allShaders: 'Alle shadere', index: '(03) — Indeks', collectionTitle: 'Hele *samlingen*',
-      navigation: 'Navigasjon', social: 'Sosiale medier',
-      pieces: n => `${n} verk i sanntid`, top: 'Til toppen ↑',
-      workIntro: 'Hvert miniatyrbilde er selve shaderen, beregnet live. Hold musepekeren over dem, åpne dem, lek med musen.',
-      all: 'Alle', pause: 'Pause (Mellomrom)', restart: 'Start på nytt (R)', full: 'Fullskjerm (F)', immerse: 'Fordyp deg',
-      hint: 'Esc for å avslutte · Mellomrom for pause · ← → for å navigere',
-      year: 'År', techniques: 'Teknikker', author: 'Skaper', source: 'Kilde', lines: n => `${n} linjer GLSL`,
-      original: 'Se originalen ↗', interaction: 'Interaksjon', interactionText: 'Mus: beveg / klikk på bildet',
-      copy: 'Kopier koden', copied: 'Kopiert ✓', showAll: 'Vis all kode', nextProject: 'Neste prosjekt',
-      approach: '(Tilnærming)',
-      skills: '(Kompetanse)', notFound: 'Denne shaderen finnes ikke (ennå).', backHome: 'Tilbake til forsiden'
-    }
   };
-  const LANGS = ['en', 'no'];
-  let lang = 'en', T = UI.en;
-  // '/no/work' -> ['no', '/work'] ; '/work' -> ['en', '/work']
   // Sous-dossier de publication (GitHub Pages : /nom-du-depot), injecté par build.js
   const SITE = window.METAGLSL || {};
   const BASE = (SITE.base || '').replace(/\/+$/, '');
   const asset = p => (typeof p === 'string' && p.startsWith('/') && !p.startsWith('//')) ? BASE + p : p;
-  const splitLang = p => {
-    if (BASE && (p === BASE || p.startsWith(BASE + '/'))) p = p.slice(BASE.length) || '/';
-    const m = p.match(/^\/no(\/.*)?$/);
-    return m ? ['no', m[1] || '/'] : ['en', p];
-  };
-  const withLang = (l, p) => BASE + (l === 'no' ? '/no' + (p === '/' ? '' : p) : p);
-  const href = p => { const [path, hash] = p.split('#'); return esc(withLang(lang, path || '/') + (hash ? '#' + hash : '')); };
-  // valeur traduisible : chaîne simple ou { en, no }
-  const tr = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v[lang] || v.en || v.no || '') : v;
+  const stripBase = p => (BASE && (p === BASE || p.startsWith(BASE + '/'))) ? (p.slice(BASE.length) || '/') : p;
+  const url = p => BASE + p;
+  const href = p => { const [path, hash] = p.split('#'); return esc(url(path || '/') + (hash ? '#' + hash : '')); };
+  // anciennes données bilingues { en, no } : on garde l'anglais
+  const tr = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v.en || '') : v;
   function localize() {
     const raw = state.data.settings || {};
     state.settings = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, tr(v)]));
     state.shaders = (state.data.shaders || []).filter(s => s.published !== false)
       .map(s => ({ ...s, title: tr(s.title), subtitle: tr(s.subtitle), description: tr(s.description) }));
   }
-  function setLang(l) {
-    lang = l; T = UI[l];
-    document.documentElement.lang = l === 'no' ? 'nb' : 'en';
-    try { localStorage.setItem('lang', l); } catch { }
-    localize();
-    applySettings();
-    renderChrome();
-  }
   function renderChrome() {
     $('.nav__links').innerHTML = [['/work', T.work, `<sup class="nav__count">${pad(state.shaders.length)}</sup>`], ['/about', T.about, ''], ['/#contact', T.contact, '']]
       .map(([p, l, x]) => `<a href="${href(p)}" data-magnetic><span class="roll" data-text="${esc(l)}">${esc(l)}</span>${x}</a>`).join('');
     $('.menu__links').innerHTML = [['/', T.home], ['/work', T.work], ['/about', T.about], ['/#contact', T.contact]]
       .map(([p, l], i) => `<li><a href="${href(p)}"><span class="menu__num mono">0${i + 1}</span>${esc(l)}</a></li>`).join('');
-    $('.nav__logo').setAttribute('href', withLang(lang, '/'));
+    $('.nav__logo').setAttribute('href', url('/'));
     bindMagnets($('.nav'));
-  }
-  function updateLangSwitch(route) {
-    $$('[data-lang-switch]').forEach(el => {
-      el.innerHTML = LANGS.map(l => `<a href="${esc(withLang(l, route))}" hreflang="${l === 'no' ? 'nb' : 'en'}" class="${l === lang ? 'is-active' : ''}">${l.toUpperCase()}</a>`).join('<span>/</span>');
-    });
-    LANGS.forEach(l => {
-      let ln = document.head.querySelector(`link[data-alt="${l}"]`);
-      if (!ln) { ln = document.createElement('link'); ln.rel = 'alternate'; ln.hreflang = l === 'no' ? 'nb' : 'en'; ln.dataset.alt = l; document.head.appendChild(ln); }
-      ln.href = location.origin + withLang(l, route);
-    });
   }
 
   // ---------------------------------------------------------------- scène
@@ -599,8 +555,8 @@
             if (e.code === 'Space') { e.preventDefault(); togglePause(); }
             else if (e.key === 'f' || e.key === 'F') full();
             else if (e.key === 'r' || e.key === 'R') restart();
-            else if (e.key === 'ArrowRight') navigate(withLang(lang, '/work/' + next.slug));
-            else if (e.key === 'ArrowLeft') navigate(withLang(lang, '/work/' + prev.slug));
+            else if (e.key === 'ArrowRight') navigate(url('/work/' + next.slug));
+            else if (e.key === 'ArrowLeft') navigate(url('/work/' + prev.slug));
           };
           addEventListener('keydown', keys);
           return () => {
@@ -664,7 +620,6 @@
   // ---------------------------------------------------------------- rendu de page
   function renderPage(path) {
     state.route = path;
-    updateLangSwitch(path);
     if (state.cleanup) { try { state.cleanup(); } catch (e) { console.error(e); } state.cleanup = null; }
     stage.clear();
     magnets.forEach(m => { if (!m.closest('.nav')) magnets.delete(m); });
@@ -712,16 +667,15 @@
     state.busy = true;
     if (push) history.pushState({}, '', u.pathname + u.hash);
 
-    const [l, route] = splitLang(u.pathname);
+    const route = stripBase(u.pathname);
     const curtain = $('#curtain'), label = $('.curtain__label');
-    const dest = resolveLabel(route, UI[l]);
+    const dest = resolveLabel(route, T);
     label.innerHTML = `<span class="split-line">${esc(dest)}</span>`;
     curtain.classList.remove('is-out');
     void curtain.offsetWidth;
     curtain.classList.add('is-in');
     await wait(reduced ? 50 : 850);
 
-    if (l !== lang) setLang(l);
     const page = renderPage(route);
     await warm();
     if (u.hash) { const t = $(u.hash, scroller.page); if (t) scroller.to(scroller.offsetOf(t), true); }
@@ -777,7 +731,7 @@
     stage.opts.scale = clamp(parseFloat(S.quality) || 0.85, 0.25, 1);
     $$('[data-logo]').forEach(el => el.textContent = S.logoText || S.siteName || '');
     const n = $('.nav__count'); if (n) n.textContent = pad(state.shaders.length);
-    $('.menu__foot').innerHTML = `<span class="nav__lang" data-lang-switch></span><span>${esc(S.contactEmail || '')}</span><span>${(S.socials || []).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(' · ')}</span>`;
+    $('.menu__foot').innerHTML = `<span>${esc(S.contactEmail || '')}</span><span>${(S.socials || []).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(' · ')}</span>`;
   }
 
   async function boot() {
@@ -797,16 +751,7 @@
     };
     requestAnimationFrame(tick);
 
-    // Langue : préfixe d'URL, sinon (1re visite) langue du navigateur
-    let [lang0, route0] = splitLang(location.pathname);
-    let stored = null;
-    try { stored = localStorage.getItem('lang'); } catch { }
-    if (lang0 === 'en' && !stored && (navigator.languages || [navigator.language]).some(x => /^(nb|nn|no)\b/i.test(x))) {
-      lang0 = 'no';
-      history.replaceState({}, '', withLang('no', route0) + location.hash);
-    }
-    lang = lang0; T = UI[lang0];
-    document.documentElement.lang = lang0 === 'no' ? 'nb' : 'en';
+    const route0 = stripBase(location.pathname);
     $('#preloader .pre__label').textContent = T.preloader;
 
     try {
@@ -819,7 +764,9 @@
       $('#preloader .pre__label').textContent = T.serverDown;
       return;
     }
-    setLang(lang0);
+    localize();
+    applySettings();
+    renderChrome();
     target = 30;
 
     const page = renderPage(route0);

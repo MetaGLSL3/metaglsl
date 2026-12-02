@@ -46,7 +46,7 @@ html = html.replace('<link rel="stylesheet"',
 const S = data.settings || {};
 const name = S.siteName || 'MetaGLSL';
 
-// 4. Une page par adresse (EN + NO) pour que les liens directs répondent en 200
+// 4. Une page par adresse pour que les liens directs répondent en 200
 const routes = ['/', '/work', '/about', ...data.shaders.map(s => '/work/' + s.slug)];
 const write = (route, title) => {
   const dir = path.join(OUT, ...route.split('/').filter(Boolean));
@@ -57,7 +57,6 @@ for (const r of routes) {
   const shader = data.shaders.find(s => '/work/' + s.slug === r);
   const title = shader ? `${shader.title} — ${name}` : name;
   write(r, title);
-  write('/no' + (r === '/' ? '' : r), title);
 }
 // Adresses inconnues : GitHub Pages sert 404.html, le site affiche sa propre page 404
 fs.writeFileSync(path.join(OUT, '404.html'), html);
@@ -65,5 +64,5 @@ fs.writeFileSync(path.join(OUT, '404.html'), html);
 fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
 if (domain) fs.writeFileSync(path.join(OUT, 'CNAME'), domain.trim() + '\n');
 
-console.log(`\n  ✦ Site statique généré dans docs/  (${data.shaders.length} shaders, ${routes.length * 2} pages)`);
+console.log(`\n  ✦ Site statique généré dans docs/  (${data.shaders.length} shaders, ${routes.length} pages)`);
 console.log(`  ✦ Base : ${base || '/ (racine)'}${domain ? '  ·  domaine : ' + domain : ''}\n`);

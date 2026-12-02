@@ -105,11 +105,6 @@ html.has-cursor .cursor { display: block; }
 .nav__links a { position: relative; display: inline-flex; align-items: flex-start; }
 .nav__count { font-family: var(--mono); font-size: .6rem; margin-left: .25em; opacity: .6; }
 .nav__right { display: flex; align-items: center; gap: 1.5rem; }
-.nav__lang { display: inline-flex; align-items: center; gap: .4rem; }
-.nav__lang a { opacity: .45; transition: opacity .3s; padding: .2rem 0; }
-.nav__lang a:hover, .nav__lang a.is-active { opacity: 1; }
-.nav__lang a.is-active { text-decoration: underline; text-underline-offset: .25em; }
-.nav__lang span { opacity: .3; }
 .nav__burger { display: none; width: 44px; height: 44px; position: relative; }
 .nav__burger span { position: absolute; left: 10px; right: 10px; height: 1.5px; background: var(--fg); transition: transform .6s var(--ease); }
 .nav__burger span:first-child { top: 18px; }
