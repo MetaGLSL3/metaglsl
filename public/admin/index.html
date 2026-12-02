@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Admin — Shaders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <canvas id="thumbs" aria-hidden="true"></canvas>
+
+  <!-- Connexion -->
+  <section id="login" hidden>
+    <canvas id="loginBg"></canvas>
+    <form class="login__box" autocomplete="on">
+      <div class="login__brand"><span class="orb"></span><span>Studio</span><em>admin</em></div>
+      <label class="field">
+        <span>Mot de passe</span>
+        <input type="password" name="password" autocomplete="current-password" required autofocus>
+      </label>
+      <button class="btn btn--accent btn--block" type="submit">Entrer</button>
+      <p class="login__err" role="alert"></p>
+      <a class="login__back" href="/">← Retour au site</a>
+    </form>
+  </section>
+
+  <!-- Application -->
+  <div id="app" hidden>
+    <aside class="side">
+      <div class="side__brand"><span class="orb"></span><span data-site-name>Studio</span></div>
+      <nav class="side__nav">
+        <button data-tab="shaders" class="is-active"><svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z"/></svg>Shaders <sup data-count></sup></button>
+        <button data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Contenu du site</button>
+        <button data-tab="security"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Sécurité &amp; sauvegardes</button>
+      </nav>
+      <div class="side__foot">
+        <a class="btn btn--ghost btn--block" href="/" target="_blank">Voir le site ↗</a>
+        <button class="btn btn--ghost btn--block" id="logout">Déconnexion</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="top">
+        <div>
+          <h1 class="top__title" id="tabTitle">Shaders</h1>
+          <p class="top__sub" id="tabSub"></p>
+        </div>
+        <div class="top__actions">
+          <span class="dirty" id="dirty">Modifications non enregistrées</span>
+          <button class="btn btn--accent" id="save" disabled>Enregistrer <kbd>Ctrl S</kbd></button>
+        </div>
+      </header>
+
+      <div class="banner" id="pwBanner" hidden>
+        ⚠ Vous utilisez le mot de passe par défaut. <button class="link" data-goto="security">Changez-le maintenant →</button>
+      </div>
+
+      <!-- Onglet Shaders -->
+      <section class="tab" data-panel="shaders">
+        <div class="toolbar">
+          <input class="search" id="search" type="search" placeholder="Rechercher un shader…">
+          <div class="toolbar__right">
+            <button class="btn btn--ghost" id="importBtn">Importer depuis Shadertoy</button>
+            <button class="btn btn--accent" id="newBtn">+ Nouveau shader</button>
+          </div>
+        </div>
+        <p class="hint">Glissez-déposez les cartes pour changer l'ordre d'affichage sur le site. ★ = mis en avant sur l'accueil.</p>
+        <div class="cards" id="cards"></div>
+      </section>
+
+      <!-- Onglet Réglages -->
+      <section class="tab" data-panel="settings" hidden>
+        <form id="settingsForm" class="settings"></form>
+      </section>
+
+      <!-- Onglet Sécurité -->
+      <section class="tab" data-panel="security" hidden>
+        <div class="panels">
+          <form class="panel" id="pwForm">
+            <h3>Mot de passe administrateur</h3>
+            <label class="field"><span>Mot de passe actuel</span><input type="password" name="current" autocomplete="current-password" required></label>
+            <label class="field"><span>Nouveau mot de passe (6 caractères min.)</span><input type="password" name="next" autocomplete="new-password" minlength="6" required></label>
+            <button class="btn btn--accent" type="submit">Changer le mot de passe</button>
+            <p class="msg" id="pwMsg"></p>
+          </form>
+          <div class="panel">
+            <h3>Export / import</h3>
+            <p class="muted">Téléchargez tout le contenu (shaders + textes) en JSON, ou restaurez un fichier exporté.</p>
+            <div class="row-btns">
+              <button class="btn btn--ghost" id="exportBtn">Exporter le JSON</button>
+              <label class="btn btn--ghost">Importer un JSON<input type="file" accept="application/json,.json" id="importFile" hidden></label>
+            </div>
+          </div>
+          <div class="panel panel--wide">
+            <h3>Sauvegardes automatiques</h3>
+            <p class="muted">Une copie est créée à chaque enregistrement (30 dernières conservées).</p>
+            <ul class="backups" id="backups"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Éditeur de shader -->
+  <div id="editor" hidden>
+    <header class="ed__top">
+      <button class="btn btn--ghost" id="edClose">← Retour</button>
+      <div class="ed__title"><span id="edName">Nouveau shader</span><span class="status" id="edStatus"></span></div>
+      <div class="ed__actions">
+        <span class="fps mono" id="edFps"></span>
+        <button class="btn btn--ghost" id="edDelete">Supprimer</button>
+        <button class="btn btn--accent" id="edApply">Valider</button>
+      </div>
+    </header>
+    <div class="ed__body">
+      <div class="ed__left">
+        <div class="ed__preview" id="edPreviewWrap">
+          <canvas id="edCanvas"></canvas>
+          <div class="ed__pctrl">
+            <button class="chip" id="edPause">Pause</button>
+            <button class="chip" id="edRestart">↺ 0.00</button>
+            <select class="chip" id="edRatio"><option value="16/9">16:9</option><option value="4/3">4:3</option><option value="1/1">1:1</option><option value="3/4">3:4</option></select>
+            <button class="chip" id="edFull">⤢</button>
+          </div>
+        </div>
+        <div class="ed__errors" id="edErrors"></div>
+        <form class="ed__form" id="edForm"></form>
+      </div>
+      <div class="ed__code">
+        <div class="code__bar mono">
+          <span>mainImage — GLSL</span>
+          <span class="code__help">Compilation auto · Tab = indentation · Ctrl+Entrée = compiler</span>
+        </div>
+        <div class="code__wrap">
+          <pre class="gutter" id="edGutter" aria-hidden="true"></pre>
+          <textarea id="edCode" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import Shadertoy -->
+  <dialog id="importDlg">
+    <form method="dialog" class="dlg">
+      <h3>Importer depuis Shadertoy</h3>
+      <p class="muted">Collez le lien ou l'ID d'un shader <strong>public + API</strong>. Il faut une clé API personnelle (gratuite) : <a href="https://www.shadertoy.com/howto" target="_blank" rel="noopener">shadertoy.com/howto</a>. La clé reste dans ce navigateur.</p>
+      <label class="field"><span>Lien ou ID du shader</span><input name="id" placeholder="https://www.shadertoy.com/view/XsXXXX"></label>
+      <label class="field"><span>Clé API Shadertoy</span><input name="key" placeholder="ex : rt8KwN"></label>
+      <p class="msg" id="importMsg"></p>
+      <p class="muted small">Pas de clé ? Créez simplement un « Nouveau shader » et collez le code de l'onglet <em>Image</em>.</p>
+      <div class="row-btns end">
+        <button type="button" class="btn btn--ghost" onclick="this.closest('dialog').close()">Annuler</button>
+        <button class="btn btn--accent" id="importGo" value="go">Importer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/js/shader-engine.js"></script>
+  <script src="/admin/admin.js"></script>
+</body>
+</html>

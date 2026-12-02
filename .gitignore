@@ -1,0 +1,7 @@
+# Secrets et données privées de l'admin : ne jamais publier
+data/config.json
+data/backups/
+
+node_modules/
+.DS_Store
+Thumbs.db
