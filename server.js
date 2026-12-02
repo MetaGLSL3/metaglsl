@@ -197,6 +197,14 @@ http.createServer(async (req, res) => {
     console.error(e);
     send(res, 500, { error: 'Erreur serveur' });
   }
+}).on('error', e => {
+  if (e.code === 'EADDRINUSE') {
+    console.error(`\n  ✗ Le port ${PORT} est déjà utilisé : le site tourne sans doute déjà dans une autre fenêtre.`);
+    console.error(`    → Ouvrez simplement http://localhost:${PORT}`);
+    console.error(`    → Ou fermez l'autre fenêtre (Ctrl+C), ou lancez sur un autre port :  $env:PORT=3001; node server.js\n`);
+    process.exit(1);
+  }
+  throw e;
 }).listen(PORT, () => {
   console.log(`\n  ✦ Site     → http://localhost:${PORT}`);
   console.log(`  ✦ Admin    → http://localhost:${PORT}/admin\n`);
