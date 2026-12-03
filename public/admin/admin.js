@@ -542,6 +542,7 @@ vec2 mainSound(int samp, float time)
   }
 
   function openEditor(i, preset) {
+    if (!st.data) return; // data not loaded (server unreachable or out of date)
     const isNew = i === null;
     ed.i = i;
     ed.s = isNew ? Object.assign({
@@ -1666,7 +1667,7 @@ vec2 mainSound(int samp, float time)
   // ------------------------------------------------------------ global shortcuts
   $('#save').addEventListener('click', save);
   addEventListener('keydown', e => {
-    const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    const mod = e.ctrlKey || e.metaKey, k = (e.key || '').toLowerCase(); // autofill sends keydown without a key
     if (mod && k === 'k') { e.preventDefault(); if (pal.open) pal.close(); else openPalette(); return; }
     if (mod && k === 's') {
       e.preventDefault();
@@ -1744,7 +1745,7 @@ vec2 mainSound(int samp, float time)
     // phases 8 – 10
     'Ouvrir ce shader': 'Open this shader', 'Effacer la recherche': 'Clear the search', 'Bienvenue ! Votre portfolio est vide.': 'Welcome! Your portfolio is empty.', 'Trois étapes pour mettre en ligne votre premier shader :': 'Three steps to put your first shader online:',
     'Collez un lien : toutes les passes et textures sont reprises.': 'Paste a link: every pass and texture is imported.', 'Importer…': 'Import…', '… ou créer un shader': '… or create a shader', 'Un modèle animé s\'ouvre dans l\'éditeur, avec l\'aperçu en direct.': 'An animated template opens in the editor, with the live preview.',
-    'Régler le site': 'Set up the site', 'Nom, couleur, textes de l\'accueil, puis Publication.': 'Name, colour, home page texts, then Publishing.', 'Astuce : Ctrl+K ouvre la palette de commandes.': 'Tip: Ctrl+K opens the command palette.',
+    'Régler le site': 'Set up the site', 'Nom, couleur, textes de l\'accueil, puis Publication.': 'Name, colour, home page texts, then Publishing.', 'Astuce : Ctrl+K ouvre la palette de commandes.': 'Tip: Ctrl+K opens the command palette.', 'Serveur pas à jour : arrêtez-le puis relancez npm start.': 'The server is out of date: stop it, then run npm start again.',
     'Tone mapping': 'Tone mapping', 'Aucun': 'None', 'Étalonnage LUT 3D (.cube)': '3D LUT grading (.cube)', 'Importez un fichier .cube dans Médias.': 'Import a .cube file in Media.', 'sortie': 'output', 'sorties': 'outputs',
     'Vidéo (médiathèque)': 'Video (media library)', 'Musique (médiathèque)': 'Music (media library)', 'Ajoutez un fichier dans Médias.': 'Add a file in Media.', 'Taille des faces': 'Face size', 'Lu par les autres passes comme une cubemap (Buffers → Cube A).': 'Read by the other passes as a cubemap (Buffers → Cube A).',
     'Résolution': 'Resolution', 'Taille fixe': 'Fixed size', 'Calculé une seule fois (table de bruit, précalcul)': 'Computed once (noise table, precomputation)', 'Statique': 'Static', 'statique': 'static', 'Lecture audio bloquée par le navigateur': 'Audio playback blocked by the browser',
@@ -1776,6 +1777,8 @@ vec2 mainSound(int samp, float time)
   (async () => {
     try {
       const me = await api('/api/me', { noRedirect: true });
+      // a server started before an update answers without the user: say so instead of failing
+      if (me.authed && !me.user) { showLogin(); toast(t('Serveur pas à jour : arrêtez-le puis relancez npm start.'), true); return; }
       if (me.authed) { csrf = me.csrf; st.user = me.user; st.defaultPassword = me.defaultPassword; enterApp(); }
       else showLogin();
     } catch {
