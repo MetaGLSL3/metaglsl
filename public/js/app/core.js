@@ -18,7 +18,7 @@ export const stage = new ShaderStage(canvas, {
 if (!stage.supported) document.documentElement.classList.add('no-webgl');
 
 /**
- * Drawing after the shaders, in order (low first): page scenes (Three.js, 0),
+ * Drawing after the shaders, in order (low first): page scenes (0),
  * live light sampling (50), cursor lens (90). Returns a remover.
  * @param {(gl:WebGL2RenderingContext, api:any)=>void} fn @param {number} [order]
  */

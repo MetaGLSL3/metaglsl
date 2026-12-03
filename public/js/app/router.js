@@ -89,7 +89,7 @@ addEventListener('pointerdown', e => { origin = [e.clientX / innerWidth, 1 - e.c
  * @param {string} to
  * @param {boolean} [push]
  * @param {{ swift?: boolean, mode?: string }} [opt] swift: fast swap between two shaders (previous / next, 8.3);
- *   mode: transition forced by the page (Explore dives into an artwork, then zooms: 'droste')
+ *   mode: transition forced by the page ('droste'…)
  */
 export async function navigate(to, push = true, opt = {}) {
   const u = new URL(to, location.origin);

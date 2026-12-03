@@ -87,15 +87,13 @@ L'aperçu de l'éditeur :
 
 La direction artistique est décrite dans [DESIGN.md](DESIGN.md) : le site reprend la matière de vos shaders.
 
-- **Explore** : trois dispositions du catalogue (grille, spirale à l'angle d'or, tunnel), touches `1` `2` `3`, avec un fondu de l'une à l'autre.
-- **Verre taillé** : les œuvres de la scène 3D d'Explore sont vues à travers un verre facetté qui s'aligne quand on s'y arrête.
+- **Explore** : une visionneuse rapide. Une seule œuvre en direct, en plein écran, avec son cartouche, son titre et ses techniques ; les autres en vignettes dans une barre. `←` `→`, molette, glisser ou une vignette pour changer d'œuvre, Entrée pour l'ouvrir. L'adresse garde l'œuvre affichée (`/explore?w=…`).
 - **Zoom infini** : transition par défaut entre les pages (la page s'enfonce en elle-même et la suivante s'ouvre en son cœur).
 - **L'œuvre éclaire l'interface** : sa couleur colore les bordures et les halos de la page ; sa palette (extraite de la vignette) colore son titre.
 - **Le code comme ornement** : en ouvrant une œuvre, son code s'écrit pendant la compilation, puis s'efface quand l'image apparaît.
-- **Titres** : une police variable dont les axes respirent avec le défilement et le son (Fraunces, Bricolage Grotesque ou Bodoni Moda, au choix dans l'admin) ; dans les scènes 3D, le titre de l'œuvre est dessiné en SDF et se consume d'une œuvre à l'autre.
+- **Titres** : une police variable dont les axes respirent avec le défilement et le son (Fraunces, Bricolage Grotesque ou Bodoni Moda, au choix dans l'admin).
 - **Catalogue** : les titres comme « 1130 A » deviennent des cartouches (mois·jour, lettre) et une ligne de temps sur la page Work.
-- **Curseur** : lampe torche dans Explore, lentille au-dessus des vignettes.
-- **Replis** : sans WebGL2, sur un appareil lent, en mode économie ou avec « mouvement réduit », le site revient à l'interface d'avant. `?lite` force ce repli, `?three` force les scènes. Réglage dans l'admin : *Contenu du site → Expérience → Scène 3D d'Explore*. L'accueil garde son grand shader en fond.
+- **Curseur** : lentille au-dessus des vignettes.
 
 ## Ce que l'admin permet de faire
 

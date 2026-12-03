@@ -1,75 +1,49 @@
-// Phase 11 — art direction and Three.js scenes: the home hero, Explore layouts, the
-// fallbacks, the infinite zoom, the palette and live light, the code ornament,
-// the catalogue, the lens, the display font, and the frame rate of the 3D scene.
+// Phase 11 — art direction: the home hero, the Explore viewer (fast: one live work),
+// the infinite zoom, the palette and live light, the code ornament, the catalogue,
+// the lens, the display font. No three.js anywhere.
 const { test, expect } = require('@playwright/test');
 
 const ready = page => expect(page.locator('body')).not.toHaveClass(/is-loading/, { timeout: 30000 });
 const notBusy = page => expect.poll(() => page.evaluate(() => window.__metaglsl.state.busy), { timeout: 20000 }).toBe(false);
-const threeRequested = page => page.evaluate(() => performance.getEntriesByType('resource').some(r => /vendor\/three\.js/.test(r.name)));
+const threeRequested = page => page.evaluate(() => performance.getEntriesByType('resource').some(r => /three/.test(r.name)));
 
 test.beforeEach(async ({ page }) => {
   page.on('pageerror', e => { throw e; });
 });
 
-test('the home keeps its hero, even when the 3D scenes are allowed', async ({ page, isMobile }) => {
+test('the home keeps its hero; the Explore viewer: one live work, keys, rail, address, no 3D library', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop');
-  await page.goto('/?three');
+  test.setTimeout(90000);
+  await page.goto('/');
   await ready(page);
   await expect(page.locator('.hero')).toBeVisible();
-  await expect(page.locator('.hero__shader')).toHaveCount(1);
-  await expect(page.locator('.tunnel')).toHaveCount(0);
-  await page.waitForTimeout(500);
-  expect(await threeRequested(page)).toBe(false);
-});
-
-test('11.17 fallbacks: ?lite, reduced motion, and no three.js outside Explore', async ({ page, browser, isMobile }) => {
-  test.skip(isMobile, 'desktop');
-  test.setTimeout(120000); // two browser contexts, on a busy CPU
-  await page.goto('/?lite');
+  await page.goto('/explore');
   await ready(page);
-  await expect(page.locator('.hero')).toBeVisible();
+  await expect(page.locator('.viewer__title')).toHaveText('Liquid', { timeout: 15000 });
+  await expect(page.locator('.rail__item')).toHaveCount(4);
+  // fast by design: a single live shader on the page
+  expect(await page.evaluate(() => [...window.__metaglsl.stage.views].filter(v => v.enabled && v.code).length)).toBe(1);
   expect(await threeRequested(page)).toBe(false);
-  await page.goto('/work/feedback');
-  await ready(page);
-  await page.waitForTimeout(500);
-  expect(await threeRequested(page)).toBe(false);
-  // reduced motion: the plain interface (the ring of 6.3 in Explore)
-  const ctx = await browser.newContext({ reducedMotion: 'reduce', baseURL: 'http://127.0.0.1:3333' });
-  const p2 = await ctx.newPage();
-  await p2.goto('/');
-  await ready(p2);
-  await expect(p2.locator('.hero')).toBeVisible();
-  await p2.goto('/explore');
-  await ready(p2);
-  await expect(p2.locator('.explore')).not.toHaveClass(/is-3d/);
-  expect(await threeRequested(p2)).toBe(false);
-  await ctx.close();
-});
-
-test('11.5 Explore: three layouts, keys 1 2 3, the choice is kept, ← → announce', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'desktop');
-  await page.goto('/explore?three');
-  await ready(page);
-  await expect(page.locator('.explore')).toHaveClass(/is-3d/);
-  const btn = l => page.locator(`[data-layout="${l}"]`);
-  await expect(btn('spiral')).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press('1');
-  await expect(btn('grid')).toHaveAttribute('aria-pressed', 'true');
-  await btn('tunnel').click();
-  await expect(btn('tunnel')).toHaveAttribute('aria-pressed', 'true');
-  expect(await page.evaluate(() => sessionStorage.getItem('metaglsl-layout'))).toBe('tunnel');
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.explore__title')).toHaveText('Tweakable');
-  await expect(page.locator('#announcer')).toContainText('Tweakable');
-  await expect(page.locator('.explore__i')).toHaveText('02');
+  await expect(page.locator('.viewer__count b')).toHaveText('02', { timeout: 15000 });
+  await expect(page.locator('.viewer__title')).toHaveText('Tweakable', { timeout: 15000 });
+  await expect(page.locator('#announcer')).toContainText('Tweakable', { timeout: 15000 });
+  await expect(page).toHaveURL(/\/explore\?w=tweak/);
+  await expect(page.locator('.rail__item[aria-current="true"]')).toHaveAttribute('data-i', '1');
+  await page.locator('.rail__item').nth(2).click();
+  await expect(page.locator('.viewer__title')).toHaveText('Feedback', { timeout: 15000 });
+  expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--p0'))).toBe('#3dd6ff');
+  // a shared address opens on that work
+  await page.goto('/explore?w=music');
+  await ready(page);
+  await expect(page.locator('.viewer__title')).toHaveText('Music', { timeout: 15000 });
+  await expect(page.locator('.viewer__count b')).toHaveText('04', { timeout: 15000 });
 });
 
-test('11.6 the infinite zoom is the default transition, and Explore opens a work', async ({ page, isMobile }) => {
+test('11.6 the infinite zoom is the default transition, and the viewer opens a work', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop');
-  await page.goto('/explore?three');
+  await page.goto('/explore');
   await ready(page);
-  await expect(page.locator('.explore')).toHaveClass(/is-ready/, { timeout: 40000 });
-  await page.locator('.explore__stage').focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/work\/liquid/, { timeout: 20000 });
   await notBusy(page);

@@ -282,7 +282,7 @@ Trois règles pour toute la phase :
 
   Tokens de matière : grain, halo, verre. Ils remplacent les couleurs libres de `tokens.css`, partagés par le site, l'admin et les shaders d'interface (uniforms communs).
   - Fait : `DESIGN.md` (moodboard tiré des 89 shaders de votre export, palette, matière, typographie, mouvement, règles) ; couleurs de marque en hex et OKLCH ; `--bg` et `--fg` en découlent ; `brand.js` les donne aux scènes 3D.
-- [x] **11.2** 🔴 `L` — **Intégration de Three.js** : chargée seulement sur les pages qui en ont besoin (accueil, exploration), allégée par esbuild (seuls les modules utilisés), vendue avec le site (pas de CDN).
+- ~~**11.2** 🔴 `L` — **Intégration de Three.js** : chargée seulement sur les pages qui en ont besoin (accueil, exploration), allégée par esbuild (seuls les modules utilisés), vendue avec le site (pas de CDN).~~ **Retiré à votre demande** (3 décembre 2026) : Explore est refait en visionneuse rapide, sans 3D ; Three.js n'est plus chargé.
   - Pont avec `ShaderStage` : vos shaders Shadertoy deviennent des **textures vivantes** dans la scène Three (même contexte WebGL2, rendu dans une cible partagée), multipasses compris.
   - Un seul `requestAnimationFrame` et une seule qualité adaptative pour les deux moteurs.
   - Fait : Three.js r187 réduit aux classes utilisées (132 Ko compressés), `THREE.ExternalTexture` sur les vues offscreen du moteur, programmes compilés en arrière-plan avant la première image.
@@ -294,7 +294,7 @@ Trois règles pour toute la phase :
   - Le défilement pilote la profondeur, avec inertie ; la caméra roule légèrement dans les courbes, comme dans 1130 H.
   - La lumière de l'anneau le plus proche éclaire les parois et l'interface.
   - Clic sur une œuvre : la caméra plonge dedans et la page détail s'ouvre sans coupure (11.6).
-- [x] **11.5** 🟠 `M` — **Trois agencements du catalogue**, avec un morphing entre eux :
+- ~~**11.5** 🟠 `M` — **Trois agencements du catalogue**, avec un morphing entre eux :~~ **Retiré à votre demande** (3 décembre 2026) : Explore est refait en visionneuse rapide, sans 3D ; Three.js n'est plus chargé.
   - **grille** : lecture rapide ;
   - **spirale à l'angle d'or** (phyllotaxie, votre 2,39996) ;
   - **tunnel**.
@@ -303,12 +303,12 @@ Trois règles pour toute la phase :
 - [x] **11.6** 🟠 `L` — **Transition signature « zoom infini »** : passer d'une page à l'autre par un zoom log-polaire (effet Droste) où la page d'arrivée apparaît au cœur de la page de départ. Elle rejoint la bibliothèque de transitions (9.6) comme transition par défaut.
 
 **Matière et lumière**
-- [x] **11.7** 🟠 `M` — **Cartes en verre taillé** : les vignettes sont posées derrière un verre facetté (réfraction, dispersion chromatique, reflets), dans l'esprit des gemmes de 1202 A. Au survol, la facette s'aligne et l'œuvre apparaît nette.
+- ~~**11.7** 🟠 `M` — **Cartes en verre taillé** : les vignettes sont posées derrière un verre facetté (réfraction, dispersion chromatique, reflets), dans l'esprit des gemmes de 1202 A. Au survol, la facette s'aligne et l'œuvre apparaît nette.~~ **Retiré à votre demande** (3 décembre 2026) : Explore est refait en visionneuse rapide, sans 3D ; Three.js n'est plus chargé.
 - [x] **11.8** 🟠 `M` — **L'œuvre éclaire l'interface** : la couleur et la luminosité moyennes de l'image en cours, lues chaque image sur une réduction 1×1, deviennent une vraie lumière. Elle colore les bords des panneaux, le texte et l'ombre portée des titres, et pulse avec l'œuvre.
-- [x] **11.9** 🟢 `M` — **Curseur lampe torche** : sur l'accueil et l'exploration, la page est dans la pénombre et le curseur l'éclaire. On voit la poussière dans le faisceau, comme dans 1129 A2. Au clavier et sur mobile, la lumière suit l'élément actif.
+- ~~**11.9** 🟢 `M` — **Curseur lampe torche** : sur l'accueil et l'exploration, la page est dans la pénombre et le curseur l'éclaire. On voit la poussière dans le faisceau, comme dans 1129 A2. Au clavier et sur mobile, la lumière suit l'élément actif.~~ **Retiré à votre demande** (3 décembre 2026) : Explore est refait en visionneuse rapide, sans 3D ; Three.js n'est plus chargé.
 
 **Typographie et code**
-- [x] **11.10** 🟠 `M` — **Titres en matière** : les grands titres (Instrument Serif) sont aussi dessinés dans la scène, en texte SDF. Selon l'œuvre en cours, ils se dissolvent, se réfractent ou prennent la palette de l'œuvre. Le titre HTML reste en dessous pour les lecteurs d'écran et le référencement.
+- ~~**11.10** 🟠 `M` — **Titres en matière** : les grands titres (Instrument Serif) sont aussi dessinés dans la scène, en texte SDF. Selon l'œuvre en cours, ils se dissolvent, se réfractent ou prennent la palette de l'œuvre. Le titre HTML reste en dessous pour les lecteurs d'écran et le référencement.~~ **Retiré à votre demande** (3 décembre 2026) : Explore est refait en visionneuse rapide, sans 3D ; Three.js n'est plus chargé.
 - [x] **11.11** 🟠 `S` — **Le code comme ornement** : sur la page détail, le code golfé de l'œuvre s'écrit caractère par caractère, en JetBrains Mono, au rythme de la vraie compilation (8.2). Les mots-clés s'allument, puis le code s'efface quand l'image apparaît. Le code fait partie de l'œuvre.
 - [x] **11.12** 🟢 `M` — **Police d'affichage variable** : une police libre (OFL) à axes (graisse, largeur, contraste optique) pour les grands titres, hébergée avec le site et réduite aux caractères utiles. Les axes respirent avec le défilement et, si la musique est activée, avec le son.
   - Fait : Fraunces (par défaut), Bricolage Grotesque et Bodoni Moda hébergées avec le site, au choix dans l'admin (Contenu du site → Expérience), ou les titres d'avant.
@@ -316,7 +316,7 @@ Trois règles pour toute la phase :
 - [x] **11.13** 🟢 `S` — **Numéros de catalogue** : les codes « 1130 A » deviennent un élément de mise en page (cartouche, chiffres tabulaires, ligne de temps des séries), comme dans un catalogue raisonné.
 
 **FX d'interface**
-- [x] **11.14** 🟠 `M` — **Post-process signature de l'interface**, dans la même chaîne de couleur que les œuvres (9.2) :
+- ~~**11.14** 🟠 `M` — **Post-process signature de l'interface**, dans la même chaîne de couleur que les œuvres (9.2) :~~ **Retiré à votre demande** (3 décembre 2026) : Explore est refait en visionneuse rapide, sans 3D ; Three.js n'est plus chargé.
   - flou de profondeur à l'angle d'or sur les plans éloignés ;
   - halation chaude autour des zones claires ;
   - grain de film, légère aberration sur les bords.
@@ -326,16 +326,16 @@ Trois règles pour toute la phase :
 - [x] **11.16** 🟢 `S` — **Curseur lentille** : au survol d'une œuvre, le curseur devient une petite lentille qui grossit et réfracte l'image en dessous.
 
 **Garde-fous**
-- [x] **11.17** 🔴 `M` — **Budget et replis** :
+- ~~**11.17** 🔴 `M` — **Budget et replis** :~~ **Retiré à votre demande** (3 décembre 2026) : Explore est refait en visionneuse rapide, sans 3D ; Three.js n'est plus chargé.
   - Three.js chargé à la demande, poids ajouté ≤ 150 Ko compressés ;
   - repli automatique sur l'interface actuelle sans WebGL2, sur GPU faible (qualité adaptative), en économie d'énergie ou avec `prefers-reduced-motion` ;
   - un seul contexte WebGL par page ;
   - performance contrôlée par la régression visuelle (9.10) et par une mesure d'images par seconde dans les tests.
-- [x] **11.18** 🔴 `S` — **Accessibilité de la scène** : Explore (grille, spirale, tunnel) se parcourt au clavier (flèches, Tab sur les vrais liens) ; l'œuvre active est annoncée (`aria-live`) ; tout le contenu existe en HTML sous la scène ; contrastes vérifiés même sous la lumière dynamique de 11.8.
+- [x] **11.18** 🔴 `S` — **Accessibilité** : Explore (la visionneuse) se parcourt au clavier (flèches, Tab sur les vrais liens) ; l'œuvre active est annoncée (`aria-live`) ; tout le contenu existe en HTML sous la scène ; contrastes vérifiés même sous la lumière dynamique de 11.8.
 
 Testé par `test/phase11.test.js` (budget, jetons, catalogue, palette au build, lumière qui ne colore jamais le texte) et `e2e/site-v4.spec.js` (tunnel au clavier et annoncé, Explore, replis, zoom infini, palette et lumière, code, catalogue, lentille, police, son) ; captures de référence du tunnel et d'Explore (`e2e/visual.spec.js`).
 
-**Fin de phase** : on reconnaît votre style avant même de voir une œuvre ; Explore donne envie de parcourir le catalogue ; rien n'est perdu sur un vieux téléphone ni pour un lecteur d'écran.
+**Fin de phase** : on reconnaît votre style avant même de voir une œuvre ; Explore montre chaque œuvre en grand, instantanément ; rien n'est perdu sur un vieux téléphone ni pour un lecteur d'écran.
 
 ---
 
@@ -367,10 +367,10 @@ Inutile tant que l'admin reste sur votre PC. À faire avant de l'exposer sur Int
 - [x] **Sprint 9 (confort)** : 8.2, 8.3, 8.7, 8.8, 10.5, 10.7
 - [x] **Sprint 10 (finition visuelle)** : 9.2, 9.3, 9.4, 9.6, 8.4, 8.5
 - [x] **Sprint 11 (bonus)** : tout le reste des phases 8 à 10
-- [x] **Sprint 12 (identité)** : 11.1, 11.2, 11.3, 11.17, 11.18 (direction artistique, Three.js et ses garde-fous d'abord)
+- [x] **Sprint 12 (identité)** : 11.1, 11.3, 11.18 (direction artistique ; Three.js 11.2 et 11.17 retirés)
 - [x] **Sprint 13 (la descente)** : 11.6, 11.8, 11.11 (zoom infini, lumière de l'œuvre, code vivant ; le tunnel d'accueil 11.4 a été retiré)
-- [x] **Sprint 14 (matière)** : 11.5, 11.7, 11.10, 11.14
-- [x] **Sprint 15 (bonus)** : 11.9, 11.12, 11.13, 11.15, 11.16
+- [x] **Sprint 14 (matière)** : retiré avec la 3D (11.5, 11.7, 11.10, 11.14)
+- [x] **Sprint 15 (bonus)** : 11.12, 11.13, 11.15, 11.16 (11.9 retiré)
 
 ## Indicateurs de réussite
 
@@ -391,8 +391,8 @@ Inutile tant que l'admin reste sur votre PC. À faire avant de l'exposer sur Int
 - [ ] Lighthouse Accessibilité ≥ 95 maintenu après les nouvelles interactions — *à lancer dans Chrome (F12 → Lighthouse) ; annonces, focus et contrastes testés automatiquement.*
 
 **Phase 11**
-- [ ] Accueil Three.js à 60 i/s sur un desktop milieu de gamme et ≥ 30 i/s sur mobile, repli automatique en dessous — *repli en place (sous 22 i/s pendant 4 s) ; 22 i/s mesurés en rendu logiciel (SwiftShader) dans les tests ; à mesurer sur vos appareils.*
-- [x] Poids ajouté par Three.js ≤ 150 Ko compressés, chargé seulement sur l'exploration — *132 Ko ; vérifié par un test, absent des autres pages (test de bout en bout).*
-- [ ] Lighthouse Performance ≥ 85 et Accessibilité ≥ 95 maintenus avec la nouvelle scène — *à lancer dans Chrome (F12 → Lighthouse).*
+- [x] ~~Accueil Three.js à 60 i/s~~ sans objet (plus de scène 3D) ; Explore n'a qu'une œuvre en direct à la fois — *repli en place (sous 22 i/s pendant 4 s) ; 22 i/s mesurés en rendu logiciel (SwiftShader) dans les tests ; à mesurer sur vos appareils.*
+- [x] Aucune bibliothèque 3D sur le site (Three.js retiré, vérifié par un test).
+- [ ] Lighthouse Performance ≥ 85 et Accessibilité ≥ 95 maintenus — *à lancer dans Chrome (F12 → Lighthouse).*
 - [x] Toutes les pages restent utilisables au clavier, au lecteur d'écran et avec `prefers-reduced-motion` — *Explore aux flèches et annoncé, repli avec mouvement réduit : testés.*
 - [ ] Test à l'aveugle : montrée sans œuvre, l'interface est reconnue comme « la vôtre » par quelqu'un qui connaît vos shaders — *demande une personne.*

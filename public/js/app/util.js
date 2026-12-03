@@ -39,7 +39,7 @@ export const T = {
   linkCopied: 'Link copied ✓', rendering: 'Rendering…', tweak: 'Tweak', reset: 'Reset', sound: 'Sound', camera: 'Camera', mic: 'Microphone',
   labTitle: 'Laboratory', labHint: 'Edit the code — changes stay in your browser.', labOk: 'Compiled', labRevert: 'Revert',
   noWebgl: 'Your browser cannot run WebGL — still images are shown instead.', skip: 'Skip to content',
-  sfxOn: 'Sound effects: on', sfxOff: 'Sound effects: off', exploreHint: 'Drag · scroll · ← → · Enter to open',
+  sfxOn: 'Sound effects: on', sfxOff: 'Sound effects: off', exploreHint: '← → · wheel · drag · Enter to open',
   demoHint: 'Space pause · ← → · Esc exit', music: 'Music', keyboardShader: 'This shader reads the keyboard — page shortcuts are off.',
   likes: 'Like', views: 'views',
   stillImage: 'Still image', failCompile: 'This shader does not compile on this device — still image shown.', failDevice: 'This device cannot render this shader correctly — still image shown.',
@@ -47,7 +47,7 @@ export const T = {
   copyShadertoy: 'Copy for Shadertoy', copiedShadertoy: 'Copied — paste into Shadertoy ✓', png4k: 'PNG 4K', videoHq: 'Video (HQ)', motionBlur: 'Motion blur',
   results: n => n === 1 ? '1 shader shown' : n + ' shaders shown', close: 'Close', passes: 'Passes',
     works: 'works', singlePass: 'Single pass', passes_: n => n + ' passes', passesCol: 'Passes',
-  layout: 'Layout', layoutGrid: 'Grid', layoutSpiral: 'Spiral', layoutTunnel: 'Tunnel', catalogue: 'Catalogue', timeline: 'Timeline'
+  catalogue: 'Catalogue', timeline: 'Timeline', openWork: 'Open the work', collection: 'The collection'
 };
 
 export const ICON = {

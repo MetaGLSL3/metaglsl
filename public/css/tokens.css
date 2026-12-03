@@ -15,7 +15,7 @@
   --pearl: #efe6d4;
   --marble: #3fae8c;
   --glacier: #7fc8ff;
-  /* matter (11.1): grain, halo and glass shared by the site, the admin and the 3D scenes */
+  /* matter (11.1): grain, halo and glass shared by the site and the admin */
   --grain-amount: .06;
   --halo-radius: 60px;
   --halo-strength: .35;
@@ -32,9 +32,7 @@
   --p4: var(--glacier);
   /* breathing of the display font axes (11.12), 0..1, written by the scroll / the sound */
   --breath: 0;
-  /* positions written by the scripts: torch (11.9), timeline */
-  --tx: 50vw;
-  --ty: 50vh;
+  /* position written by the scripts: timeline */
   --at: 0;
   --display-font: 'Fraunces', Georgia, serif;
 

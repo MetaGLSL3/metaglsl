@@ -53,7 +53,7 @@ export default function home() {
     <section class="section index" aria-labelledby="idx-title">
       <div class="section-head">
         <div><span class="section-index">${T.index} <span class="index__count">— ${pad(state.shaders.length)} ${T.works}</span></span><h2 class="split" id="idx-title" data-reveal>${splitText(T.collectionTitle)}</h2></div>
-        <a class="link-arrow" href="${href('/explore')}" data-magnetic>${T.explore} 3D ${ICON.arrow}</a>
+        <a class="link-arrow" href="${href('/explore')}" data-magnetic>${T.explore} ${ICON.arrow}</a>
       </div>
       <div class="index__legend mono" aria-hidden="true"><span>N°</span><span>${T.work}</span><span>${T.techniques}</span><span>${T.passesCol}</span><span>${T.year}</span></div>
       <ol class="index__rows">

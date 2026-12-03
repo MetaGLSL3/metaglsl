@@ -1,6 +1,5 @@
-// The artwork lights the interface (11.8), the cursor lens (11.16), the torch of the
-// dark pages (11.9) and the breathing of the display font driven by the scroll and
-// the sound (11.12, 11.15).
+// The artwork lights the interface (11.8), the cursor lens (11.16) and the breathing
+// of the display font driven by the scroll and the sound (11.12, 11.15).
 //
 // Live light: a few times per second, the region of the main artwork (the view with
 // priority "high": detail page, demo, hero) is reduced to 2×2 pixels on the GPU (two
@@ -15,7 +14,7 @@ import { audioLevel } from './sound.js';
 const html = document.documentElement;
 export const light = {
   rgb: [0.95, 0.94, 0.92], target: [0.95, 0.94, 0.92], l: 0, tl: 0,
-  /** a page can give the light itself (Explore: palette of the current work) */
+  /** a page can give the light itself (a colour), instead of the sampled image */
   source: /** @type {null|(() => number[])} */ (null),
   written: '', writtenL: -1, breath: 0, writtenB: -1, audio: { level: 0, bass: 0, on: false }
 };
@@ -134,26 +133,6 @@ function drawLens(gl) {
   stage._bindTri(); // the engine's own vertex state
 }
 
-// ---------------------------------------------------------------- torch (11.9)
-/** Position of the torch: the cursor, the focused element (keyboard) or a slow drift (touch). */
-export function torchPoint() {
-  const f = document.activeElement;
-  if (html.classList.contains('kbd') && f && f !== document.body && f.getBoundingClientRect) {
-    const r = f.getBoundingClientRect();
-    if (r.width) return [r.left + r.width / 2, r.top + r.height / 2];
-  }
-  if (isTouch) { const t = performance.now() / 1000; return [innerWidth * (0.5 + 0.18 * Math.sin(t * 0.31)), innerHeight * (0.45 + 0.12 * Math.sin(t * 0.23 + 1))]; }
-  return [state.mouse.x, state.mouse.y];
-}
-const torch = { x: innerWidth / 2, y: innerHeight / 2 };
-function moveTorch() {
-  if (!document.body.classList.contains('has-torch')) return;
-  const [x, y] = torchPoint();
-  torch.x = lerp(torch.x, x, 0.16); torch.y = lerp(torch.y, y, 0.16);
-  html.style.setProperty('--tx', torch.x.toFixed(1) + 'px');
-  html.style.setProperty('--ty', torch.y.toFixed(1) + 'px');
-}
-
 // ---------------------------------------------------------------- per frame
 export function initLight() {
   if (!stage.supported) return;
@@ -173,7 +152,6 @@ export function initLight() {
     const b = reduced ? 0 : clamp(Math.abs(scroller.velocity) / 45 * 0.7 + light.audio.level * 0.9);
     light.breath = lerp(light.breath, b, b > light.breath ? 0.2 : 0.05);
     write();
-    moveTorch();
     drawLens(gl);
   }, 50);
   if (isTouch || reduced) return;
@@ -182,7 +160,7 @@ export function initLight() {
     // the thumbnail of the card under the pointer (frames and covers sit on top of it)
     const host = e.target instanceof Element ? e.target.closest('[data-shader], .fcard, .next') : null;
     const el = host && (host.matches('[data-shader]') ? host : host.querySelector('[data-shader]'));
-    lens.el = el && !el.closest('.tunnel, .explore, .detail-hero, .hero') ? el : null;
+    lens.el = el && !el.closest('.viewer, .detail-hero, .hero') ? el : null;
     $('.cursor')?.classList.toggle('is-lens', !!lens.el);
   });
 }

@@ -29,27 +29,12 @@ async function settle(page) {
 }
 const shot = { animations: /** @type {'disabled'} */ ('disabled'), caret: /** @type {'hide'} */ ('hide'), threshold: 0.1, maxDiffPixelRatio: 0.002 };
 
-for (const [name, url] of [['home', '/'], ['work', '/work'], ['about', '/about'], ['detail-liquid', '/work/liquid'], ['detail-feedback', '/work/feedback']]) {
+for (const [name, url] of [['home', '/'], ['work', '/work'], ['about', '/about'], ['detail-liquid', '/work/liquid'], ['detail-feedback', '/work/feedback'], ['explore', '/explore']]) {
   test(`page ${name}`, async ({ page }) => {
     await pin(page);
     await page.goto(url + '?freeze=2');
     await settle(page);
     await expect(page).toHaveScreenshot(name + '.png', shot);
-  });
-}
-
-// the 3D scene of phase 11 (?three forces them despite the reduced motion of the tests;
-// frozen time: cameras without smoothing, seeded randomness)
-for (const [name, url, sel] of [['explore-3d', '/explore', '.explore']]) {
-  test(`scene ${name}`, async ({ page }) => {
-    test.setTimeout(90000);
-    await pin(page);
-    await page.goto(url + '?three&freeze=2');
-    await settle(page);
-    await expect(page.locator(sel)).toHaveClass(/is-ready/, { timeout: 40000 });
-    await page.waitForTimeout(1500);
-    // two identical screenshots in a row are needed: slow on the CPU of the CI
-    await expect(page).toHaveScreenshot(name + '.png', { ...shot, maxDiffPixelRatio: 0.01, timeout: 30000 });
   });
 }
 

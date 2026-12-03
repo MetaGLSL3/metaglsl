@@ -2,7 +2,7 @@
 
 Le site doit ressembler aux shaders qu'il montre. L'interface n'est pas une vitrine neutre posée autour des œuvres : elle est taillée dans la même matière qu'elles.
 
-Ce document décrit cette matière. Les valeurs vivent dans `public/css/tokens.css`. Elles sont partagées par le site, l'admin et les scènes 3D, qui les lisent via `public/js/app/brand.js`.
+Ce document décrit cette matière. Les valeurs vivent dans `public/css/tokens.css`. Elles sont partagées par le site et l'admin ; le JavaScript les lit via `public/js/app/brand.js`.
 
 ---
 
@@ -13,13 +13,10 @@ Ces motifs reviennent d'un shader à l'autre dans le catalogue (export Shadertoy
 | Motif | Dans les œuvres | Dans l'interface |
 |---|---|---|
 | **Zoom infini log-polaire** | 1124 A, 1125 A, série 1130 (coordonnées `log(R)`, `atan`) | Transition « zoom infini » entre les pages (droste) ; spirale du fond d'Explore |
-| **Tunnels** | 1110 A, 1112 A, 1115 A, Green Marble, Concrete Bunker, Waterfall Tunnel | Explore : disposition « tunnel », les œuvres autour d'un axe |
-| **Fractales géométriques** | Sierpinski (1130 G), KIFS, Apollonius (1130 F), arbre de Pythagore (1202 C), fougère de Barnsley | Facettes du verre taillé (Voronoï), parois du tunnel |
+| **Tunnels** | 1110 A, 1112 A, 1115 A, Green Marble, Concrete Bunker, Waterfall Tunnel | (inspiration : l'œuvre en plein écran dans Explore) |
 | **Matière organique** | UFO (1127 A), cerveau, litchi, artères (Coronary Arteries) | Grain, halo chaud, poussière en suspension |
 | **Braise, infrarouge, nacre** | 1128 A (Infrared), 1129 A, Tornado, Bunker IV | Palette de marque ; lumière vivante de l'œuvre |
-| **Profondeur de champ à l'angle d'or** | passes de flou de UFO, Litchi (`2.39996`) | Post-process de l'interface ; disposition en spirale d'Explore |
-| **Lampe torche et poussière** | 1129 A2 (faisceau, poussière dans la lumière) | Curseur lampe torche dans Explore |
-| **Gemmes** | 1202 A (gemmes, dispersion) | Cartes en verre taillé, lentille du curseur |
+| **Gemmes** | 1202 A (gemmes, dispersion) | Lentille du curseur |
 | **Code golfé** | one-liners denses, `#define` à une lettre | Le code s'écrit pendant la compilation, comme une gravure |
 | **Numérotation par date** | « 1130 A », « 1201 B » | Cartouches de catalogue, ligne de temps |
 
@@ -34,7 +31,7 @@ Un noir de scène, des lumières chaudes, deux contrepoints froids. Valeurs en h
 | `--ink` | `#0b0b0c` | `oklch(15% .0021 286.1)` | noir de scène, fond (`--bg`) |
 | `--nacre` | `#f2f0eb` | `oklch(95.53% .007 88.6)` | texte (`--fg`), lumière blanche |
 | `--ember` | `#ff6a1f` | `oklch(70.18% .1979 42.5)` | braise : joints des parois, anneaux |
-| `--amber` | `#ffb347` | `oklch(82.08% .1486 72.1)` | ambre : halo, reflets du verre |
+| `--amber` | `#ffb347` | `oklch(82.08% .1486 72.1)` | ambre : halo |
 | `--infrared` | `#ff2d55` | `oklch(64.97% .2383 17.9)` | infrarouge : accents rares |
 | `--pearl` | `#efe6d4` | `oklch(92.72% .0259 84.6)` | nacre chaude : poussière |
 | `--marble` | `#3fae8c` | `oklch(67.85% .1129 169.2)` | vert de marbre : contrepoint |
@@ -50,8 +47,6 @@ Un noir de scène, des lumières chaudes, deux contrepoints froids. Valeurs en h
 
 - **Grain** (`--grain-amount`) : un grain de film léger, plus marqué dans les ombres.
 - **Halo** (`--halo-radius`, `--halo-strength`) : les zones claires débordent en lumière chaude (halation), jamais en blanc pur.
-- **Verre** (`--glass-edge`, `--glass-sheen`) : facettes de Voronoï, réfraction, dispersion R/V/B. Une œuvre au repos est vue à travers le verre ; survolée ou devant la caméra, les facettes s'alignent et elle devient nette.
-- **Poussière** : visible seulement dans le faisceau de la lampe ou près d'une lumière.
 
 ---
 
@@ -64,7 +59,6 @@ Un noir de scène, des lumières chaudes, deux contrepoints froids. Valeurs en h
   - ou les titres d'avant (Inter Tight + Instrument Serif).
 - Les axes **respirent** (`--breath`) avec la vitesse du défilement et, si le son est activé, avec le son.
 - **Texte courant** : Inter Tight. **Code et chiffres** : JetBrains Mono, chiffres tabulaires.
-- **Titres dans les scènes 3D** : dessinés en champ de distance signée (SDF) avec la même police. Ils se dissolvent d'une œuvre à l'autre et laissent voir l'œuvre par réfraction. Le titre HTML reste dessous pour les lecteurs d'écran.
 - **Cartouche de catalogue** : `11·30 A 2026` (mois·jour, lettre du jour, année), ou `N°05` pour un titre sans code.
 
 ---
@@ -74,15 +68,13 @@ Un noir de scène, des lumières chaudes, deux contrepoints froids. Valeurs en h
 - Une seule famille de durées et de courbes (`--dur-1` à `--dur-5`, `--ease-out`, `--ease-in-out`), pour le CSS comme pour le JavaScript.
 - **Accueil** : le grand shader en fond, sous le titre (pas de scène 3D).
 - **Transition par défaut** : le zoom infini (droste). La page s'enfonce en elle-même, en copies de plus en plus petites sur une spirale, et la nouvelle page s'ouvre en son cœur. Entre deux œuvres, l'ondulation reste plus rapide.
-- **Plongée** : cliquer une œuvre dans une scène 3D approche la caméra jusqu'à elle, puis le zoom infini prend le relais.
-- `prefers-reduced-motion` : aucune scène 3D, un simple fondu, la typographie ne respire pas.
+- `prefers-reduced-motion` : un simple fondu, la typographie ne respire pas.
 
 ---
 
 ## Règles
 
 1. **L'œuvre reste la vedette** : l'interface en est l'écho, jamais le décor. Aucun effet ne couvre une œuvre au premier plan.
-2. **Toujours un repli** : sans WebGL2, sur un appareil faible (moins de 22 images/s pendant 4 s), en mode économie ou avec mouvement réduit, on revient à l'interface d'avant, sans rien perdre. `?lite` force le repli, `?three` force les scènes.
-3. **Le DOM reste la vérité** : liens, titres et textes sont du vrai HTML ; la scène 3D se pose dessus (`aria-hidden`). Explore se parcourt au clavier (← →, Entrée, 1 2 3), l'œuvre courante est annoncée.
+2. **Rapide d'abord** : une seule œuvre en direct par écran quand elle est en plein écran (Explore, page détail) ; les autres en images. Pas de bibliothèque 3D (vérifié par un test).
+3. **Le DOM reste la vérité** : liens, titres et textes sont du vrai HTML. Explore se parcourt au clavier (← →, Début, Fin, Entrée), l'œuvre affichée est annoncée.
 4. **La lumière n'écrit pas** : `--live` et la palette ne colorent jamais le corps du texte ; le contraste du texte ne dépend pas de l'image (vérifié par un test).
-5. **Budget** : Three.js est chargé à la demande, seulement sur Explore (≤ 150 Ko compressés, vérifié par un test), dans le même contexte WebGL que les shaders : une seule boucle d'animation, une seule qualité adaptative.

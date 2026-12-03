@@ -1,5 +1,5 @@
 'use strict';
-// Phase 11 — art direction and Three.js scenes: budget, tokens, catalogue numbers,
+// Phase 11 — art direction: no 3D library, tokens, catalogue numbers,
 // palette at build, light that never colours the text, data validation.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -11,17 +11,12 @@ const zlib = require('zlib');
 const ROOT = path.join(__dirname, '..');
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
-test('11.17 budget: three.js bundle ≤ 150 KB gzip, loaded on demand only', () => {
-  const b = fs.readFileSync(path.join(ROOT, 'public/vendor/three.js'));
-  const gz = zlib.gzipSync(b, { level: 9 }).length;
-  assert.ok(gz <= 150 * 1024, `three.js is ${(gz / 1024).toFixed(0)} KB gzip`);
-  // never in the page itself, never imported statically by the app
-  assert.ok(!read('public/index.html').includes('three'), 'not in index.html');
+test('Explore stays light: no 3D library in the site', () => {
+  assert.ok(!fs.existsSync(path.join(ROOT, 'public/vendor/three.js')), 'no three.js bundle');
   for (const f of fs.readdirSync(path.join(ROOT, 'public/js/app'), { recursive: true })) {
     if (!String(f).endsWith('.js')) continue;
-    assert.ok(!/from\s+['"][^'"]*three/.test(read('public/js/app/' + f)), f + ' imports three statically');
+    assert.ok(!/three/i.test(read('public/js/app/' + f).replace(/threshold/g, '')), f + ' mentions three');
   }
-  assert.match(read('public/js/app/gl3.js'), /import\(.*\/vendor\/three\.js/);
 });
 
 test('11.1 tokens: brand colours in hex and OKLCH, the base colours come from them', () => {
@@ -62,7 +57,7 @@ test('11.3 palette: validated, and lightened to AA at build', async () => {
   const fixture = require('./fixture.js');
   const ok = fixture();
   ok.shaders[0].palette = ['#ff6a1f', '#3fae8c'];
-  ok.settings.displayFont = 'bodoni'; ok.settings.transition = 'droste'; ok.settings.tunnel = false;
+  ok.settings.displayFont = 'bodoni'; ok.settings.transition = 'droste';
   assert.deepEqual(validateSite(ok), []);
   assert.ok(TRANSITIONS.includes('droste'));
   const bad = fixture();
@@ -81,7 +76,6 @@ test('11.3 palette: validated, and lightened to AA at build', async () => {
   await build({ dataFile: path.join(dir, 'site.json'), out: path.join(dir, 'out'), quiet: true });
   const pub = JSON.parse(fs.readFileSync(path.join(dir, 'out/data/site.json'), 'utf8'));
   for (const c of pub.shaders[0].palette) assert.ok(contrast(c, '#0b0b0c') >= 4.5, c);
-  assert.ok(fs.existsSync(path.join(dir, 'out/vendor/three.js')), 'three.js is published');
   assert.ok(fs.existsSync(path.join(dir, 'out/fonts/fraunces-var.woff2')), 'display fonts are published');
   fs.rmSync(dir, { recursive: true, force: true });
 });
