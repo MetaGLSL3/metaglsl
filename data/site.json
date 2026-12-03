@@ -161,7 +161,7 @@
       "code": "void mainImage(out vec4 O, vec2 F)\n{\n    float S = max(1., floor(iResolution.y / 360.));\n    float G, d, R;\n    vec3 P = vec3(0., .9092974, .4161468);\n    vec3 W = P;\n    vec3 D = (\n        .5 - vec3(\n            (floor(F / S) + .5) * S,\n            .5\n        ) / iResolution.x\n    ) * .7;\n    D.zy *= mat2(\n        -.4161468,\n        .9092974,\n        -.9092974,\n        -.4161468\n    );\n    for (\n        float i;\n        i++ < 100.;\n        d = (length(W) - 2.) / 512.\n    )\n        for (\n            G += .01 * exp(-max(d, 0.) * 200.),\n            W = P += D * max(d, .002) * R,\n            R = max(length(W.xz), .0001),\n            W = mod(\n                vec3(\n                    log(R) - iTime,\n                    W.y / R + R * .5,\n                    atan(W.x + .00001, W.z) * 2. + iTime\n                ) / .7 + 1.,\n                2.\n            ) - .9,\n            d = 1.;\n            d++ < 9.;\n        )\n            W.xy -= min(W.x + W.y, 0.),\n            W.xz -= min(W.x + W.z, 0.),\n            W.zy -= min(W.y + W.z, 0.),\n            W = W * 2. - 1.;\n    O = vec4(vec3(G), 1.);\n}",
       "shadertoyUrl": "https://www.shadertoy.com/view/ffByDD",
       "author": "MetaGLSL",
-      "featured": false,
+      "featured": true,
       "published": true,
       "channels": [
         "music:/uploads/sergequadrado-happy-relaxing-loop-275487-009577.mp3",
@@ -172,9 +172,9 @@
       "color": "#b48cff",
       "createdAt": "2026-12-02T18:47:19.628Z",
       "thumbTime": 3,
-      "updatedAt": "2026-12-03T10:01:11.172Z",
-      "thumb": "/thumbs/silk.jpg?v=mx7dx4r7"
+      "updatedAt": "2026-12-03T10:36:48.346Z",
+      "thumb": "/thumbs/silk.jpg?v=mx7f6xtd"
     }
   ],
-  "updatedAt": "2026-12-03T10:32:53.350Z"
+  "updatedAt": "2026-12-03T10:37:03.605Z"
 }
