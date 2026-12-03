@@ -48,7 +48,8 @@ for (const [name, url, sel] of [['home-tunnel', '/', '.tunnel'], ['explore-3d', 
     await settle(page);
     await expect(page.locator(sel)).toHaveClass(/is-ready/, { timeout: 40000 });
     await page.waitForTimeout(1500);
-    await expect(page).toHaveScreenshot(name + '.png', { ...shot, maxDiffPixelRatio: 0.01 });
+    // two identical screenshots in a row are needed: slow on the CPU of the CI
+    await expect(page).toHaveScreenshot(name + '.png', { ...shot, maxDiffPixelRatio: 0.01, timeout: 30000 });
   });
 }
 
