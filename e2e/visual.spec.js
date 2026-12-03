@@ -27,7 +27,8 @@ async function settle(page) {
   await expect.poll(() => page.evaluate(() => [...window.__metaglsl.stage.views].filter(v => v._drawn && v.enabled).every(v => v.frame >= 60)), { timeout: 30000 }).toBe(true);
   await page.waitForTimeout(300);
 }
-const shot = { animations: /** @type {'disabled'} */ ('disabled'), caret: /** @type {'hide'} */ ('hide'), threshold: 0.1, maxDiffPixelRatio: 0.002 };
+// timeout: two identical screenshots in a row are needed for a new reference (slow on the CI CPU)
+const shot = { animations: /** @type {'disabled'} */ ('disabled'), caret: /** @type {'hide'} */ ('hide'), threshold: 0.1, maxDiffPixelRatio: 0.002, timeout: 30000 };
 
 for (const [name, url] of [['home', '/'], ['work', '/work'], ['about', '/about'], ['detail-liquid', '/work/liquid'], ['detail-feedback', '/work/feedback'], ['explore', '/explore']]) {
   test(`page ${name}`, async ({ page }) => {

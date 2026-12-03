@@ -19,7 +19,8 @@ test('the home keeps its hero; the Explore viewer: one live work, keys, rail, ad
   await expect(page.locator('.hero')).toBeVisible();
   await page.goto('/explore');
   await ready(page);
-  await expect(page.locator('.viewer__title')).toHaveText('Liquid', { timeout: 15000 });
+  // (the admin tests may have renamed it "Liquid renamed" on the shared test server)
+  await expect(page.locator('.viewer__title')).toHaveText(/^Liquid/, { timeout: 15000 });
   await expect(page.locator('.rail__item')).toHaveCount(4);
   // fast by design: a single live shader on the page
   expect(await page.evaluate(() => [...window.__metaglsl.stage.views].filter(v => v.enabled && v.code).length)).toBe(1);
