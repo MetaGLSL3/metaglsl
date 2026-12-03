@@ -1216,9 +1216,11 @@ vec2 mainSound(int samp, float time)
   $('#previewDlg').addEventListener('close', () => { $$('#previewDlg iframe').forEach(f => f.src = 'about:blank'); });
 
   // ------------------------------------------------------------ Shadertoy import (2.3, 5.7)
+  const mediaCopied = new Map(); // a texture shared by several imported shaders is copied once
   async function importMedia(src, copy, warnings) {
     if (!copy) return 'https://www.shadertoy.com' + src;
-    try { return (await api('/api/import-media', { method: 'POST', body: { src } })).url; }
+    if (mediaCopied.has(src)) return mediaCopied.get(src);
+    try { const url = (await api('/api/import-media', { method: 'POST', body: { src } })).url; mediaCopied.set(src, url); return url; }
     catch (e) { warnings.push(t('Texture non copiée :') + ' ' + src); return 'https://www.shadertoy.com' + src; }
   }
   /**
@@ -1236,18 +1238,97 @@ vec2 mainSound(int samp, float time)
   const replOptions = (re, label) => `<option value="">${t('— Aucune (canal vide) —')}</option>` + st.uploads.filter(u => re.test(u.name)).map(u => `<option value="${esc(u.url)}">${esc(u.name)}</option>`).join('');
   const idOf = raw => (String(raw).trim().match(/view\/([A-Za-z0-9]+)/) || [, String(raw).trim()])[1];
   const dlg = $('#importDlg');
+  // JSON exported from Shadertoy (profile → Export, one shader or all): pick the shaders to keep
+  let picked = [];
+  const already = id => st.data.shaders.some(x => x.shadertoyUrl && x.shadertoyUrl.endsWith('/' + id));
+  const PASS_LABEL = { image: 'Image', buffer: 'Buf', common: 'Common', sound: 'Sound', cubemap: 'Cube' };
+  function renderPick() {
+    const list = $('#importList'), q = $('#importFilter').value.trim().toLowerCase();
+    list.innerHTML = picked.map((j, i) => {
+      const info = j.Shader.info, dup = already(info.id);
+      const passes = j.Shader.renderpass.map(p => PASS_LABEL[p.type] || p.type).filter(x => x !== 'Image');
+      const hay = [info.name, info.id, ...(info.tags || [])].join(' ').toLowerCase();
+      const priv = /private|unlisted/i.test(String(info.published || '')) ? ' · ' + t('privé') : '';
+      return `<li${q && !hay.includes(q) ? ' hidden' : ''}${dup ? ' class="dup"' : ''}><label title="${esc(info.name)} — ${esc(info.id)}${dup ? ' — ' + t('déjà présent') : ''}">
+        <input type="checkbox" data-pick="${i}"${j.checked ? ' checked' : ''}>
+        <span class="name">${esc(info.name || info.id)}</span>
+        <small>${esc(passes.length ? passes.join('+') : '1 passe')}${priv}${dup ? ' · ' + t('déjà présent') : ''}</small></label></li>`;
+    }).join('');
+    countPick();
+  }
+  const countPick = () => { $('#importCount').textContent = `${picked.filter(j => j.checked).length} / ${picked.length} ${t('coché(s)')}`; };
+  function loadPick(text) {
+    const msg = $('#importMsg');
+    msg.className = 'msg'; msg.textContent = '';
+    try { picked = ShadertoyConvert.listShaders(text); }
+    catch { picked = []; msg.className = 'msg err'; msg.textContent = t('JSON illisible.'); }
+    if (!picked.length && !msg.textContent) { msg.className = 'msg err'; msg.textContent = t('Aucun shader dans ce JSON.'); }
+    picked.forEach(j => { j.checked = !already(j.Shader.info.id); });
+    $('#importPick').hidden = !picked.length;
+    renderPick();
+  }
+  $('#importFile').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (file) loadPick(await file.text());
+  });
+  dlg.querySelector('[name=json]').addEventListener('change', e => { if (e.target.value.trim()) loadPick(e.target.value); });
+  $('#importFilter').addEventListener('input', renderPick);
+  $('#importList').addEventListener('change', e => {
+    const i = e.target.dataset.pick;
+    if (i != null) { picked[+i].checked = e.target.checked; countPick(); }
+  });
+  const pickVisible = on => { $$('#importList li:not([hidden]) [data-pick]').forEach(c => { picked[+c.dataset.pick].checked = on; }); renderPick(); };
+  $('#importAll').addEventListener('click', () => pickVisible(true));
+  $('#importNone').addEventListener('click', () => pickVisible(false));
+
   $('#importBtn').addEventListener('click', () => {
     dlg.querySelector('[name=key]').value = localStorage.getItem('stKey') || '';
     dlg.querySelector('[name=video]').innerHTML = replOptions(MEDIA_KIND.video);
     dlg.querySelector('[name=music]').innerHTML = replOptions(MEDIA_KIND.music);
+    $('#importFile').value = ''; dlg.querySelector('[name=json]').value = ''; $('#importFilter').value = '';
+    picked = []; $('#importPick').hidden = true;
     $('#importMsg').textContent = '';
     dlg.showModal();
   });
+  async function importPicked(f, msg) {
+    const chosen = picked.filter(j => j.checked);
+    if (!chosen.length) { msg.className = 'msg err'; msg.textContent = t('Cochez au moins un shader.'); return; }
+    const repl = { video: f.video.value, music: f.music.value };
+    if (chosen.length === 1) { // one shader: straight into the editor, as with the API
+      msg.className = 'msg'; msg.textContent = t('Import en cours…');
+      const { s, warnings } = await fromShadertoy(chosen[0], f.media.checked, repl);
+      if (f.media.checked) loadUploads();
+      dlg.close();
+      openEditor(null, s);
+      if (warnings.length) toast(warnings.join(' · '), true);
+      return;
+    }
+    $('#importGo').disabled = true;
+    let n = 0, warned = 0;
+    for (const j of chosen) {
+      msg.className = 'msg'; msg.textContent = `${t('Import en cours…')} ${n + 1} / ${chosen.length} — ${j.Shader.info.name}`;
+      try {
+        const { s, warnings } = await fromShadertoy(j, f.media.checked, repl);
+        s.published = false;
+        s.slug = uniqueSlug(slugify(s.title), s.id);
+        st.data.shaders.push(s); n++;
+        if (warnings.length) warned++;
+      } catch (ex) { warned++; toast(`${j.Shader.info.name} — ${ex.message}`, true); }
+    }
+    $('#importGo').disabled = false;
+    if (n) { renderCards(); markDirty(); if (f.media.checked) loadUploads(); }
+    dlg.close();
+    toast(`${n} ${t('shader(s) importé(s) en brouillon. Pensez à enregistrer.')}${warned ? ` (${warned} ${t('avec avertissement : ouvrez-les pour vérifier les canaux')})` : ''}`, !!warned);
+  }
   $('#importGo').addEventListener('click', async e => {
     e.preventDefault();
     const f = dlg.querySelector('form'), msg = $('#importMsg');
+    if (picked.length) {
+      try { await importPicked(f, msg); } catch (ex) { $('#importGo').disabled = false; msg.className = 'msg err'; msg.textContent = ex.message; }
+      return;
+    }
     const id = idOf(f.id.value), key = f.key.value.trim();
-    if (!id || !key) { msg.className = 'msg err'; msg.textContent = t('ID et clé requis.'); return; }
+    if (!id || !key) { msg.className = 'msg err'; msg.textContent = t('Choisissez un fichier JSON, ou donnez un ID et une clé API.'); return; }
     localStorage.setItem('stKey', key);
     msg.className = 'msg'; msg.textContent = t('Import en cours…');
     try {
@@ -1766,7 +1847,7 @@ vec2 mainSound(int samp, float time)
     'Les vidéos et musiques de Shadertoy ne peuvent pas être copiées : choisissez un fichier de votre médiathèque pour les remplacer.': 'Shadertoy videos and music cannot be copied: choose a file of your media library to replace them.',
     'Vidéo de remplacement': 'Replacement video', 'Musique de remplacement': 'Replacement music', 'Ouvrir un shader, aller à un onglet, publier…': 'Open a shader, go to a tab, publish…', '↑ ↓ choisir · Entrée valider · Échap fermer': '↑ ↓ choose · Enter run · Esc close',
     'Exposition (EV)': 'Exposure (EV)', 'Bloom': 'Bloom', 'Seuil du bloom': 'Bloom threshold', 'Rayon du bloom': 'Bloom radius', 'Grain': 'Grain', 'Aberration chromatique': 'Chromatic aberration', 'Vignettage': 'Vignette', 'Saturation': 'Saturation', 'Contraste': 'Contrast', 'Intensité de la LUT': 'LUT strength',
-    'Réponse Shadertoy invalide': 'Invalid Shadertoy answer', 'vidéo Shadertoy remplacée par': 'Shadertoy video replaced by', 'vidéo Shadertoy non copiable — choisissez une vidéo de remplacement': 'Shadertoy video cannot be copied — choose a replacement video',
+    'Réponse Shadertoy invalide': 'Invalid Shadertoy answer', 'Fichier JSON exporté de Shadertoy': 'JSON file exported from Shadertoy', 'Sur Shadertoy : votre profil → Export (un shader ou tous). Marche aussi pour les shaders privés, sans clé API.': 'On Shadertoy: your profile → Export (one shader or all). Works for private shaders too, with no API key.', '… ou collez le JSON': '… or paste the JSON', "… ou par l'API Shadertoy": '… or through the Shadertoy API', 'Filtrer…': 'Filter…', 'Tout cocher': 'Check all', 'Tout décocher': 'Uncheck all', 'coché(s)': 'checked', 'privé': 'private', 'JSON illisible.': 'Unreadable JSON.', 'Aucun shader dans ce JSON.': 'No shader in this JSON.', 'Cochez au moins un shader.': 'Check at least one shader.', 'avec avertissement : ouvrez-les pour vérifier les canaux': 'with warnings: open them to check the channels', 'Choisissez un fichier JSON, ou donnez un ID et une clé API.': 'Choose a JSON file, or give an ID and an API key.', 'vidéo Shadertoy remplacée par': 'Shadertoy video replaced by', 'vidéo Shadertoy non copiable — choisissez une vidéo de remplacement': 'Shadertoy video cannot be copied — choose a replacement video',
     'musique Shadertoy remplacée par': 'Shadertoy music replaced by', 'musique Shadertoy non copiable — choisissez un son de remplacement': 'Shadertoy music cannot be copied — choose a replacement sound',
     'Incorrect username or password': 'Incorrect username or password', 'Two-factor code required': 'Two-factor code required'
   };

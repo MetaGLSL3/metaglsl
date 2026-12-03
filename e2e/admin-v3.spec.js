@@ -182,3 +182,34 @@ test('10.2 / 9.5 media: video, music and LUT uploads, channels and import replac
   await expect(page.locator('[data-ch="1"] [data-f=url]')).toHaveValue(/\/uploads\/clip-.*\.mp4/);
   await expect(page.locator('#toast')).toContainText(/remplacée|replaced/);
 });
+
+test('Shadertoy export JSON: pick the shaders to keep, imported as drafts', async ({ page }) => {
+  await login(page);
+  const shader = (id, name) => ({ ver: '0.1', info: { id, name, published: 'Private', tags: [] },
+    renderpass: [{ type: 'image', name: 'Image', code: 'void mainImage(out vec4 o, in vec2 f){ o = vec4(1); }', inputs: [], outputs: [] }] });
+  const file = { userName: 'me', shaders: [shader('ExA001', 'Export one'), shader('ExB002', 'Export two'), shader('ExC003', 'Export three')] };
+  const before = await page.locator('.card[data-i]').count();
+  await page.click('#importBtn');
+  await page.setInputFiles('#importFile', { name: 'shaders_all.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await expect(page.locator('#importList li')).toHaveCount(3);
+  await expect(page.locator('#importCount')).toContainText('3 / 3');
+  // filter, then uncheck what is shown: only "Export two" goes
+  await page.fill('#importFilter', 'two');
+  await expect(page.locator('#importList li:not([hidden])')).toHaveCount(1);
+  await page.click('#importNone');
+  await page.fill('#importFilter', '');
+  await page.click('#importNone');
+  await page.locator('#importList li', { hasText: 'Export one' }).locator('input').check();
+  await page.locator('#importList li', { hasText: 'Export three' }).locator('input').check();
+  await expect(page.locator('#importCount')).toContainText('2 / 3');
+  await page.click('#importGo');
+  await expect(page.locator('#importDlg')).not.toBeVisible();
+  await expect(page.locator('.card[data-i]')).toHaveCount(before + 2);
+  await expect(page.locator('.card[data-i] .card__name', { hasText: 'Export three' })).toBeVisible();
+  await expect(page.locator('.card[data-i] .card__name', { hasText: 'Export two' })).toHaveCount(0);
+  // the same file again: the imported ones are marked as already there and unchecked
+  await page.click('#importBtn');
+  await page.setInputFiles('#importFile', { name: 'shaders_all.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await expect(page.locator('#importList li.dup')).toHaveCount(2);
+  await expect(page.locator('#importCount')).toContainText('1 / 3');
+});

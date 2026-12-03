@@ -41,7 +41,9 @@
         const type = inp.ctype || inp.type, src = String(inp.src || inp.filepath || '');
         let s;
         if (src.startsWith(MARK)) s = src.slice(MARK.length);
-        else if (type === 'buffer') { const m = src.match(/buffer0?(\d)/); s = 'buf' + (m ? 'ABCD'[+m[1]] : (BUF_IDS[inp.id] || 'A')); }
+        // the JSON export of Shadertoy labels buffers "texture" with a previz path
+        else if (type === 'buffer' || /\/media\/previz\/buffer\d/.test(src)) { const m = src.match(/buffer0?(\d)/); s = 'buf' + (m ? 'ABCD'[+m[1]] : (BUF_IDS[inp.id] || 'A')); }
+        else if (cubePass && /\/media\/previz\/cubemap/.test(src)) s = 'cubeA';
         else if (type === 'keyboard') s = 'keyboard';
         else if (type === 'webcam') s = 'webcam';
         else if (type === 'mic') s = 'mic';
@@ -96,6 +98,26 @@
     if (buffers.length) shader.buffers = buffers.sort((a, b) => a.name.localeCompare(b.name));
     if (cubePass) shader.cubeA = { code: cubePass.code, channels: await chFrom(cubePass.inputs) };
     return { shader, warnings };
+  }
+
+  /**
+   * Shaders of a Shadertoy JSON, in the API format ({ Shader }) that fromShadertoy reads:
+   * the profile export (one shader or all: { userName, shaders: [...] }), a list,
+   * one shader ({ info, renderpass }) or an API answer ({ Shader }).
+   * The export has no author per shader: the userName of the file is used.
+   * @param {any} j
+   * @returns {any[]}
+   */
+  function listShaders(j) {
+    if (typeof j === 'string') j = JSON.parse(j);
+    const user = (j && !Array.isArray(j) && (j.userName || j.username)) || '';
+    const raw = Array.isArray(j) ? j
+      : Array.isArray(j && j.shaders) ? j.shaders
+        : Array.isArray(j && j.Shaders) ? j.Shaders
+          : [j];
+    return raw.map(x => (x && x.Shader) ? x.Shader : x)
+      .filter(x => x && x.info && Array.isArray(x.renderpass))
+      .map(x => ({ Shader: { ...x, info: { ...x.info, username: x.info.username || user } } }));
   }
 
   /** Inputs of a pass in the Shadertoy format (our own sources are kept behind a "metaglsl:" mark). */
@@ -179,7 +201,7 @@
     return head + '\n\n' + parts.join('\n');
   }
 
-  const api = { fromShadertoy, toShadertoy, toShadertoyText, BUF_IDS, OUT_IDS, CUBE_ID };
+  const api = { fromShadertoy, listShaders, toShadertoy, toShadertoyText, BUF_IDS, OUT_IDS, CUBE_ID };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.ShadertoyConvert = api;
 })(typeof window !== 'undefined' ? window : globalThis);

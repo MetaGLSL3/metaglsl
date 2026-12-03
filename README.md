@@ -37,7 +37,9 @@ Pour les outils de développement (minification à la publication, tests), lance
 ### Import automatique (recommandé)
 
 1. Admin → **Importer depuis Shadertoy**.
-2. Collez le lien du shader et votre clé API personnelle. Elle est gratuite sur https://www.shadertoy.com/howto ; le shader doit être publié en « Public + API ».
+2. Deux possibilités :
+   - **Fichier JSON exporté** (le plus simple, sans clé, shaders privés compris) : sur Shadertoy, votre profil → *Export* (un shader ou tous), puis choisissez le fichier `.json` dans la fenêtre d'import. Cochez les shaders à garder (filtre, *Tout cocher* / *Tout décocher*) ; ceux déjà présents sont décochés et barrés. Un seul shader s'ouvre dans l'éditeur ; plusieurs arrivent en brouillon.
+   - **API** : collez le lien du shader et votre clé API personnelle. Elle est gratuite sur https://www.shadertoy.com/howto ; le shader doit être publié en « Public + API ».
 3. Tout est reconstruit automatiquement :
    - les passes (Common, Buffers A à D, Cube A, Image, Sound) ;
    - les entrées de chaque canal et leurs réglages (filtre, wrap, vflip).

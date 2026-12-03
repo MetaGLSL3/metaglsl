@@ -94,3 +94,41 @@ test('toShadertoyText: one block per tab, channel settings and what Shadertoy la
   assert.match(txt, /! Buffer F: several outputs/);
   assert.match(txt, /! Buffer F: its own resolution/);
 });
+
+// the JSON export of a Shadertoy profile (one shader or all): buffers labelled "texture"
+const exported = () => ({
+  userName: 'me', numShaders: 2,
+  shaders: [
+    { ver: '0.1', info: { id: 'Exp001', name: 'Exported multipass', published: 'Private', tags: [] },
+      renderpass: [
+        { type: 'image', name: 'Image', code: 'void mainImage(out vec4 c, in vec2 p){ c = texture(iChannel0, p); }',
+          inputs: [{ id: 'XsXGR8', filepath: '/media/previz/buffer01.png', type: 'texture', channel: 0, sampler: { filter: 'linear', wrap: 'clamp', vflip: 'true' } }], outputs: [] },
+        { type: 'buffer', name: 'Buffer B', code: 'void mainImage(out vec4 c, in vec2 p){ c = vec4(1); }',
+          inputs: [{ id: '4dXGRr', filepath: '/media/previz/keyboard.png', type: 'keyboard', channel: 1, sampler: {} }], outputs: [{ id: 'XsXGR8', channel: 0 }] }
+      ] },
+    { ver: '0.1', info: { id: 'Exp002', name: 'Simple', tags: ['x'] },
+      renderpass: [{ type: 'image', name: 'Image', code: 'void mainImage(out vec4 c, in vec2 p){ c = vec4(1); }', inputs: [], outputs: [] }] }
+  ]
+});
+
+test('listShaders: profile export (all or one), list, API answer', () => {
+  const all = ST.listShaders(JSON.stringify(exported()));
+  assert.equal(all.length, 2);
+  assert.equal(all[0].Shader.info.username, 'me');
+  assert.equal(ST.listShaders(exported().shaders[1]).length, 1);
+  assert.equal(ST.listShaders(exported().shaders).length, 2);
+  assert.equal(ST.listShaders(api()).length, 1);
+  assert.equal(ST.listShaders(api())[0].Shader.info.username, 'someone');
+  assert.deepEqual(ST.listShaders({ nothing: true }), []);
+});
+
+test('fromShadertoy on an export: buffers given as previz textures become buffer links', async () => {
+  let textures = 0;
+  const { shader, warnings } = await ST.fromShadertoy(ST.listShaders(exported())[0], { media: () => { textures++; return 'x'; } });
+  assert.equal(textures, 0);
+  assert.equal(shader.channels[0], 'bufB');
+  assert.equal(shader.buffers[0].name, 'B');
+  assert.equal(shader.buffers[0].channels[1].src || shader.buffers[0].channels[1], 'keyboard');
+  assert.equal(shader.author, 'me');
+  assert.deepEqual(warnings, []);
+});

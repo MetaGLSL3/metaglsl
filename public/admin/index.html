@@ -234,12 +234,35 @@
   </div>
 
   <!-- Shadertoy import -->
-  <dialog id="importDlg">
+  <dialog id="importDlg" class="dlg-wide">
     <form method="dialog" class="dlg">
       <h3 data-t="Importer depuis Shadertoy">Importer depuis Shadertoy</h3>
-      <p class="muted"><span data-t="Collez le lien ou l'ID d'un shader public + API. Il faut une clé API personnelle (gratuite) :">Collez le lien ou l'ID d'un shader public + API. Il faut une clé API personnelle (gratuite) :</span> <a href="https://www.shadertoy.com/howto" target="_blank" rel="noopener">shadertoy.com/howto</a></p>
-      <label class="field"><span data-t="Lien ou ID du shader">Lien ou ID du shader</span><input name="id" placeholder="https://www.shadertoy.com/view/XsXXXX"></label>
-      <label class="field"><span data-t="Clé API Shadertoy">Clé API Shadertoy</span><input name="key" placeholder="rt8KwN"></label>
+      <fieldset class="import-src">
+        <legend data-t="Fichier JSON exporté de Shadertoy">Fichier JSON exporté de Shadertoy</legend>
+        <p class="muted small" data-t="Sur Shadertoy : votre profil → Export (un shader ou tous). Marche aussi pour les shaders privés, sans clé API.">Sur Shadertoy : votre profil → Export (un shader ou tous). Marche aussi pour les shaders privés, sans clé API.</p>
+        <input type="file" name="file" accept=".json,application/json" id="importFile">
+        <details>
+          <summary data-t="… ou collez le JSON">… ou collez le JSON</summary>
+          <textarea name="json" rows="4" class="mono" placeholder='{"shaders":[…]} ou {"Shader":{…}}'></textarea>
+        </details>
+        <div id="importPick" hidden>
+          <div class="import-pick__bar">
+            <input type="search" id="importFilter" data-t-ph="Filtrer…" placeholder="Filtrer…">
+            <button type="button" class="btn btn--ghost btn--sm" id="importAll" data-t="Tout cocher">Tout cocher</button>
+            <button type="button" class="btn btn--ghost btn--sm" id="importNone" data-t="Tout décocher">Tout décocher</button>
+            <span class="muted small" id="importCount"></span>
+          </div>
+          <ul class="import-pick" id="importList"></ul>
+        </div>
+      </fieldset>
+      <fieldset class="import-src">
+        <legend data-t="… ou par l'API Shadertoy">… ou par l'API Shadertoy</legend>
+        <p class="muted small"><span data-t="Collez le lien ou l'ID d'un shader public + API. Il faut une clé API personnelle (gratuite) :">Collez le lien ou l'ID d'un shader public + API. Il faut une clé API personnelle (gratuite) :</span> <a href="https://www.shadertoy.com/howto" target="_blank" rel="noopener">shadertoy.com/howto</a></p>
+        <div class="grid2">
+          <label class="field"><span data-t="Lien ou ID du shader">Lien ou ID du shader</span><input name="id" placeholder="https://www.shadertoy.com/view/XsXXXX"></label>
+          <label class="field"><span data-t="Clé API Shadertoy">Clé API Shadertoy</span><input name="key" placeholder="rt8KwN"></label>
+        </div>
+      </fieldset>
       <label class="switch"><input type="checkbox" name="media" checked> <span data-t="Copier les textures dans la médiathèque">Copier les textures dans la médiathèque</span></label>
       <p class="muted small" data-t="Les vidéos et musiques de Shadertoy ne peuvent pas être copiées : choisissez un fichier de votre médiathèque pour les remplacer.">Les vidéos et musiques de Shadertoy ne peuvent pas être copiées : choisissez un fichier de votre médiathèque pour les remplacer.</p>
       <div class="grid2">
