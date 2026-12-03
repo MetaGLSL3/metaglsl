@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Admin — MetaGLSL</title>
   <link rel="stylesheet" href="/css/fonts.css">
+  <link rel="stylesheet" href="/css/tokens.css">
   <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
@@ -82,9 +83,9 @@
       <!-- Media -->
       <section class="tab" data-panel="media" hidden>
         <label class="dropzone" id="dropzone">
-          <input type="file" id="mediaFile" accept="image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/ogg" multiple hidden>
-          <strong data-t="Déposez des images ou des sons ici">Déposez des images ou des sons ici</strong>
-          <span class="muted" data-t="ou cliquez pour choisir · PNG, JPEG, WebP, GIF, MP3, OGG · les images de plus de 2048 px sont réduites">ou cliquez pour choisir · PNG, JPEG, WebP, GIF, MP3, OGG · les images de plus de 2048 px sont réduites</span>
+          <input type="file" id="mediaFile" accept="image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/ogg,audio/wav,audio/mp4,video/mp4,video/webm,.cube" multiple hidden>
+          <strong data-t="Déposez des images, des sons, des vidéos ou des LUT ici">Déposez des images, des sons, des vidéos ou des LUT ici</strong>
+          <span class="muted" data-t="ou cliquez pour choisir · PNG, JPEG, WebP, GIF · MP3, OGG, WAV, M4A · MP4, WebM · LUT 3D .cube · 32 Mo max · les images de plus de 2048 px sont réduites">ou cliquez pour choisir · PNG, JPEG, WebP, GIF · MP3, OGG, WAV, M4A · MP4, WebM · LUT 3D .cube · 32 Mo max · les images de plus de 2048 px sont réduites</span>
         </label>
         <div class="media" id="mediaList"></div>
       </section>
@@ -168,6 +169,7 @@
       <div class="ed__actions">
         <span class="fps mono" id="edFps"></span>
         <button class="btn btn--ghost btn--sm" id="edHistory" data-t="Historique">Historique</button>
+        <button class="btn btn--ghost btn--sm" id="edShadertoy" data-t="Copier pour Shadertoy" data-t-title="Copie toutes les passes dans un format prêt à recoller sur Shadertoy" title="Copie toutes les passes dans un format prêt à recoller sur Shadertoy">Copier pour Shadertoy</button>
         <button class="btn btn--ghost btn--sm" id="edPreviewSite" data-t="Aperçu site">Aperçu site</button>
         <button class="btn btn--ghost btn--sm btn--danger" id="edDelete" data-t="Supprimer">Supprimer</button>
         <button class="btn btn--accent" id="edApply" data-t="Valider">Valider</button>
@@ -175,22 +177,45 @@
     </header>
     <div class="ed__body">
       <div class="ed__left">
+        <div class="ed__stick">
         <div class="ed__preview" id="edPreviewWrap">
           <canvas id="edCanvas"></canvas>
           <div class="ed__pctrl">
-            <button class="chip" id="edPause" data-t="Pause">Pause</button>
-            <button class="chip" id="edRestart">↺ 0.00</button>
-            <select class="chip" id="edRatio"><option value="16/9">16:9</option><option value="4/3">4:3</option><option value="1/1">1:1</option><option value="9/16">9:16</option></select>
+            <button class="chip" id="edFull" data-t-title="Plein écran" title="Plein écran">⤢</button>
+            <button class="chip" id="edPop" data-t-title="Ouvrir l'aperçu dans une fenêtre (second écran)" title="Ouvrir l'aperçu dans une fenêtre (second écran)">⧉</button>
             <button class="chip" id="edSound" hidden>♪</button>
+            <button class="chip" id="edMusic" hidden data-t="Musique">Musique</button>
             <button class="chip" id="edCam" hidden data-t="Caméra">Caméra</button>
             <button class="chip" id="edMic" hidden data-t="Micro">Micro</button>
-            <button class="chip" id="edFull">⤢</button>
           </div>
         </div>
+        <!-- preview controls (8.8, 10.7) and debug view (10.6) -->
+        <div class="ed__transport" role="toolbar" aria-label="Aperçu">
+          <button class="chip" id="edPause" data-t="Pause">Pause</button>
+          <button class="chip" id="edStep" data-t-title="Image suivante (pas à pas)" title="Image suivante (pas à pas)">⏭ +1</button>
+          <button class="chip" id="edReset" data-t-title="Vider les buffers (iFrame = 0)" title="Vider les buffers (iFrame = 0)">⟲ iFrame 0</button>
+          <input type="range" id="edScrub" min="0" max="60" step="0.01" value="0" aria-label="Temps (iTime)">
+          <span class="mono ed__time" id="edRestart">0.00 s</span>
+          <span class="mono ed__frame" id="edFrame">#0</span>
+          <select class="chip" id="edRatio" aria-label="Format"><option value="16/9">16:9</option><option value="4/3">4:3</option><option value="1/1">1:1</option><option value="9/16">9:16</option></select>
+        </div>
+        <div class="ed__debug">
+          <label class="mono small"><span data-t="Vue">Vue</span> <select class="chip" id="edDbgPass" aria-label="Passe affichée"></select></label>
+          <select class="chip" id="edDbgChan" aria-label="Canal" disabled><option value="rgba">RGBA</option><option value="r">R</option><option value="g">G</option><option value="b">B</option><option value="a">A</option></select>
+          <select class="chip" id="edDbgRange" aria-label="Échelle des valeurs" disabled><option value="01">0 … 1</option><option value="auto" data-t="auto (min … max)">auto (min … max)</option><option value="sym">−1 … 1</option><option value="big">0 … 10</option></select>
+          <span class="mono small muted" id="edDbgStats"></span>
+        </div>
+        </div>
+        <details class="ed__graph" id="edGraphBox" open>
+          <summary><span data-t="Graphe des passes">Graphe des passes</span> <span class="mono small muted" id="edGpu"></span></summary>
+          <div id="edGraph"></div>
+          <ul class="ed__warn" id="edWarn"></ul>
+        </details>
         <div class="ed__params" id="edParams"></div>
         <div class="ed__errors" id="edErrors"></div>
         <form class="ed__form" id="edForm"></form>
       </div>
+      <div class="ed__split" id="edSplit" role="separator" aria-orientation="vertical" aria-label="Largeur de l'aperçu" tabindex="0"></div>
       <div class="ed__code">
         <div class="pass-bar">
           <div class="pass-tabs" id="passTabs" role="tablist"></div>
@@ -216,6 +241,11 @@
       <label class="field"><span data-t="Lien ou ID du shader">Lien ou ID du shader</span><input name="id" placeholder="https://www.shadertoy.com/view/XsXXXX"></label>
       <label class="field"><span data-t="Clé API Shadertoy">Clé API Shadertoy</span><input name="key" placeholder="rt8KwN"></label>
       <label class="switch"><input type="checkbox" name="media" checked> <span data-t="Copier les textures dans la médiathèque">Copier les textures dans la médiathèque</span></label>
+      <p class="muted small" data-t="Les vidéos et musiques de Shadertoy ne peuvent pas être copiées : choisissez un fichier de votre médiathèque pour les remplacer.">Les vidéos et musiques de Shadertoy ne peuvent pas être copiées : choisissez un fichier de votre médiathèque pour les remplacer.</p>
+      <div class="grid2">
+        <label class="field"><span data-t="Vidéo de remplacement">Vidéo de remplacement</span><select name="video"></select></label>
+        <label class="field"><span data-t="Musique de remplacement">Musique de remplacement</span><select name="music"></select></label>
+      </div>
       <p class="msg" id="importMsg"></p>
       <div class="row-btns end">
         <button type="button" class="btn btn--ghost" data-close data-t="Annuler">Annuler</button>
@@ -270,10 +300,19 @@
     </div>
   </dialog>
 
+  <!-- Command palette (Ctrl+K) -->
+  <dialog id="palette" class="palette" aria-label="Palette de commandes">
+    <input id="palInput" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list" autocomplete="off" spellcheck="false" data-t-ph="Ouvrir un shader, aller à un onglet, publier…" placeholder="Ouvrir un shader, aller à un onglet, publier…">
+    <ul id="palList" role="listbox"></ul>
+    <p class="palette__foot mono muted"><span data-t="↑ ↓ choisir · Entrée valider · Échap fermer">↑ ↓ choisir · Entrée valider · Échap fermer</span></p>
+  </dialog>
+
   <div class="toast" id="toast" role="status"></div>
 
   <script src="/js/shader-engine.js"></script>
-  <script src="/admin/vendor/codemirror.js"></script>
+  <script src="/js/shadertoy.js"></script>
+  <script src="/js/color.js"></script>
+  <script src="/vendor/codemirror.js"></script>
   <script src="/admin/admin.js"></script>
 </body>
 </html>

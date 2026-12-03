@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { ensureContrast } = require('./public/js/color.js');
 
 const ROOT = __dirname;
 
@@ -41,6 +42,9 @@ async function build(opts = {}) {
   const data = JSON.parse(fs.readFileSync(opts.dataFile || path.join(ROOT, 'data', 'site.json'), 'utf8'));
   data.shaders = (data.shaders || []).filter(s => s.published !== false);
   const S = data.settings || {};
+  // per-shader accents (8.6): readable on the dark background (WCAG AA, 4.5:1), same hue
+  for (const s of data.shaders) if (s.accent) s.accent = ensureContrast(s.accent, '#0b0b0c', 4.5);
+  if (S.accent) S.accent = ensureContrast(S.accent, '#0b0b0c', 4.5);
   const name = S.siteName || 'MetaGLSL';
   const siteUrl = (domain ? `https://${domain}` : (S.siteUrl || opts.siteUrl || '')).replace(/\/+$/, '');
   // GitHub Pages serves /work/x/ (and redirects /work/x there): canonical URLs end with a slash
@@ -80,15 +84,17 @@ async function build(opts = {}) {
     };
     const engine = await esbuild.transform(fs.readFileSync(path.join(SRC, 'js', 'shader-engine.js'), 'utf8'), { minify: true, target: 'es2020' });
     assets['/js/shader-engine.js'] = emit(engine.code, 'js', 'engine');
+    const st = await esbuild.transform(fs.readFileSync(path.join(SRC, 'js', 'shadertoy.js'), 'utf8'), { minify: true, target: 'es2020' });
+    assets['/js/shadertoy.js'] = emit(st.code, 'js', 'shadertoy');
     const app = await esbuild.build({ entryPoints: [path.join(SRC, 'js', 'app', 'main.js')], bundle: true, format: 'esm', minify: true, target: 'es2020', write: false, legalComments: 'none' });
     assets['/js/app/main.js'] = emit(app.outputFiles[0].text, 'js', 'app');
-    const fontsCss = path.join(SRC, 'css', 'fonts.css');
-    const cssSrc = (fs.existsSync(fontsCss) ? fs.readFileSync(fontsCss, 'utf8') + '\n' : '') + fs.readFileSync(path.join(SRC, 'css', 'style.css'), 'utf8');
+    const part = f => fs.existsSync(path.join(SRC, 'css', f)) ? fs.readFileSync(path.join(SRC, 'css', f), 'utf8') + '\n' : '';
+    const cssSrc = part('fonts.css') + part('tokens.css') + part('style.css');
     const css = await esbuild.transform(cssSrc, { loader: 'css', minify: true });
     assets['/css/style.css'] = emit(css.code, 'css', 'style');
-    html = html.replace(/\s*<link rel="stylesheet" href="\/css\/fonts\.css">/, '');
+    html = html.replace(/\s*<link rel="stylesheet" href="\/css\/(fonts|tokens)\.css">/g, '');
   } else {
-    for (const p of ['/js/shader-engine.js', '/js/app/main.js', '/css/style.css', '/css/fonts.css'])
+    for (const p of ['/js/shader-engine.js', '/js/shadertoy.js', '/js/app/main.js', '/css/style.css', '/css/fonts.css', '/css/tokens.css'])
       assets[p] = p + '?v=' + hash(fs.readFileSync(path.join(SRC, p)));
   }
   for (const [from, to] of Object.entries(assets)) html = html.split(`"${from}"`).join(`"${to}"`);

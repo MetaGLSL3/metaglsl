@@ -6,8 +6,9 @@
 npm install          # outils de développement uniquement (le serveur n'a aucune dépendance)
 npm start            # site + admin sur http://localhost:3000
 npm test             # tests unitaires et API (node --test)
-npm run test:e2e     # tests de bout en bout (Playwright, Chrome installé)
-npm run typecheck    # vérification des types JSDoc (server.js, build.js, lib/)
+npm run test:e2e     # tests de bout en bout (Playwright, Chrome installé), régression visuelle comprise
+npm run typecheck    # vérification des types JSDoc (server.js, build.js, lib/, bench/, moteur)
+npm run bench        # banc de fidélité Shadertoy (clé API nécessaire, voir plus bas)
 npm run build        # génère docs/ pour GitHub Pages
 ```
 
@@ -23,23 +24,28 @@ lib/
 public/
   index.html           coquille unique du site (SPA)
   js/shader-engine.js  moteur WebGL compatible Shadertoy (ShaderStage), utilisé par le site ET l'admin
+  js/shadertoy.js      conversion depuis / vers le format de l'API Shadertoy (import, « Copier pour Shadertoy »)
+  js/color.js          couleurs : contraste WCAG, couleur dominante d'une vignette
   js/app/              site public, en modules ES
     main.js            démarrage, chrome (nav, menu), mode économie, boucle
     core.js            état, scène WebGL partagée, vignettes, scroll, curseur
     router.js          routes, rendu des pages, transitions
     transition.js      dissolution en shader entre les pages
-    share.js           lien ?t=, PNG, vidéo, GIF
+    share.js           lien ?t=, PNG (4K / 8K en tuiles), vidéo image par image, GIF
+    webm.js            encodeur WebM (vidéo à cadence exacte)
     sound.js           sound design
     stats.js           likes, vues, GoatCounter
     pages/*.js         une page par fichier (home, work, detail, about, explore, demo, process)
-  css/                 styles et polices auto-hébergées
-  admin/               admin (index.html, admin.js, admin.css, vendor/codemirror.js)
+  css/                 styles (tokens.css = système de design), polices auto-hébergées
+  vendor/codemirror.js éditeur de code, partagé par l'admin et le Lab du site
+  admin/               admin (index.html, admin.js, admin.css) ; preview.html = aperçu second écran
 data/
   site.json            contenu publié (versionné)
   drafts.json          brouillons (ignoré par git)
   config.json          comptes et réglages de publication (ignoré par git)
 test/                  tests node --test
-e2e/                   tests Playwright
+e2e/                   tests Playwright ; __screenshots__/ = références visuelles par système
+bench/                 banc de fidélité Shadertoy
 tools/                 génération du bundle CodeMirror et des polices
 ```
 
@@ -48,11 +54,14 @@ tools/                 génération du bundle CodeMirror et des polices
 Un seul contexte WebGL dessine toutes les vues de la page, chacune dans son rectangle (scissor).
 Une vue = `{ el, key, code, common, buffers, channels, params }`.
 
-- `buffers` : `[{ name: 'A', code, channels }]`, rendus dans l'ordre A → D, en ping-pong flottant.
-- `channels` : chaîne (`'tex:rgba256'`, `'bufA'`, `'keyboard'`, une URL…) ou objet `{ src, filter, wrap, vflip }`.
+- `buffers` : `[{ name: 'A', code, channels, scale?, size?, static? }]`, rendus dans l'ordre A → H, en ping-pong flottant. Un `mainImage` à plusieurs `out vec4` écrit plusieurs sorties (lues par `'bufA.1'`…).
+- `cubeA` : `{ code, channels, size? }`, passe `mainCubemap` rendue dans une cubemap (lue par `'cubeA'`).
+- `channels` : chaîne (`'tex:rgba256'`, `'bufA'`, `'keyboard'`, `'video:/uploads/x.mp4'`, `'music:/uploads/x.mp3'`, une URL…) ou objet `{ src, filter, wrap, vflip }`.
+- Options de vue : `fx` (effets d'image), `debug` (`{ pass, channel, range }`), `profile` (temps GPU dans `timings`), `guard` (image vide ou invalide → `onDegraded`), `onFirstFrame`, `onCompile`.
+- `prepare(spec)` compile à l'avance (shader suivant) ; `reset(view)` / `step(view, n)` pour le débogage ; `ShaderStage.passGraph(spec)` décrit les liaisons entre passes.
 - Les programmes sont mis en cache par `key` ; une vue n'est recompilée que si l'**identité** de `code`, `common`, `buffers` ou `channels` change : assignez un nouveau tableau ou objet après modification.
 - `compileSpec(key, spec)` compile sans afficher (admin, vérification avant publication).
-- `capture(spec, { width, height, time })` rend une image fixe (vignettes, PNG).
+- `capture(spec, { width, height, time, fx })` rend une image fixe (vignettes, PNG), en tuiles au-delà de la taille maximale du GPU ; `recorder(spec, o)` rend une vidéo image par image.
 - `renderSound(spec, seconds)` rend la passe Sound en échantillons stéréo.
 
 ## Ajouter une page au site
@@ -101,6 +110,32 @@ et utilisée par défaut sur le site. Le visiteur peut les modifier avec le pann
 L'admin compile d'abord chaque shader publié et refuse de publier en cas d'erreur.
 `PUBLISH_DRY=1` construit dans un dossier temporaire sans toucher à git (tests).
 
+## Régression visuelle (9.10)
+
+`e2e/visual.spec.js` (projet Playwright `visual`) capture les pages principales avec le temps des shaders figé (`?freeze=2`) et chaque shader de test rendu à t = 2 s, puis les compare aux références de `e2e/__screenshots__/<système>/`.
+Les polices ne sont pas dessinées de la même façon sous Windows et sous Linux : chaque système a ses références.
+
+- Une référence absente est créée au premier passage.
+- Après un changement voulu : `npx playwright test --project=visual --update-snapshots`, puis vérifier et versionner les images.
+- Références Linux (CI) : l'artefact `visual-references` du workflow *Tests*.
+
+## Banc de fidélité Shadertoy (10.4)
+
+`bench/run.js` importe une liste de shaders publics par l'API Shadertoy, les convertit comme l'admin, les rend à un instant fixe (SwiftShader, 320 × 180, t = 3 s) et compare chaque image à sa référence.
+Il calcule la part de shaders affichés correctement (objectif 95 %) et signale les régressions.
+
+```bash
+export SHADERTOY_KEY=xxxx            # clé gratuite : https://www.shadertoy.com/howto
+node bench/run.js --pick 50          # complète bench/shaders.json avec les plus populaires (dont 15 multipasses)
+node bench/run.js --update           # premier passage : enregistre les références dans bench/ref/ (à vérifier à l'œil)
+node bench/run.js                    # rapport dans bench/out/report.md ; code de sortie 1 si < 95 % ou régression
+```
+
+- Les réponses de l'API et les textures sont gardées dans `bench/cache/` : les passages suivants n'ont plus besoin du réseau ni de la clé.
+- Options : `--only id1,id2`, `--time 3`, `--size 320x180`, `--gpu` (vrai GPU au lieu de SwiftShader).
+- Statuts : conforme, erreur de compilation, image vide, différent de la référence, indisponible (non public via l'API, non compté).
+- Les tests (`test/bench.test.js`, `e2e/bench.spec.js`) utilisent une API simulée.
+
 ## Variables d'environnement
 
 | Variable | Rôle |
@@ -111,3 +146,4 @@ L'admin compile d'abord chaque shader publié et refuse de publier en cas d'erre
 | `ADMIN_PASSWORD` | mot de passe du premier compte `admin` |
 | `HTTPS=1` ou `TRUST_PROXY=1` | cookie `Secure` + HSTS ; `TRUST_PROXY` lit `X-Forwarded-For` |
 | `PUBLISH_DRY=1` | publication à blanc |
+| `SHADERTOY_KEY` | clé API Shadertoy du banc de fidélité |

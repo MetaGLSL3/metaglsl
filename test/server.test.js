@@ -98,6 +98,20 @@ test('uploads: type whitelist and path safety', async () => {
   assert.equal((await fetch(B + j.url)).status, 200);
   const html = await fetch(B + '/api/uploads', { method: 'POST', headers: h, body: JSON.stringify({ name: 'x.html', data: 'data:text/html;base64,PGgxPg==' }) });
   assert.equal(html.status, 400);
+  // video / music channels (10.2) and 3D LUTs (9.5)
+  const post = (name, data) => fetch(B + '/api/uploads', { method: 'POST', headers: h, body: JSON.stringify({ name, data }) });
+  const b64 = s => Buffer.from(s).toString('base64');
+  const mp4 = await post('clip.mp4', 'data:video/mp4;base64,' + b64('....ftypisom'));
+  assert.equal(mp4.status, 200); assert.match((await mp4.json()).name, /\.mp4$/);
+  const wav = await post('tone.wav', 'data:audio/wav;base64,' + b64('RIFF....WAVE'));
+  assert.equal(wav.status, 200);
+  const cube = await post('grade.cube', 'data:application/octet-stream;base64,' + b64('TITLE "x"\nLUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1\n'));
+  assert.equal(cube.status, 200);
+  const cj = await cube.json();
+  assert.match(cj.name, /\.cube$/);
+  assert.match(await (await fetch(B + cj.url)).text(), /LUT_3D_SIZE 2/);
+  assert.equal((await post('fake.cube', 'data:text/plain;base64,' + b64('hello'))).status, 400);
+  assert.equal((await post('x.bin', 'data:application/octet-stream;base64,' + b64('xx'))).status, 400);
 });
 
 test('publish (dry run) is refused without a compile check', async () => {

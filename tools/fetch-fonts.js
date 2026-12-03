@@ -6,7 +6,7 @@ const path = require('path');
 
 const OUT = path.join(__dirname, '..', 'public', 'fonts');
 const CSS = path.join(__dirname, '..', 'public', 'css', 'fonts.css');
-const URL = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap';
+const URL = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
 
 (async () => {
@@ -19,10 +19,10 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
     if (subset !== 'latin') continue;
     const family = body.match(/font-family:\s*'([^']+)'/)[1];
     const style = body.match(/font-style:\s*(\w+)/)[1];
-    const weight = body.match(/font-weight:\s*(\d+)/)[1];
+    const weight = body.match(/font-weight:\s*(\d+(?: \d+)?)/)[1]; // "100 900" for a variable font (9.8)
     const src = body.match(/url\((https:[^)]+\.woff2)\)/)[1];
     const range = body.match(/unicode-range:\s*([^;]+);/)[1];
-    const name = `${family.toLowerCase().replace(/\s+/g, '-')}-${style === 'italic' ? 'i' : ''}${weight}.woff2`;
+    const name = `${family.toLowerCase().replace(/\s+/g, '-')}-${style === 'italic' ? 'i' : ''}${weight.includes(' ') ? 'var' : weight}.woff2`;
     if (!files.has(src)) {
       const buf = Buffer.from(await (await fetch(src)).arrayBuffer());
       fs.writeFileSync(path.join(OUT, name), buf);

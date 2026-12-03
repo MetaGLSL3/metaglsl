@@ -51,6 +51,21 @@ test('validateSite rejects bad data', () => {
   assert.ok(validateSite(null).length);
 });
 
+test('validateSite: buffers A-H, resolution, Cube A, effects, accent, transition', () => {
+  const ok = shader({
+    buffers: [{ name: 'H', code: 'x', channels: ['bufH.1'], scale: 0.5 }, { name: 'E', code: 'x', size: [64, 64], static: true }],
+    cubeA: { code: 'x', channels: ['cube:sky'], size: 512 },
+    fx: { bloom: 0.5, tonemap: 'agx', lut: '/uploads/a.cube', none: false }, accent: '#ff8800'
+  });
+  assert.deepEqual(validateSite(site([ok], { fx: { grain: 0.05 }, transition: 'auto' })), []);
+  const bad = shader({
+    buffers: [{ name: 'Z', code: 'x' }, { name: 'A', code: 'x', scale: 2, size: [0, 5], static: 'yes' }],
+    cubeA: { code: 'x', size: 5000 }, fx: { bloom: 9, tonemap: 'filmic' }, accent: 'blue'
+  });
+  const all = validateSite(site([bad], { transition: 'spin', fx: { grain: 1 } })).join(' | ');
+  for (const k of ['A to H', 'scale', 'size', 'static', 'Cube A size', 'bloom', 'tone mapping', 'accent', 'transition', 'grain']) assert.ok(all.includes(k), 'mentions ' + k + ': ' + all);
+});
+
 test('TOTP: RFC 6238 vector and verification window', () => {
   // RFC 6238, SHA-1, secret "12345678901234567890", T = 59 s → 94287082 (8 digits) → last 6 = 287082
   const secret = totp.base32Encode(Buffer.from('12345678901234567890'));

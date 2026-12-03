@@ -5,15 +5,23 @@ import { $, $$, esc, pad, lerp, clamp, wait, asset, stripBase, url, href, tr, T,
 import { state, stage, scroller, cursor, bindMagnets, updateMagnets, updateFx, still, byId } from './core.js';
 import { renderPage, startPage, bindLinks } from './router.js';
 import { initSound } from './sound.js';
+import { preload as preloadTransition } from './transition.js';
 
 // ---------------------------------------------------------------- data
 function localize() {
   const raw = state.data.settings || {};
-  state.settings = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, tr(v)]));
+  // fx is an object of numbers, not a translated text
+  state.settings = Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, k === 'fx' ? v : tr(v)]));
+  if (state.settings.fx && state.settings.fx.lut) state.settings.fx = { ...state.settings.fx, lut: asset(state.settings.fx.lut) };
   state.shaders = (state.data.shaders || []).filter(s => s.published !== false)
     .map(s => ({ ...s, title: tr(s.title), subtitle: tr(s.subtitle), description: tr(s.description) }));
 }
-const mapChannel = c => (c && typeof c === 'object') ? { ...c, src: asset(c.src) } : asset(c);
+// media paths get the site base, including video / music channels ("music:/uploads/x.mp3")
+const mapSrc = src => {
+  const m = typeof src === 'string' && src.match(/^(video|music):(\/.*)$/);
+  return m ? `${m[1]}:${asset(m[2])}` : asset(src);
+};
+const mapChannel = c => (c && typeof c === 'object') ? { ...c, src: mapSrc(c.src) } : mapSrc(c);
 
 function renderChrome() {
   const hasProcess = state.shaders.some(s => s.process && s.process.length);
@@ -29,6 +37,13 @@ function applySettings() {
   document.documentElement.style.setProperty('--accent', S.accent || '#d4ff3a');
   stage.opts.scale = clamp(parseFloat(S.quality) || 0.85, 0.25, 1);
   stage.opts.post = S.postfx !== false && !reduced && !isTouch && !state.economy ? 1 : false;
+  // blue-noise dithering of the final image: no banding in dark gradients (9.1)
+  stage.opts.dither = !(S.fx && S.fx.dither === false);
+  // adaptive quality counts the pixels of every pass, buffers included (10.8)
+  stage.opts.pixelBudget = (isTouch ? 1.2 : 4) * 1e6;
+  // frozen time for visual regression tests (9.10): ?freeze=2.5
+  const fz = parseFloat(new URLSearchParams(location.search).get('freeze') || '');
+  if (fz >= 0) stage.opts.freezeTime = fz;
   $$('[data-logo]').forEach(el => el.textContent = S.logoText || S.siteName || '');
   $('.menu__foot').innerHTML = `<a href="mailto:${esc(S.contactEmail || '')}">${esc(S.contactEmail || '')}</a><span>${(S.socials || []).map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a>`).join(' · ')}</span>`;
 }
@@ -115,6 +130,8 @@ async function boot() {
     for (const s of state.data.shaders || []) {
       s.channels = (s.channels || []).map(mapChannel);
       (s.buffers || []).forEach(b => b.channels = (b.channels || []).map(mapChannel));
+      if (s.cubeA) s.cubeA.channels = (s.cubeA.channels || []).map(mapChannel);
+      if (s.fx && s.fx.lut) s.fx.lut = asset(s.fx.lut);
     }
   } catch (e) {
     $('#preloader .pre__label').textContent = T.serverDown;
@@ -133,8 +150,10 @@ async function boot() {
   const page = renderPage(route0);
   const t0 = performance.now();
   while (true) {
-    const p = stage.warmup();
+    // real compile progress, pass by pass (KHR_parallel_shader_compile when available) (8.2)
+    const p = stage.warmup(), cs = stage.compileStats;
     target = Math.max(target, 30 + p * 70);
+    if (cs && cs.total) $('#preloader .pre__label').textContent = `${T.preloader} · ${cs.done}/${cs.total}`;
     if (p >= 1 && performance.now() - t0 > 900) break;
     if (performance.now() - t0 > 6000) break;
     await Promise.race([new Promise(r => requestAnimationFrame(r)), wait(50)]);
@@ -147,6 +166,8 @@ async function boot() {
   document.body.classList.remove('is-loading');
   await wait(500);
   startPage(page, false);
+  // compile the transition shader while the visitor reads the page
+  (window.requestIdleCallback || setTimeout)(() => preloadTransition(), { timeout: 2000 });
   if (location.hash) { const t = $(location.hash, scroller.page); if (t) setTimeout(() => scroller.to(scroller.offsetOf(t)), 400); }
   setTimeout(() => $('#preloader')?.remove(), 1400);
 }

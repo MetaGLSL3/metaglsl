@@ -39,10 +39,11 @@ Pour les outils de développement (minification à la publication, tests), lance
 1. Admin → **Importer depuis Shadertoy**.
 2. Collez le lien du shader et votre clé API personnelle. Elle est gratuite sur https://www.shadertoy.com/howto ; le shader doit être publié en « Public + API ».
 3. Tout est reconstruit automatiquement :
-   - les passes (Common, Buffers A à D, Image, Sound) ;
+   - les passes (Common, Buffers A à D, Cube A, Image, Sound) ;
    - les entrées de chaque canal et leurs réglages (filtre, wrap, vflip).
 
    Cochez *Copier les textures* pour les enregistrer dans votre médiathèque.
+   Les vidéos et musiques de Shadertoy ne sont pas copiables : choisissez dans la fenêtre d'import une vidéo ou un son de votre médiathèque pour les remplacer.
 4. **Valider**, puis **Enregistrer** (`Ctrl+S`).
 
 **Import en lot** : plusieurs liens d'un coup, ou tous les shaders d'un utilisateur. Ils arrivent en brouillon.
@@ -51,24 +52,34 @@ Pour les outils de développement (minification à la publication, tests), lance
 
 1. **+ Nouveau shader**, puis collez le code de l'onglet **Image**.
 2. Ajoutez d'autres passes avec **+ Passe…**, au-dessus de l'éditeur.
-3. Choisissez ce que reçoit chaque `iChannel` : textures, buffers, clavier, webcam, micro, cubemap, volume, image de la médiathèque.
+3. Choisissez ce que reçoit chaque `iChannel` : textures, buffers (et chacune de leurs sorties), Cube A, clavier, webcam, micro, cubemap, volume, image, vidéo ou musique de la médiathèque.
+4. Réglez chaque buffer si besoin : résolution réduite (50 %, 25 %), taille fixe, ou rendu unique (buffer statique).
 
 L'éditeur :
 
 - compile pendant que vous tapez et souligne les erreurs dans le code ;
 - complète les noms (`Ctrl+Espace`), cherche et remplace (`Ctrl+F`) et replie les blocs ;
-- garde un brouillon automatique en cas de fermeture ou de plantage.
+- garde un brouillon automatique en cas de fermeture ou de plantage ;
+- copie le shader au format Shadertoy (une passe par bloc), pour le republier là-bas.
+
+L'aperçu de l'éditeur :
+
+- **pause, image par image, vider les buffers** (`iFrame = 0`), curseur de temps et format (16:9, carré, 9:16…) ;
+- **vue de débogage** : afficher n'importe quel buffer, isoler un canal R, G, B ou A, remettre à l'échelle les valeurs hors de 0 à 1 (avec min / max affichés) ;
+- **graphe des passes** : qui lit quoi, temps GPU de chaque passe, alertes (buffer jamais lu, entrée vide) ;
+- **séparateur réglable** entre le code et l'aperçu, et **aperçu dans une fenêtre séparée** pour un second écran (il suit chaque modification).
 
 ### Ce qui est pris en charge
 
-- **Passes** : Image, Common, Buffers A à D (rendu flottant, image précédente disponible) et Sound (bouton ♪).
+- **Passes** : Image, Common, Buffers A à H (rendu flottant, image précédente disponible, jusqu'à 4 sorties par buffer), Cube A (`mainCubemap`) et Sound (bouton ♪).
 - **Uniforms** : `iResolution`, `iTime`, `iTimeDelta`, `iFrame`, `iFrameRate`, `iMouse`, `iDate`, `iSampleRate`, `iChannel0-3`, `iChannelResolution`, `iChannelTime`.
 - **Entrées** :
   - textures standard recréées (bruits, Organic, Abstract, Rock…), cubemaps, textures 3D ;
   - clavier, webcam et micro (sur la page du shader, après autorisation) ;
-  - images de la médiathèque.
+  - images, vidéos (mp4, webm) et musiques (mp3, ogg, wav, m4a) de la médiathèque ; une musique joue après un clic sur ♫ et alimente le spectre comme sur Shadertoy.
 - **Réglages pour les visiteurs** : déclarez `uniform float uVitesse; // @slider 0 5 1` ou `uniform vec3 uTeinte; // @color #ff8800`. Le réglage apparaît dans l'admin et dans le panneau *Tweak* du site.
-- **Vieux appareils** : repli automatique en WebGL1.
+- **Vieux appareils** : repli automatique en WebGL1. Un shader qui échoue sur un appareil garde son image fixe avec la mention « Still image ».
+- **Image** : rendu en flottant avec tramage (pas de bandes dans les dégradés sombres), exposition, bloom, tone mapping ACES ou AgX, grain, aberration, vignette et étalonnage par LUT 3D (`.cube`), réglables pour tout le site ou par shader.
 
 ## Ce que l'admin permet de faire
 
@@ -80,7 +91,7 @@ L'éditeur :
   - marquer un shader **lourd** (image fixe sur mobile).
 - **Historique** de chaque shader : versions du code, comparaison, restauration.
 - **Aperçu comme sur le site** : carte, page détail et mobile côte à côte, sans rien publier.
-- **Médias** : images (réduites à 2048 px) et sons, pour les textures ou la musique du mode démo.
+- **Médias** : images (réduites à 2048 px), vidéos, sons et LUT 3D `.cube`, pour les canaux, les effets ou la musique du mode démo.
 - **Contenu du site** :
   - textes, couleurs, réseaux ;
   - post-process global, mode démo ;
@@ -91,6 +102,9 @@ L'éditeur :
   - mot de passe, double authentification (2FA) ;
   - comptes administrateur / éditeur ;
   - export / import JSON, 30 dernières sauvegardes automatiques.
+- **Couleur d'accent** de chaque shader, tirée de sa vignette (ou choisie), et reprise par sa page sur le site.
+- **Palette de commandes** (`Ctrl+K`) : ouvrir un shader, une passe, un onglet, lancer une action.
+- **Premier lancement guidé**, et messages d'erreur qui proposent la correction (ouvrir le shader fautif, choisir un autre fichier…).
 - **Annuler / rétablir** (`Ctrl+Z` / `Ctrl+Y`).
 - **Interface en français ou en anglais.**
 
@@ -156,4 +170,5 @@ data/config.json     comptes et réglages de publication — privé, ignoré par
 public/              site public (index.html, js/app/, js/shader-engine.js, css/, fonts/)
 public/admin/        interface d'administration
 test/, e2e/          tests automatiques
+bench/               banc de fidélité Shadertoy (voir DEVELOPMENT.md)
 ```

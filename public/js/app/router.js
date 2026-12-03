@@ -1,7 +1,7 @@
 // Router: resolution, rendering, page transitions
 import { $, esc, wait, reduced, stripBase, splitText, href, T } from './util.js';
 import { state, stage, scroller, attachShaders, collectFx, bindMagnets, pruneMagnets, observeReveals, announce } from './core.js';
-import { cover, reveal } from './transition.js';
+import { cover, reveal, swift, pick, prepare, timing } from './transition.js';
 import { play } from './sound.js';
 import { countPage } from './stats.js';
 import home from './pages/home.js';
@@ -82,7 +82,16 @@ async function warm(maxMs = 900) {
   }
 }
 
-export async function navigate(to, push = true) {
+// last pointer position (0..1, y up): origin of the ripple transition
+let origin = null;
+addEventListener('pointerdown', e => { origin = [e.clientX / innerWidth, 1 - e.clientY / innerHeight]; }, { capture: true, passive: true });
+
+/**
+ * @param {string} to
+ * @param {boolean} [push]
+ * @param {{ swift?: boolean }} [opt] swift: fast swap between two shaders (previous / next, 8.3)
+ */
+export async function navigate(to, push = true, opt = {}) {
   const u = new URL(to, location.origin);
   const samePath = u.pathname.replace(/\/+$/, '') === location.pathname.replace(/\/+$/, '') && u.search === location.search;
   document.body.classList.remove('menu-open');
@@ -98,7 +107,21 @@ export async function navigate(to, push = true) {
   state.busy = true;
   if (push) history.pushState({}, '', u.pathname + u.search + u.hash);
   const route = stripBase(u.pathname);
-  play('whoosh');
+  if (opt.swift) {
+    play('whoosh', { mode: 'ripple', ms: timing().swift, swift: true });
+    let page;
+    // the shader was compiled in advance (detail page): no warm-up wait
+    await swift(async () => { page = renderPage(route); });
+    startPage(page);
+    state.busy = false;
+    origin = null;
+    return;
+  }
+  const mode = pick(state.settings.transition || 'auto', state.route, route);
+  prepare(mode, origin);
+  origin = null;
+  const t = timing();
+  play('whoosh', { mode, ms: t.cover + t.reveal });
   await cover(esc(label(route)));
   const page = renderPage(route);
   await warm();

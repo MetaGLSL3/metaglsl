@@ -51,6 +51,13 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord)
     fragColor = mix(prev, vec4(uv, 0.5 + 0.5 * sin(iTime), 1.0), 0.05);
 }
 `,
+    cube: `// Cube A: renders the 6 faces of a cubemap; the other passes read it as iChannel (samplerCube)
+void mainCubemap(out vec4 fragColor, in vec2 fragCoord, in vec3 rayOri, in vec3 rayDir)
+{
+    vec3 d = normalize(rayDir);
+    fragColor = vec4(0.5 + 0.5 * d, 1.0);
+}
+`,
     sound: `// Sound: returns the stereo sample (left, right) at a given time
 vec2 mainSound(int samp, float time)
 {
@@ -86,13 +93,24 @@ vec2 mainSound(int samp, float time)
   }
 
   let toastT;
-  function toast(msg, err) {
+  /**
+   * Message at the bottom of the screen. An error can propose the action that fixes it (8.10).
+   * @param {string} msg @param {boolean} [err] @param {{label:string, run:()=>void}} [action]
+   */
+  function toast(msg, err, action) {
     const el = $('#toast');
     el.textContent = msg;
+    if (action) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'toast__act'; b.textContent = action.label;
+      b.addEventListener('click', () => { el.classList.remove('is-on'); action.run(); });
+      el.appendChild(b);
+    }
     el.classList.toggle('err', !!err);
+    el.classList.toggle('has-act', !!action);
     el.classList.add('is-on');
     clearTimeout(toastT);
-    toastT = setTimeout(() => el.classList.remove('is-on'), 3200);
+    toastT = setTimeout(() => el.classList.remove('is-on'), action ? 8000 : 3200);
   }
 
   // ------------------------------------------------------------ state, undo / redo (5.8), autosave (1.2)
@@ -182,7 +200,11 @@ vec2 mainSound(int samp, float time)
       if (st.tab === 'security') loadBackups();
       return true;
     } catch (e) {
-      toast(e.data && e.data.errors ? e.data.errors.slice(0, 2).join(' · ') : e.message, true);
+      // actionable error (8.10): open the shader the validation complains about
+      const errs = (e.data && e.data.errors) || [];
+      const m = errs.map(x => String(x).match(/^Shader #(\d+)/)).find(Boolean);
+      const k = m ? +m[1] - 1 : -1;
+      toast(errs.length ? errs.slice(0, 2).join(' · ') : e.message, true, k >= 0 && st.data.shaders[k] ? { label: t('Ouvrir ce shader'), run: () => openEditor(k) } : undefined);
       markDirty(false);
       return false;
     }
@@ -199,12 +221,12 @@ vec2 mainSound(int samp, float time)
     else if (mode === 'login' && loginStage) loginStage.render(now);
     if (mode === 'editor') {
       $('#edFps').textContent = Math.round(edStage.frameRate) + ' fps';
-      if (ed.view) $('#edRestart').textContent = '↺ ' + ed.view.time.toFixed(2);
+      if (ed.view) transportTick();
     }
     requestAnimationFrame(loop);
   }
   requestAnimationFrame(loop);
-  const shaderSpec = s => ({ code: s.code || '', common: s.common || '', buffers: s.buffers || [], channels: s.channels || [], params: s.params || null });
+  const shaderSpec = s => ({ code: s.code || '', common: s.common || '', buffers: s.buffers || [], channels: s.channels || [], cubeA: s.cubeA || null, params: s.params || null });
 
   // ------------------------------------------------------------ login (2FA)
   async function showLogin() {
@@ -285,7 +307,7 @@ vec2 mainSound(int samp, float time)
 
   // ------------------------------------------------------------ shader cards
   function hash(str) { let h = 0; for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0; return h.toString(36); }
-  const fullHash = s => hash((s.code || '') + (s.common || '') + JSON.stringify(s.buffers || []) + JSON.stringify(s.channels || []));
+  const fullHash = s => hash((s.code || '') + (s.common || '') + JSON.stringify(s.buffers || []) + JSON.stringify(s.channels || []) + JSON.stringify(s.cubeA || null));
   function renderCards() {
     thumbs.clear();
     const q = $('#search').value.trim().toLowerCase();
@@ -311,7 +333,20 @@ vec2 mainSound(int samp, float time)
           </div>
         </div>
       </article>`).join('') + (q ? '' : `<button class="card card--new" id="newCard">${t('+ Ajouter un shader')}</button>`);
-    if (!list.length && q) wrap.innerHTML = `<p class="empty">${t('Aucun résultat.')}</p>`;
+    if (!list.length && q) wrap.innerHTML = `<div class="empty"><p>${t('Aucun résultat.')}</p><button type="button" class="btn btn--ghost btn--sm" id="clearSearch">${t('Effacer la recherche')}</button></div>`;
+    // first run (8.10): a guided start instead of an empty grid
+    if (!st.data.shaders.length) wrap.innerHTML = `<section class="first-run">
+      <h2>${t('Bienvenue ! Votre portfolio est vide.')}</h2>
+      <p class="muted">${t('Trois étapes pour mettre en ligne votre premier shader :')}</p>
+      <ol class="first-run__steps">
+        <li><strong>${t('Importer depuis Shadertoy')}</strong><span>${t('Collez un lien : toutes les passes et textures sont reprises.')}</span><button type="button" class="btn btn--accent btn--sm" data-fr="import">${t('Importer…')}</button></li>
+        <li><strong>${t('… ou créer un shader')}</strong><span>${t('Un modèle animé s\'ouvre dans l\'éditeur, avec l\'aperçu en direct.')}</span><button type="button" class="btn btn--ghost btn--sm" data-fr="new">${t('Nouveau shader')}</button></li>
+        <li><strong>${t('Régler le site')}</strong><span>${t('Nom, couleur, textes de l\'accueil, puis Publication.')}</span><button type="button" class="btn btn--ghost btn--sm" data-fr="settings">${t('Contenu du site')}</button></li>
+      </ol>
+      <p class="muted small">${t('Astuce : Ctrl+K ouvre la palette de commandes.')}</p>
+    </section>`;
+    $('#clearSearch')?.addEventListener('click', () => { $('#search').value = ''; renderCards(); $('#search').focus(); });
+    $$('[data-fr]', wrap).forEach(b => b.addEventListener('click', () => ({ import: () => $('#importBtn').click(), new: () => openEditor(null), settings: () => setTab('settings') })[b.dataset.fr]()));
     list.forEach(({ s, i }) => {
       const el = $(`[data-thumb="${i}"]`, wrap);
       if (!thumbs.supported) { el.style.background = s.thumb ? `center/cover url(${s.thumb})` : (s.color || '#333'); return; }
@@ -454,15 +489,41 @@ vec2 mainSound(int samp, float time)
     cm = new CMX.EditorView({ parent: $('#cmHost'), state: cmState('') });
   }
 
+  // ------------------------------------------------------------ post-process (9.2 – 9.5)
+  const FX_FIELDS = [
+    ['exposure', 'Exposition (EV)', -4, 4, 0.1], ['bloom', 'Bloom', 0, 2, 0.05], ['bloomThreshold', 'Seuil du bloom', 0, 4, 0.05], ['bloomRadius', 'Rayon du bloom', 0, 1, 0.05],
+    ['grain', 'Grain', 0, 0.3, 0.01], ['ca', 'Aberration chromatique', 0, 2, 0.05], ['vignette', 'Vignettage', 0, 2, 0.05],
+    ['saturation', 'Saturation', 0, 2, 0.05], ['contrast', 'Contraste', 0.5, 1.5, 0.05], ['lutAmount', 'Intensité de la LUT', 0, 1, 0.05]
+  ];
+  /** Effects of a shader: the site's global settings, overridden by its own (or none). */
+  const fxFor = s => ShaderStage.mergeFx(st.data.settings.fx || null, s.fx || null);
+  /** Controls for a set of effects; scope = 'shader' or 'site'. */
+  function fxControls(fx, scope) {
+    const luts = st.uploads.filter(u => /\.cube$/i.test(u.name));
+    return `<div class="fx-grid">${FX_FIELDS.map(([k, label, a, b, step]) => `<label class="param"><span>${t(label)} <output class="mono">${(+fx[k]).toFixed(2)}</output></span><input type="range" data-fx="${k}" data-scope="${scope}" min="${a}" max="${b}" step="${step}" value="${fx[k]}"></label>`).join('')}
+      <label class="field"><span>${t('Tone mapping')}</span><select data-fx="tonemap" data-scope="${scope}">${[['none', t('Aucun')], ['aces', 'ACES'], ['agx', 'AgX']].map(([v, l]) => `<option value="${v}" ${fx.tonemap === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="field"><span>${t('Étalonnage LUT 3D (.cube)')}</span><select data-fx="lut" data-scope="${scope}"><option value="">${t('— Aucune —')}</option>${luts.map(u => `<option value="${esc(u.url)}" ${fx.lut === u.url ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>${luts.length ? '' : `<small>${t('Importez un fichier .cube dans Médias.')}</small>`}</label>
+    </div>`;
+  }
+  /** Reads one fx control into an object. */
+  function readFx(el, into) {
+    const k = el.dataset.fx;
+    if (k === 'tonemap' || k === 'lut') into[k] = el.value;
+    else { into[k] = parseFloat(el.value); const o = el.previousElementSibling?.querySelector('output'); if (o) o.textContent = into[k].toFixed(2); }
+    if (k === 'lut' && !el.value) delete into.lut;
+  }
+
   // ------------------------------------------------------------ editor
   const ed = { i: null, s: null, view: null, ver: 0, key: null, lastOk: true, errors: [], slugAuto: false, initial: '', pass: 'image', states: {}, loading: false, hero: false };
-  const PASS_ORDER = ['common', 'bufA', 'bufB', 'bufC', 'bufD', 'image', 'sound'];
-  const passLabel = p => p === 'image' ? 'Image' : p === 'common' ? 'Common' : p === 'sound' ? 'Sound' : 'Buffer ' + p.slice(3);
-  const passesOf = s => PASS_ORDER.filter(p => p === 'image' || (p === 'common' && typeof s.common === 'string') || (p === 'sound' && typeof s.sound === 'string') || (p.startsWith('buf') && (s.buffers || []).some(b => 'buf' + b.name === p)));
+  // Buffers A to H (10.12) and Cube A (10.1)
+  const PASS_ORDER = ['common', ...ShaderStage.BUFFER_NAMES.map(n => 'buf' + n), 'cubeA', 'image', 'sound'];
+  const passLabel = p => p === 'image' ? 'Image' : p === 'common' ? 'Common' : p === 'sound' ? 'Sound' : p === 'cubeA' ? 'Cube A' : 'Buffer ' + p.slice(3);
+  const passesOf = s => PASS_ORDER.filter(p => p === 'image' || (p === 'common' && typeof s.common === 'string') || (p === 'sound' && typeof s.sound === 'string') || (p === 'cubeA' && !!s.cubeA) || (p.startsWith('buf') && (s.buffers || []).some(b => 'buf' + b.name === p)));
   function passCode(s, p) {
     if (p === 'image') return s.code || '';
     if (p === 'common') return s.common || '';
     if (p === 'sound') return s.sound || '';
+    if (p === 'cubeA') return (s.cubeA && s.cubeA.code) || '';
     const b = (s.buffers || []).find(b => 'buf' + b.name === p);
     return b ? b.code || '' : '';
   }
@@ -470,11 +531,13 @@ vec2 mainSound(int samp, float time)
     if (p === 'image') s.code = code;
     else if (p === 'common') s.common = code;
     else if (p === 'sound') s.sound = code;
+    else if (p === 'cubeA') s.cubeA = { ...(s.cubeA || {}), code };
     else s.buffers = (s.buffers || []).map(b => 'buf' + b.name === p ? { ...b, code } : b);
   }
-  const channelsOf = (s, p) => p === 'image' ? (s.channels || []) : p.startsWith('buf') ? ((s.buffers || []).find(b => 'buf' + b.name === p) || {}).channels || [] : null;
+  const channelsOf = (s, p) => p === 'image' ? (s.channels || []) : p === 'cubeA' ? ((s.cubeA || {}).channels || []) : p.startsWith('buf') ? ((s.buffers || []).find(b => 'buf' + b.name === p) || {}).channels || [] : null;
   function setChannels(s, p, ch) {
     if (p === 'image') s.channels = ch;
+    else if (p === 'cubeA') s.cubeA = { ...(s.cubeA || {}), channels: ch };
     else s.buffers = (s.buffers || []).map(b => 'buf' + b.name === p ? { ...b, channels: ch } : b);
   }
 
@@ -508,7 +571,10 @@ vec2 mainSound(int samp, float time)
     ed.initial = JSON.stringify(ed.s);
     ed.states = {}; ed.pass = 'image';
     edStage.clear();
-    ed.view = edStage.supported ? edStage.add({ el: $('#edCanvas'), key: '', code: '', channels: ed.s.channels, params: ed.s.params || null }) : null;
+    // profile: GPU time per pass (10.5); fx: post-process of the site (9.4); no-float warning (10.9)
+    ed.view = edStage.supported ? edStage.add({ el: $('#edCanvas'), key: '', code: '', channels: ed.s.channels, params: ed.s.params || null, profile: true, fx: fxFor(ed.s), onDegraded: () => renderGraph() }) : null;
+    setPaused(false);
+    $('#edDbgPass').value = '';
     renderPassUI();
     loadPass('image');
     compileNow();
@@ -527,6 +593,8 @@ vec2 mainSound(int samp, float time)
     stopSound();
     if (ed.key) edStage.dispose(ed.key);
     ed.view = null; ed.key = null;
+    edStage.setMusic(false).catch(() => { });
+    if (popChan) popChan.postMessage({ type: 'close' });
     mode = 'app';
     if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
   }
@@ -540,7 +608,7 @@ vec2 mainSound(int samp, float time)
     $('#passAdd').hidden = !missing.length;
     markPassErrors();
     renderChannels();
-    $('#passInfo').textContent = ed.pass === 'sound' ? 'mainSound — GLSL' : ed.pass === 'common' ? 'Common — GLSL' : `mainImage — ${passLabel(ed.pass)}`;
+    $('#passInfo').textContent = ed.pass === 'sound' ? 'mainSound — GLSL' : ed.pass === 'common' ? 'Common — GLSL' : ed.pass === 'cubeA' ? 'mainCubemap — Cube A' : `mainImage — ${passLabel(ed.pass)}`;
   }
   function loadPass(p) {
     if (!cm) return;
@@ -560,6 +628,7 @@ vec2 mainSound(int samp, float time)
       const p = r.dataset.rmpass;
       if (p === 'common') delete ed.s.common;
       else if (p === 'sound') delete ed.s.sound;
+      else if (p === 'cubeA') delete ed.s.cubeA;
       else ed.s.buffers = (ed.s.buffers || []).filter(b => 'buf' + b.name !== p);
       delete ed.states[p];
       if (ed.pass === p) { ed.pass = null; loadPass('image'); } else renderPassUI();
@@ -570,6 +639,7 @@ vec2 mainSound(int samp, float time)
     const p = e.target.value; if (!p) return;
     if (p === 'common') ed.s.common = TEMPLATES.common;
     else if (p === 'sound') ed.s.sound = TEMPLATES.sound;
+    else if (p === 'cubeA') ed.s.cubeA = { code: TEMPLATES.cube, channels: ['none', 'none', 'none', 'none'], size: 512 };
     else ed.s.buffers = [...(ed.s.buffers || []), { name: p.slice(3), code: TEMPLATES.buffer(p.slice(3)), channels: [p, 'none', 'none', 'none'] }]
       .sort((a, b) => a.name.localeCompare(b.name));
     if (ed.pass) ed.states[ed.pass] = cm.state;
@@ -578,25 +648,38 @@ vec2 mainSound(int samp, float time)
   });
 
   // ---- channels (2.4, 2.5) — per pass
-  const isUrlSrc = src => !ShaderStage.SOURCES.some(o => o.id === src) && src !== 'noise';
+  const isUrlSrc = src => !ShaderStage.SOURCES.some(o => o.id === src) && src !== 'noise' && !/^buf[A-H]\.[1-3]$/.test(src);
+  // media kinds of a URL channel: image, video (video:/…) or music (music:/…) (10.2)
+  const MEDIA_KIND = { image: /\.(png|jpe?g|webp|gif)$/i, video: /\.(mp4|webm)$/i, music: /\.(mp3|ogg|wav|m4a)$/i };
+  const kindOf = src => src.startsWith('video:') ? 'video' : src.startsWith('music:') ? 'music' : 'image';
+  const bare = src => src.replace(/^(video|music):/, '');
   function renderChannels() {
     const chs = channelsOf(ed.s, ed.pass), bar = $('#chBar');
     if (!chs) { bar.innerHTML = `<p class="muted small">${ed.pass === 'common' ? t('Common : code partagé, ajouté au début de chaque passe.') : t('Sound : rendu en audio (bouton ♪ de l\'aperçu).')}</p>`; return; }
     const groups = {};
     ShaderStage.SOURCES.forEach(o => (groups[o.group] = groups[o.group] || []).push(o));
-    const imgs = st.uploads.filter(u => /\.(png|jpe?g|webp|gif)$/i.test(u.name));
+    // extra outputs of the buffers that write several colours (MRT, 10.12)
+    for (const b of ed.s.buffers || []) {
+      const n = ShaderStage.outputsOf(b.code);
+      for (let o = 1; o < n; o++) groups.Buffers.push({ id: `buf${b.name}.${o}`, label: `Buffer ${b.name} · ${t('sortie')} ${o}` });
+    }
     bar.innerHTML = [0, 1, 2, 3].map(k => {
       const c = ShaderStage.normChannel(chs[k]);
-      const url = isUrlSrc(c.src);
+      const url = isUrlSrc(c.src), kind = url ? kindOf(c.src) : '';
+      const files = url ? st.uploads.filter(u => MEDIA_KIND[kind].test(u.name)) : [];
       return `<div class="ch" data-ch="${k}">
         <span class="mono ch__n">iChannel${k}</span>
         <select data-f="src" aria-label="iChannel${k}">
           ${Object.entries(groups).map(([g, os]) => `<optgroup label="${esc(t(g))}">${os.map(o => `<option value="${o.id}" ${!url && o.id === c.src ? 'selected' : ''}>${esc(t(o.label))}</option>`).join('')}</optgroup>`).join('')}
-          <optgroup label="${t('Image')}"><option value="__url" ${url ? 'selected' : ''}>${t('Image (URL / médiathèque)')}</option></optgroup>
+          <optgroup label="${t('Médias')}">
+            <option value="__url" ${kind === 'image' ? 'selected' : ''}>${t('Image (URL / médiathèque)')}</option>
+            <option value="__video" ${kind === 'video' ? 'selected' : ''}>${t('Vidéo (médiathèque)')}</option>
+            <option value="__music" ${kind === 'music' ? 'selected' : ''}>${t('Musique (médiathèque)')}</option>
+          </optgroup>
         </select>
-        <div class="ch__url" ${url ? '' : 'hidden'}>
-          <input data-f="url" value="${url ? esc(c.src) : ''}" placeholder="/uploads/texture.jpg">
-          ${imgs.length ? `<select data-f="pick"><option value="">${t('Médiathèque…')}</option>${imgs.map(u => `<option value="${esc(u.url)}">${esc(u.name)}</option>`).join('')}</select>` : ''}
+        <div class="ch__url" ${url ? '' : 'hidden'} data-kind="${kind || 'image'}">
+          <input data-f="url" value="${url ? esc(bare(c.src)) : ''}" placeholder="${kind === 'video' ? '/uploads/clip.mp4' : kind === 'music' ? '/uploads/track.mp3' : '/uploads/texture.jpg'}">
+          ${files.length ? `<select data-f="pick"><option value="">${t('Médiathèque…')}</option>${files.map(u => `<option value="${esc(u.url)}">${esc(u.name)}</option>`).join('')}</select>` : url ? `<small class="muted">${t('Ajoutez un fichier dans Médias.')}</small>` : ''}
         </div>
         <div class="ch__opts">
           <select data-f="filter" title="Filter">${['mipmap', 'linear', 'nearest'].map(f => `<option ${c.filter === f ? 'selected' : ''}>${f}</option>`).join('')}</select>
@@ -604,19 +687,62 @@ vec2 mainSound(int samp, float time)
           <label class="ch__flip" title="vflip"><input type="checkbox" data-f="vflip" ${c.vflip ? 'checked' : ''}> vflip</label>
         </div>
       </div>`;
-    }).join('');
+    }).join('') + passOptions();
+  }
+  /** Per-pass options: resolution, fixed size and static buffers (10.8); Cube A face size (10.1). */
+  function passOptions() {
+    if (ed.pass === 'cubeA') {
+      const size = (ed.s.cubeA && ed.s.cubeA.size) || 512;
+      return `<div class="pass-opts"><label>${t('Taille des faces')} <select data-po="cubeSize">${[128, 256, 512, 1024, 2048].map(n => `<option ${n === size ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+        <span class="muted small">${t('Lu par les autres passes comme une cubemap (Buffers → Cube A).')}</span></div>`;
+    }
+    const b = (ed.s.buffers || []).find(x => 'buf' + x.name === ed.pass);
+    if (!b) return '';
+    const sz = Array.isArray(b.size) ? b.size : null;
+    return `<div class="pass-opts">
+      <label>${t('Résolution')} <select data-po="scale" ${sz ? 'disabled' : ''}>${[[1, '100 %'], [0.5, '50 %'], [0.25, '25 %'], [0.125, '12,5 %']].map(([v, l]) => `<option value="${v}" ${(b.scale || 1) === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <label class="switch"><input type="checkbox" data-po="fixed" ${sz ? 'checked' : ''}> ${t('Taille fixe')}</label>
+      <span class="pass-opts__size" ${sz ? '' : 'hidden'}><input type="number" min="1" max="4096" data-po="w" value="${sz ? sz[0] : 512}"> × <input type="number" min="1" max="4096" data-po="h" value="${sz ? sz[1] : 512}"></span>
+      <label class="switch" title="${t('Calculé une seule fois (table de bruit, précalcul)')}"><input type="checkbox" data-po="static" ${b.static ? 'checked' : ''}> ${t('Statique')}</label>
+    </div>`;
   }
   $('#chBar').addEventListener('change', e => {
+    const po = e.target.dataset.po;
+    if (po) {
+      if (po === 'cubeSize') ed.s.cubeA = { ...ed.s.cubeA, size: +e.target.value };
+      else ed.s.buffers = (ed.s.buffers || []).map(b => {
+        if ('buf' + b.name !== ed.pass) return b;
+        const o = { ...b };
+        if (po === 'scale') { const v = +e.target.value; if (v === 1) delete o.scale; else o.scale = v; }
+        if (po === 'fixed') { if (e.target.checked) o.size = [512, 512]; else delete o.size; }
+        if (po === 'w' || po === 'h') o.size = [Math.max(1, Math.min(4096, +$('[data-po=w]').value | 0)), Math.max(1, Math.min(4096, +$('[data-po=h]').value | 0))];
+        if (po === 'static') { if (e.target.checked) o.static = true; else delete o.static; }
+        return o;
+      });
+      renderChannels();
+      scheduleCompile(50);
+      return;
+    }
     const cell = e.target.closest('[data-ch]'); if (!cell) return;
     const k = +cell.dataset.ch, f = e.target.dataset.f;
     const chs = [...channelsOf(ed.s, ed.pass)];
     while (chs.length < 4) chs.push('none');
     const c = ShaderStage.normChannel(chs[k]);
+    const box = cell.querySelector('.ch__url');
     if (f === 'src') {
-      if (e.target.value === '__url') { cell.querySelector('.ch__url').hidden = false; cell.querySelector('[data-f=url]').focus(); return; }
+      const pick = { __url: 'image', __video: 'video', __music: 'music' }[e.target.value];
+      if (pick) {
+        const first = st.uploads.find(u => MEDIA_KIND[pick].test(u.name));
+        if (pick !== 'image' && first) { chs[k] = pick + ':' + first.url; setChannels(ed.s, ed.pass, chs); renderChannels(); updateInputs(); scheduleCompile(50); return; }
+        box.hidden = false; box.dataset.kind = pick; box.querySelector('[data-f=url]').focus(); return;
+      }
       const d = ShaderStage.normChannel(e.target.value); Object.assign(c, d);
     }
-    if (f === 'url' || f === 'pick') { const v = e.target.value.trim(); if (!v) return; const d = ShaderStage.normChannel(v); Object.assign(c, d); }
+    if (f === 'url' || f === 'pick') {
+      const v = e.target.value.trim(); if (!v) return;
+      const kind = box.dataset.kind || 'image';
+      const d = ShaderStage.normChannel(kind === 'image' ? v : kind + ':' + bare(v)); Object.assign(c, d);
+    }
     if (f === 'filter') c.filter = e.target.value;
     if (f === 'wrap') c.wrap = e.target.value;
     if (f === 'vflip') c.vflip = e.target.checked;
@@ -658,6 +784,9 @@ vec2 mainSound(int samp, float time)
     markPassErrors();
     renderParams();
     updateInputs();
+    renderDebugUI();
+    renderGraph();
+    popSend();
   }
   function setStatus(cls, txt) { const s = $('#edStatus'); s.className = 'status ' + cls; s.textContent = txt; }
   function applyDiagnostics() {
@@ -712,8 +841,12 @@ vec2 mainSound(int samp, float time)
   // ---- inputs (webcam, mic, sound pass)
   function updateInputs() {
     const inp = ShaderStage.inputsOf(ed.s);
-    $('#edCam').hidden = !inp.webcam; $('#edMic').hidden = !inp.mic; $('#edSound').hidden = !inp.sound;
+    $('#edCam').hidden = !inp.webcam; $('#edMic').hidden = !inp.mic; $('#edSound').hidden = !inp.sound; $('#edMusic').hidden = !inp.music;
   }
+  $('#edMusic').addEventListener('click', async e => {
+    const on = e.target.getAttribute('aria-pressed') !== 'true';
+    try { await edStage.setMusic(on); e.target.setAttribute('aria-pressed', String(on)); } catch { toast(t('Lecture audio bloquée par le navigateur'), true); }
+  });
   $('#edCam').addEventListener('click', () => edStage.requestMedia('webcam').catch(() => toast(t('Accès à la caméra refusé'), true)));
   $('#edMic').addEventListener('click', () => edStage.requestMedia('mic').catch(() => toast(t('Accès au micro refusé'), true)));
   let audio = null;
@@ -758,6 +891,16 @@ vec2 mainSound(int samp, float time)
         <label class="switch"><input type="checkbox" name="hero" ${ed.hero ? 'checked' : ''}> ${t('Fond de l\'accueil')}</label>
         <label class="switch" title="${t('Image fixe sur mobile, rendu live seulement au survol')}"><input type="checkbox" name="heavy" ${s.heavy ? 'checked' : ''}> ${t('Shader lourd')}</label>
       </div>
+      <fieldset class="steps-ed fx-ed">
+        <legend>${t('Post-process de ce shader')}</legend>
+        <div class="inline" style="gap:1.2rem;flex-wrap:wrap">
+          ${[['global', t('Réglages globaux du site')], ['custom', t('Réglages propres')], ['none', t('Aucun effet (image pure)')]].map(([v, l]) => `<label class="switch"><input type="radio" name="fxMode" value="${v}" ${(s.fx ? (s.fx.none ? 'none' : 'custom') : 'global') === v ? 'checked' : ''}> ${l}</label>`).join('')}
+        </div>
+        <div id="fxShader" ${s.fx && !s.fx.none ? '' : 'hidden'}>${fxControls(fxFor({ fx: s.fx && !s.fx.none ? s.fx : null }), 'shader')}</div>
+      </fieldset>
+      <div class="grid2">
+        <label class="field"><span>${t('Couleur d\'accent de la page')}</span><div class="inline"><input type="color" name="accent" value="${esc(s.accent || '#d4ff3a')}"><label class="switch"><input type="checkbox" name="accentAuto" ${s.accentLocked ? '' : 'checked'}> ${t('Automatique (teinte de la vignette)')}</label></div><small>${t('Contraste AA vérifié à la publication.')}</small></label>
+      </div>
       ${s.thumb ? `<div class="thumb-prev"><img src="${esc(s.thumb)}" alt=""><span class="muted small">${t('Vignette actuelle (régénérée à chaque validation)')}</span></div>` : ''}
       <fieldset class="steps-ed">
         <legend>${t('Making-of (page Process)')}</legend>
@@ -792,11 +935,23 @@ vec2 mainSound(int samp, float time)
     s.published = f.elements.published.checked;
     s.featured = f.elements.featured.checked;
     s.heavy = f.elements.heavy.checked; if (!s.heavy) delete s.heavy;
+    // accent (8.6): automatic from the thumbnail unless chosen by hand
+    if (f.elements.accentAuto) { if (f.elements.accentAuto.checked) delete s.accentLocked; else { s.accentLocked = true; s.accent = f.elements.accent.value; } }
     $$('.step-ed', f).forEach(row => { const p = s.process[+row.dataset.step]; p.title = row.querySelector('[data-sf=title]').value; p.text = row.querySelector('[data-sf=text]').value; });
     ed.hero = f.elements.hero.checked;
   }
   $('#edForm').addEventListener('input', e => {
     const f = $('#edForm');
+    // post-process of this shader (9.4), applied live to the preview
+    if (e.target.name === 'fxMode') {
+      const m = e.target.value;
+      if (m === 'global') delete ed.s.fx; else if (m === 'none') ed.s.fx = { none: true }; else ed.s.fx = {};
+      $('#fxShader').hidden = m !== 'custom';
+      if (m === 'custom') $('#fxShader').innerHTML = fxControls(fxFor(ed.s), 'shader');
+    }
+    if (e.target.dataset.fx) { ed.s.fx = ed.s.fx && !ed.s.fx.none ? ed.s.fx : {}; readFx(e.target, ed.s.fx); }
+    if (e.target.name === 'fxMode' || e.target.dataset.fx) { if (ed.view) ed.view.fx = fxFor(ed.s); popSend(); }
+    if (e.target.name === 'accent') f.elements.accentAuto.checked = false;
     if (e.target.name === 'slug') ed.slugAuto = !e.target.value;
     if (e.target.name === 'title') { $('#edName').textContent = e.target.value || t('Nouveau shader'); if (ed.slugAuto) f.elements.slug.value = ''; }
     $('[data-slug]', f).textContent = slugify(f.elements.slug.value || f.elements.title.value);
@@ -844,10 +999,17 @@ vec2 mainSound(int samp, float time)
     if (s.common !== undefined && !s.common.trim()) delete s.common;
     if (s.sound !== undefined && !s.sound.trim()) delete s.sound;
     if (s.buffers && !s.buffers.length) delete s.buffers;
+    if (s.cubeA && !(s.cubeA.code || '').trim()) delete s.cubeA;
+    if (s.fx && !Object.keys(s.fx).length) delete s.fx;
     s.updatedAt = new Date().toISOString();
     let thumb = null;
     if (ed.lastOk && edStage.supported) {
-      try { const c = edStage.capture({ ...shaderSpec(s), id: s.id }, { width: 1200, height: 630, time: s.thumbTime ?? 3 }); thumb = c && c.toDataURL('image/jpeg', 0.85); } catch (e) { console.warn(e); }
+      try {
+        const c = edStage.capture({ ...shaderSpec(s), id: s.id }, { width: 1200, height: 630, time: s.thumbTime ?? 3, fx: fxFor(s) || undefined });
+        thumb = c && c.toDataURL('image/jpeg', 0.85);
+        // accent of the detail page (8.6): dominant hue of the thumbnail; the build checks the contrast
+        if (c && !s.accentLocked) { const a = MetaColor.dominant(c.getContext('2d').getImageData(0, 0, c.width, c.height).data, 16); if (a) s.accent = a; else delete s.accent; }
+      } catch (e) { console.warn(e); }
     }
     // the thumbnail address is known in advance: no extra undo step when the upload finishes
     if (thumb) s.thumb = `/thumbs/${s.id}.jpg?v=${Date.now().toString(36)}`;
@@ -864,9 +1026,119 @@ vec2 mainSound(int samp, float time)
   }
 
   // ---- preview controls
-  $('#edPause').addEventListener('click', e => { if (!ed.view) return; ed.view.paused = !ed.view.paused; e.target.textContent = ed.view.paused ? t('Lecture') : t('Pause'); });
-  $('#edRestart').addEventListener('click', () => { if (ed.view) { ed.view.time = 0; ed.view.frame = 0; } });
-  $('#edRatio').addEventListener('change', e => { $('#edPreviewWrap').style.aspectRatio = e.target.value; });
+  // transport (8.8, 10.7): pause, time scrub, frame by frame, empty buffers
+  const setPaused = on => {
+    if (!ed.view) return;
+    ed.view.paused = on;
+    $('#edPause').textContent = on ? t('Lecture') : t('Pause');
+    $('#edPause').setAttribute('aria-pressed', String(on));
+    $('#editor').classList.toggle('is-paused', on);
+    popSend();
+  };
+  let scrubbing = false;
+  function transportTick() {
+    const v = ed.view;
+    $('#edRestart').textContent = v.time.toFixed(2) + ' s';
+    $('#edFrame').textContent = '#' + v.frame;
+    const sc = $('#edScrub');
+    if (!scrubbing) { if (v.time > +sc.max) sc.max = String(Math.ceil(v.time / 30) * 30); sc.value = String(v.time); }
+    if (v.debug && v.debug.range === 'auto' && v.debugStats) $('#edDbgStats').textContent = `min ${v.debugStats.range[0].toFixed(3)} · max ${v.debugStats.range[1].toFixed(3)}`;
+  }
+  $('#edPause').addEventListener('click', () => { if (ed.view) setPaused(!ed.view.paused); });
+  $('#edStep').addEventListener('click', () => { if (!ed.view) return; setPaused(true); edStage.step(ed.view, 1); popSend({ step: 1 }); });
+  $('#edReset').addEventListener('click', () => { if (!ed.view) return; edStage.reset(ed.view); popSend({ reset: true }); });
+  $('#edRestart').addEventListener('click', () => { if (ed.view) { edStage.reset(ed.view); popSend({ reset: true }); } });
+  $('#edScrub').addEventListener('input', e => { if (!ed.view) return; scrubbing = true; ed.view.time = +e.target.value; if (ed.view.paused) edStage.step(ed.view, 1); popSend({ time: ed.view.time }); });
+  $('#edScrub').addEventListener('change', () => { scrubbing = false; });
+  $('#edRatio').addEventListener('change', e => { $('#edPreviewWrap').style.aspectRatio = e.target.value; popSend(); });
+
+  // debug view (10.6): any pass instead of the Image, one channel, value range
+  function renderDebugUI() {
+    const sel = $('#edDbgPass'), cur = sel.value;
+    const opts = [['', t('Image (normal)')]];
+    for (const b of ed.s.buffers || []) {
+      opts.push(['buf' + b.name, 'Buffer ' + b.name]);
+      for (let o = 1; o < ShaderStage.outputsOf(b.code); o++) opts.push([`buf${b.name}.${o}`, `Buffer ${b.name} · ${t('sortie')} ${o}`]);
+    }
+    if (ed.s.cubeA) opts.push(['cubeA', 'Cube A']);
+    opts.push(['image', t('Image avant effets (HDR)')]);
+    sel.innerHTML = opts.map(([v, l]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(l)}</option>`).join('');
+    applyDebug();
+  }
+  function applyDebug() {
+    const pass = $('#edDbgPass').value, on = !!pass;
+    $('#edDbgChan').disabled = !on; $('#edDbgRange').disabled = !on;
+    $('#edDbgStats').textContent = '';
+    if (!ed.view) return;
+    const r = $('#edDbgRange').value;
+    ed.view.debug = on ? { pass, channel: $('#edDbgChan').value, range: r === 'auto' ? 'auto' : r === 'sym' ? [-1, 1] : r === 'big' ? [0, 10] : [0, 1] } : null;
+  }
+  ['#edDbgPass', '#edDbgChan', '#edDbgRange'].forEach(s => $(s).addEventListener('change', applyDebug));
+
+  // pass graph (10.5): links between passes, warnings, GPU time of each pass
+  function renderGraph() {
+    const g = ShaderStage.passGraph(ed.s);
+    const cols = [g.nodes.filter(n => n.kind === 'input'), g.nodes.filter(n => n.kind === 'buffer' || n.kind === 'cube'), g.nodes.filter(n => n.kind === 'image' || n.kind === 'sound')].filter(c => c.length);
+    const W = 150, H = 34, GX = 70, GY = 14, pos = {};
+    cols.forEach((c, i) => c.forEach((n, k) => { pos[n.id] = { x: 8 + i * (W + GX), y: 8 + k * (H + GY) }; }));
+    const w = 16 + cols.length * W + (cols.length - 1) * GX, h = 16 + Math.max(...cols.map(c => c.length)) * (H + GY) - GY;
+    const edgesSvg = g.edges.filter(e => pos[e.from] && pos[e.to]).map(e => {
+      const a = pos[e.from], b = pos[e.to];
+      if (e.from === e.to) return `<path class="g-edge g-self" d="M${a.x + W - 20} ${a.y} q 20 -18 34 0"><title>iChannel${e.channel}</title></path>`;
+      const x1 = a.x + W, y1 = a.y + H / 2, x2 = b.x, y2 = b.y + H / 2 + (e.channel - 1.5) * 5;
+      return `<path class="g-edge ${e.unused ? 'is-unused' : ''}" d="M${x1} ${y1} C ${x1 + GX / 2} ${y1}, ${x2 - GX / 2} ${y2}, ${x2} ${y2}"><title>${esc(e.from)} → ${esc(e.to)} · iChannel${e.channel}${e.output ? ' · ' + t('sortie') + ' ' + e.output : ''}${e.unused ? ' · ' + t('non lu dans le code') : ''}</title></path>`;
+    }).join('');
+    const tm = (ed.view && ed.view.timings) || {};
+    const nodesSvg = g.nodes.filter(n => pos[n.id]).map(n => {
+      const p = pos[n.id], ms = tm[n.id] ?? tm[n.id.replace(/^buf/, '')];
+      const warn = g.warnings.some(x => x.pass === n.id);
+      const sub = n.kind === 'buffer' ? [n.size ? n.size.join('×') : n.scale !== 1 ? Math.round(n.scale * 100) + ' %' : '', n.static ? t('statique') : '', n.outputs > 1 ? n.outputs + ' ' + t('sorties') : ''].filter(Boolean).join(' · ') : '';
+      return `<g class="g-node g-${n.kind} ${warn ? 'is-warn' : ''}" transform="translate(${p.x} ${p.y})"><rect width="${W}" height="${H}" rx="8"/>
+        <text x="10" y="${sub ? 14 : 21}">${esc(n.label.length > 20 ? n.label.slice(0, 19) + '…' : n.label)}</text>
+        ${sub ? `<text class="g-sub" x="10" y="27">${esc(sub)}</text>` : ''}
+        ${ms != null ? `<text class="g-ms" x="${W - 8}" y="21" text-anchor="end">${ms.toFixed(2)} ms</text>` : ''}</g>`;
+    }).join('');
+    $('#edGraph').innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${t('Graphe des passes')}">${edgesSvg}${nodesSvg}</svg>`;
+    const caps = [];
+    if (ed.view && ed.view.degraded === 'no-float') caps.push(t('Cet appareil ne sait pas rendre les buffers en virgule flottante : repli en demi-précision, le résultat peut différer. Testez sur mobile.'));
+    $('#edWarn').innerHTML = [...caps.map(c => `<li class="is-caps">⚠ ${esc(c)}</li>`), ...g.warnings.map(x => `<li data-wpass="${x.pass}">${esc(warnText(x))}</li>`)].join('');
+    const total = Object.values(tm).reduce((a, b) => a + b, 0);
+    $('#edGpu').textContent = edStage.timer ? (total ? `GPU ${total.toFixed(2)} ms` : '') : t('(temps GPU indisponible sur ce navigateur)');
+  }
+  const warnText = x => x.type === 'empty' ? `${passLabel(x.pass)} : iChannel${x.channel} ${t('est lu mais vide')}`
+    : x.type === 'missing' ? `${passLabel(x.pass)} : iChannel${x.channel} ${t('lit une passe sans code')}`
+      : `${passLabel(x.pass)} ${t('n\'est lu par aucune autre passe')}`;
+  $('#edWarn').addEventListener('click', e => { const p = e.target.closest('[data-wpass]')?.dataset.wpass; if (p && passesOf(ed.s).includes(p)) { ed.states[ed.pass] = cm.state; loadPass(p); } });
+  setInterval(() => { if (mode === 'editor' && ed.view && $('#edGraphBox').open) renderGraph(); }, 1000);
+
+  // split editor (8.7): resizable divider, remembered
+  const split = $('#edSplit'), edBody = $('.ed__body');
+  const setSplit = pct => { pct = Math.max(22, Math.min(75, pct)); edBody.style.setProperty('--ed-left', pct + '%'); localStorage.setItem('metaglsl-split', String(pct)); split.setAttribute('aria-valuenow', String(Math.round(pct))); };
+  setSplit(parseFloat(localStorage.getItem('metaglsl-split') || '44'));
+  split.addEventListener('pointerdown', e => {
+    split.setPointerCapture(e.pointerId); edBody.classList.add('is-resizing');
+    const move = ev => { const r = edBody.getBoundingClientRect(); setSplit((ev.clientX - r.left) / r.width * 100); };
+    const up = () => { split.removeEventListener('pointermove', move); split.removeEventListener('pointerup', up); edBody.classList.remove('is-resizing'); edStage.resize(); };
+    split.addEventListener('pointermove', move); split.addEventListener('pointerup', up);
+  });
+  split.addEventListener('keydown', e => {
+    const cur = parseFloat(edBody.style.getPropertyValue('--ed-left')) || 44;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setSplit(cur + (e.key === 'ArrowLeft' ? -2 : 2)); }
+  });
+
+  // preview in a second window (8.7): follows the edits live through a BroadcastChannel
+  const popChan = 'BroadcastChannel' in window ? new BroadcastChannel('metaglsl-preview') : null;
+  let popWin = null;
+  function popSend(extra = {}) {
+    if (!popChan || !popWin || popWin.closed || !ed.view) return;
+    popChan.postMessage({ type: 'spec', title: ed.s.title, spec: { ...shaderSpec(ed.s), key: ed.key, params: ed.view.params, fx: ed.view.fx }, time: ed.view.time, paused: !!ed.view.paused, ratio: $('#edRatio').value, debug: ed.view.debug, ...extra });
+  }
+  popChan?.addEventListener('message', e => { if (e.data && e.data.type === 'hello') popSend(); });
+  $('#edPop').addEventListener('click', () => {
+    popWin = window.open('/admin/preview.html', 'metaglsl-preview', 'popup,width=960,height=600');
+    if (!popWin) return toast(t('Fenêtre bloquée : autorisez les fenêtres pop-up pour cette page.'), true);
+    setTimeout(() => popSend(), 600);
+  });
   $('#edFull').addEventListener('click', () => { const w = $('#edPreviewWrap'); document.fullscreenElement ? document.exitFullscreen() : w.requestFullscreen?.(); });
   $('#edClose').addEventListener('click', () => closeEditor());
   $('#edApply').addEventListener('click', applyEditor);
@@ -943,62 +1215,30 @@ vec2 mainSound(int samp, float time)
   $('#previewDlg').addEventListener('close', () => { $$('#previewDlg iframe').forEach(f => f.src = 'about:blank'); });
 
   // ------------------------------------------------------------ Shadertoy import (2.3, 5.7)
-  const BUF_IDS = { '4dXGR8': 'A', 'XsXGR8': 'B', '4sXGR8': 'C', 'XdfGR8': 'D', '257': 'A', '258': 'B', '259': 'C', '260': 'D' };
   async function importMedia(src, copy, warnings) {
     if (!copy) return 'https://www.shadertoy.com' + src;
     try { return (await api('/api/import-media', { method: 'POST', body: { src } })).url; }
     catch (e) { warnings.push(t('Texture non copiée :') + ' ' + src); return 'https://www.shadertoy.com' + src; }
   }
-  async function fromShadertoy(j, copyMedia) {
-    const sh = j.Shader, passes = sh.renderpass || [], warnings = [];
-    const chFrom = async inputs => {
-      const ch = ['none', 'none', 'none', 'none'];
-      for (const inp of inputs || []) {
-        const k = inp.channel; if (k == null || k > 3) continue;
-        const type = inp.ctype || inp.type, src = inp.src || inp.filepath || '';
-        let s;
-        if (type === 'buffer') { const m = src.match(/buffer0?(\d)/); s = 'buf' + (m ? 'ABCD'[+m[1]] : (BUF_IDS[inp.id] || 'A')); }
-        else if (type === 'keyboard') s = 'keyboard';
-        else if (type === 'webcam') s = 'webcam';
-        else if (type === 'mic') s = 'mic';
-        else if (type === 'cubemap') { s = 'cube:sky'; warnings.push(t('Cubemap remplacée par « Sky »')); }
-        else if (type === 'volume') s = /27012b4e/.test(src) ? 'vol:gray32' : 'vol:rgba32';
-        else if (type === 'texture') s = await importMedia(src, copyMedia, warnings);
-        else { s = 'tex:rgba256'; warnings.push(`iChannel${k} : ${type} ${t('non pris en charge, remplacé par du bruit')}`); }
-        const smp = inp.sampler || {};
-        const o = { src: s, filter: ['nearest', 'linear', 'mipmap'].includes(smp.filter) ? smp.filter : ShaderStage.normChannel(s).filter, wrap: smp.wrap === 'clamp' ? 'clamp' : smp.wrap === 'repeat' ? 'repeat' : ShaderStage.normChannel(s).wrap, vflip: String(smp.vflip) !== 'false' };
-        const d = ShaderStage.normChannel(s);
-        ch[k] = (d.filter === o.filter && d.wrap === o.wrap && d.vflip === o.vflip) ? s : o;
-      }
-      return ch;
-    };
-    const img = passes.find(p => p.type === 'image');
-    if (!img) throw new Error(t('Pas de passe Image'));
-    const common = passes.find(p => p.type === 'common');
-    const sound = passes.find(p => p.type === 'sound');
-    const buffers = [];
-    for (const p of passes.filter(p => p.type === 'buffer')) {
-      const name = ((p.name || '').match(/Buf(?:fer)?\s*([A-D])/i) || [])[1] || BUF_IDS[(p.outputs || [])[0]?.id] || 'ABCD'[buffers.length];
-      buffers.push({ name: name.toUpperCase(), code: p.code, channels: await chFrom(p.inputs) });
-    }
-    if (passes.some(p => p.type === 'cubemap')) warnings.push(t('La passe « Cube A » n\'est pas prise en charge.'));
-    const desc = String(sh.info.description || '').replace(/<[^>]+>/g, '').replace(/\[\/?[a-z]+[^\]]*\]/gi, '').trim();
-    const s = {
-      id: uid(), slug: '', title: sh.info.name, subtitle: '', description: desc, tags: (sh.info.tags || []).slice(0, 6),
-      author: sh.info.username || '', shadertoyUrl: 'https://www.shadertoy.com/view/' + sh.info.id,
-      code: img.code, channels: await chFrom(img.inputs),
-      year: sh.info.date ? new Date(+sh.info.date * 1000).getFullYear() : new Date().getFullYear(),
-      featured: false, published: true, color: '#8a7dff', createdAt: new Date().toISOString()
-    };
-    if (common) s.common = common.code;
-    if (sound) s.sound = sound.code;
-    if (buffers.length) s.buffers = buffers.sort((a, b) => a.name.localeCompare(b.name));
-    return { s, warnings };
+  /**
+   * Shadertoy API → shader (shadertoy.js, shared with the site's export): every pass
+   * including Cube A; textures copied into the media library; Shadertoy videos and
+   * music (not copyable) replaced by a file of the media library (10.2).
+   */
+  async function fromShadertoy(j, copyMedia, repl = {}) {
+    const r = await ShadertoyConvert.fromShadertoy(j, {
+      t, id: uid, video: repl.video || '', music: repl.music || '',
+      media: (kind, src, warnings) => kind === 'texture' ? importMedia(src, copyMedia, warnings) : 'https://www.shadertoy.com' + src
+    });
+    return { s: r.shader, warnings: r.warnings };
   }
+  const replOptions = (re, label) => `<option value="">${t('— Aucune (canal vide) —')}</option>` + st.uploads.filter(u => re.test(u.name)).map(u => `<option value="${esc(u.url)}">${esc(u.name)}</option>`).join('');
   const idOf = raw => (String(raw).trim().match(/view\/([A-Za-z0-9]+)/) || [, String(raw).trim()])[1];
   const dlg = $('#importDlg');
   $('#importBtn').addEventListener('click', () => {
     dlg.querySelector('[name=key]').value = localStorage.getItem('stKey') || '';
+    dlg.querySelector('[name=video]').innerHTML = replOptions(MEDIA_KIND.video);
+    dlg.querySelector('[name=music]').innerHTML = replOptions(MEDIA_KIND.music);
     $('#importMsg').textContent = '';
     dlg.showModal();
   });
@@ -1011,7 +1251,7 @@ vec2 mainSound(int samp, float time)
     msg.className = 'msg'; msg.textContent = t('Import en cours…');
     try {
       const j = await api('/api/shadertoy?id=' + encodeURIComponent(id) + '&key=' + encodeURIComponent(key));
-      const { s, warnings } = await fromShadertoy(j, f.media.checked);
+      const { s, warnings } = await fromShadertoy(j, f.media.checked, { video: f.video.value, music: f.music.value });
       if (f.media.checked) loadUploads();
       dlg.close();
       openEditor(null, s);
@@ -1060,14 +1300,18 @@ vec2 mainSound(int samp, float time)
   async function loadUploads() {
     try { st.uploads = await api('/api/uploads'); } catch { st.uploads = []; }
     renderMedia();
-    if (st.tab === 'settings') renderSettings();
+    if (st.data) renderSettings(); // the LUT lists follow the uploads
   }
   function renderMedia() {
     const box = $('#mediaList'); if (!box) return;
     box.innerHTML = st.uploads.length ? st.uploads.map(u => {
-      const isImg = /\.(png|jpe?g|webp|gif)$/i.test(u.name);
+      const isImg = MEDIA_KIND.image.test(u.name), isVideo = MEDIA_KIND.video.test(u.name), isLut = /\.cube$/i.test(u.name);
+      const view = isImg ? `<img src="${esc(u.url)}" alt="" loading="lazy">`
+        : isVideo ? `<video src="${esc(u.url)}" muted loop playsinline preload="metadata" controls></video>`
+          : isLut ? `<div class="media__audio">LUT 3D<small class="muted">${t('Étalonnage (Contenu du site → Image des shaders)')}</small></div>`
+            : `<div class="media__audio">♪<audio controls preload="none" src="${esc(u.url)}"></audio></div>`;
       return `<figure class="media__item">
-        ${isImg ? `<img src="${esc(u.url)}" alt="" loading="lazy">` : `<div class="media__audio">♪<audio controls preload="none" src="${esc(u.url)}"></audio></div>`}
+        ${view}
         <figcaption><span class="media__name" title="${esc(u.name)}">${esc(u.name)}</span><span class="mono muted">${fmtSize(u.size)}</span></figcaption>
         <div class="row-btns"><button type="button" class="btn btn--ghost btn--sm" data-copy="${esc(u.url)}">${t('Copier l\'adresse')}</button><button type="button" class="btn btn--ghost btn--sm btn--danger" data-del="${esc(u.name)}">${t('Supprimer')}</button></div>
       </figure>`;
@@ -1096,7 +1340,10 @@ vec2 mainSound(int samp, float time)
         const data = await prepareFile(file);
         await api('/api/uploads', { method: 'POST', body: { name: file.name, data } });
         toast(`✓ ${file.name}`);
-      } catch (ex) { toast(`${file.name} : ${ex.message}`, true); }
+      } catch (ex) {
+        const hint = ex.status === 413 ? ' — ' + t('réduisez la durée ou la résolution de la vidéo, ou le débit du son') : ex.status === 400 ? ' — ' + t('formats acceptés : PNG, JPEG, WebP, GIF, MP3, OGG, WAV, M4A, MP4, WebM, .cube') : '';
+        toast(`${file.name} : ${ex.message}${hint}`, true, { label: t('Choisir un autre fichier'), run: () => $('#mediaFile').click() });
+      }
     }
     loadUploads();
   }
@@ -1110,7 +1357,7 @@ vec2 mainSound(int samp, float time)
   function renderSettings() {
     const S = st.data.settings;
     const shaderOpts = st.data.shaders.map(s => `<option value="${esc(s.id)}" ${S.heroShaderId === s.id ? 'selected' : ''}>${esc(s.title)}</option>`).join('');
-    const audios = st.uploads.filter(u => /\.(mp3|ogg)$/i.test(u.name));
+    const audios = st.uploads.filter(u => MEDIA_KIND.music.test(u.name));
     const F = (key, label, opts = {}) => {
       const val = en(S[key]);
       const hint = opts.hint ? `<small>${opts.hint}</small>` : '';
@@ -1156,10 +1403,16 @@ vec2 mainSound(int samp, float time)
       <div class="panel">
         <h3>${t('Expérience')}<small>${t('Effets, mode démo et son.')}</small></h3>
         <label class="switch"><input type="checkbox" data-k="postfx" ${S.postfx !== false ? 'checked' : ''}> ${t('Post-process global (grain, aberration, distorsion au défilement)')}</label>
+        <label class="switch"><input type="checkbox" data-fxk="dither" ${!(S.fx && S.fx.dither === false) ? 'checked' : ''}> ${t('Tramage bruit bleu (supprime les bandes dans les dégradés sombres)')}</label>
+        <label class="field"><span>${t('Transitions entre les pages')}</span><select data-k="transition">${[['auto', t('Automatique (selon les pages)')], ['random', t('Au hasard')], ['dissolve', t('Dissolution')], ['displace', t('Déplacement (luminance)')], ['ripple', t('Ondulation')], ['pixelsort', t('Tri de pixels')]].map(([v, l]) => `<option value="${v}" ${(S.transition || 'auto') === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
         <div class="grid2">
           ${F('demoSeconds', t('Mode démo : secondes par shader'), { type: 'number', ph: '14' })}
           <label class="field"><span>${t('Mode démo : musique (médiathèque)')}</span><select data-k="demoMusic"><option value="">${t('— Aucune —')}</option>${audios.map(a => `<option value="${esc(a.url)}" ${S.demoMusic === a.url ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>
         </div>
+      </div>
+      <div class="panel">
+        <h3>${t('Image des shaders')}<small>${t('Exposition, bloom, tone mapping, grain, étalonnage… appliqués à tous les shaders (chaque shader peut avoir ses propres réglages ou aucun).')}</small></h3>
+        ${fxControls(ShaderStage.mergeFx(S.fx || null, null), 'site')}
       </div>
       <div class="panel">
         <h3>${t('Référencement & statistiques')}<small>${t('Adresse publique (aperçus sur X, sitemap) et mesure d\'audience sans cookies.')}</small></h3>
@@ -1186,6 +1439,9 @@ vec2 mainSound(int samp, float time)
       if (k === 'heroShaderId') renderCards();
     }
     if (el.dataset.soc) S.socials[+el.dataset.soc][el.dataset.f] = el.value;
+    if (el.dataset.fx) { S.fx = S.fx || {}; readFx(el, S.fx); }
+    if (el.dataset.fxk === 'dither') { S.fx = S.fx || {}; if (el.checked) delete S.fx.dither; else S.fx.dither = false; }
+    if (S.fx && !Object.keys(S.fx).length) delete S.fx;
     markDirty();
   });
   $('#settingsForm').addEventListener('click', e => {
@@ -1213,19 +1469,28 @@ vec2 mainSound(int samp, float time)
     } catch (e) { $('#pubState').textContent = e.message; }
   }
   /** 1.6: every published shader must compile before publishing. */
+  let failIdx = -1;
   function compileCheck() {
     const failures = [];
+    failIdx = -1;
     for (const s of st.data.shaders.filter(x => x.published !== false)) {
       const key = '__check_' + s.id, r = edStage.compileSpec(key, shaderSpec(s));
       edStage.dispose(key);
       if (!r.ok) failures.push(s.title);
+      if (!r.ok && failIdx < 0) failIdx = st.data.shaders.indexOf(s);
     }
     return { ok: !failures.length && edStage.supported, failures };
   }
   $('#pubGo').addEventListener('click', async () => {
     if (isDirty()) { if (!confirm(t('Des modifications ne sont pas enregistrées. Enregistrer puis publier ?'))) return; if (!(await save())) return; }
     const check = compileCheck();
-    if (!check.ok) { $('#pubState').className = 'pub-state is-error'; $('#pubState').textContent = t('Publication refusée : ces shaders publiés ne compilent pas :') + ' ' + check.failures.join(', '); return; }
+    if (!check.ok) {
+      $('#pubState').className = 'pub-state is-error';
+      $('#pubState').textContent = t('Publication refusée : ces shaders publiés ne compilent pas :') + ' ' + check.failures.join(', ');
+      const k = failIdx;
+      if (k >= 0) toast(t('Corrigez le shader ou passez-le en brouillon, puis republiez.'), true, { label: t('Ouvrir') + ' « ' + st.data.shaders[k].title + ' »', run: () => { setTab('shaders'); openEditor(k); } });
+      return;
+    }
     try {
       await api('/api/publish', { method: 'POST', body: { message: $('#pubMsg').value, check } });
       $('#pubMsg').value = '';
@@ -1334,10 +1599,75 @@ vec2 mainSound(int samp, float time)
     catch (ex) { toast(ex.message, true); }
   });
 
+  // ------------------------------------------------------------ export to Shadertoy (10.11)
+  $('#edShadertoy').addEventListener('click', async () => {
+    syncFromForm();
+    const text = ShadertoyConvert.toShadertoyText(ed.s);
+    try { await navigator.clipboard.writeText(text); toast(t('Copié : collez chaque passe dans l\'onglet du même nom sur Shadertoy')); }
+    catch {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+      a.download = (ed.s.slug || slugify(ed.s.title)) + '-shadertoy.txt'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+  });
+
+  // ------------------------------------------------------------ command palette, Ctrl+K (8.9)
+  const pal = $('#palette'), palIn = $('#palInput'), palList = $('#palList');
+  let palItems = [], palSel = 0;
+  function commands() {
+    const go = tab => () => { if (mode === 'editor') closeEditor(); if (mode === 'app') setTab(tab); };
+    const list = [
+      ...st.data.shaders.map((s, i) => ({ group: t('Shaders'), label: s.title || t('Sans titre'), hint: s.published === false ? t('Brouillon') : '', run: () => { if (mode === 'editor') closeEditor(); if (mode === 'app') openEditor(i); } })),
+      { group: t('Aller à'), label: t('Shaders'), run: go('shaders') },
+      { group: t('Aller à'), label: t('Médias'), run: go('media') },
+      { group: t('Aller à'), label: t('Contenu du site'), run: go('settings') },
+      ...(st.user && st.user.role === 'admin' ? [{ group: t('Aller à'), label: t('Publication'), run: go('publish') }] : []),
+      { group: t('Aller à'), label: t('Sécurité & sauvegardes'), run: go('security') },
+      { group: t('Actions'), label: t('Nouveau shader'), run: () => { if (mode === 'app') openEditor(null); } },
+      { group: t('Actions'), label: t('Importer depuis Shadertoy'), run: () => { if (mode === 'app') $('#importBtn').click(); } },
+      { group: t('Actions'), label: t('Enregistrer'), hint: 'Ctrl S', run: () => { if (mode === 'editor') { if (applyEditor()) save(); } else save(); } },
+      ...(st.user && st.user.role === 'admin' ? [{ group: t('Actions'), label: t('Publier maintenant'), run: () => { if (mode === 'editor') closeEditor(); if (mode === 'app') { setTab('publish'); $('#pubGo').click(); } } }] : []),
+      { group: t('Actions'), label: lang === 'fr' ? 'Switch to English' : 'Passer en français', run: () => $('[data-lang-toggle]').click() },
+      { group: t('Actions'), label: t('Voir le site ↗'), run: () => window.open('/', '_blank', 'noopener') }
+    ];
+    if (mode === 'editor') list.unshift(
+      ...passesOf(ed.s).map(p => ({ group: t('Éditeur'), label: t('Passe') + ' ' + passLabel(p), run: () => { ed.states[ed.pass] = cm.state; loadPass(p); cm.focus(); } })),
+      { group: t('Éditeur'), label: ed.view && ed.view.paused ? t('Lecture') : t('Pause'), run: () => $('#edPause').click() },
+      { group: t('Éditeur'), label: t('Vider les buffers (iFrame = 0)'), run: () => $('#edReset').click() },
+      { group: t('Éditeur'), label: t('Ouvrir l\'aperçu dans une fenêtre (second écran)'), run: () => $('#edPop').click() },
+      { group: t('Éditeur'), label: t('Copier pour Shadertoy'), run: () => $('#edShadertoy').click() },
+      { group: t('Éditeur'), label: t('Valider'), run: () => applyEditor() });
+    return list;
+  }
+  const norm = x => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  function renderPalette() {
+    const q = norm(palIn.value.trim());
+    const score = c => { const l = norm(c.label); if (!q) return 1; if (l.startsWith(q)) return 3; if (l.includes(q)) return 2; let i = 0; for (const ch of l) if (ch === q[i]) i++; return i === q.length ? 1 : 0; };
+    palItems = commands().map(c => ({ c, k: score(c) })).filter(x => x.k > 0).sort((a, b) => b.k - a.k).slice(0, 40).map(x => x.c);
+    palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
+    palList.innerHTML = palItems.length ? palItems.map((c, i) => `<li role="option" id="pal${i}" aria-selected="${i === palSel}" data-pi="${i}"><span class="pal__g mono">${esc(c.group)}</span><span>${esc(c.label)}</span>${c.hint ? `<small class="mono muted">${esc(c.hint)}</small>` : ''}</li>`).join('') : `<li class="muted">${t('Aucune commande.')}</li>`;
+    palIn.setAttribute('aria-activedescendant', palItems.length ? 'pal' + palSel : '');
+    palList.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
+  }
+  function openPalette() {
+    if (mode === 'login' || !st.data) return;
+    palIn.value = ''; palSel = 0; renderPalette();
+    pal.showModal(); palIn.focus();
+  }
+  const runPal = i => { const c = palItems[i]; if (!c) return; pal.close(); c.run(); };
+  palIn.addEventListener('input', () => { palSel = 0; renderPalette(); });
+  palIn.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); palSel = (palSel + (e.key === 'ArrowDown' ? 1 : -1) + palItems.length) % Math.max(1, palItems.length); renderPalette(); }
+    if (e.key === 'Enter') { e.preventDefault(); runPal(palSel); }
+  });
+  palList.addEventListener('click', e => { const li = e.target.closest('[data-pi]'); if (li) runPal(+li.dataset.pi); });
+
   // ------------------------------------------------------------ global shortcuts
   $('#save').addEventListener('click', save);
   addEventListener('keydown', e => {
     const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    if (mod && k === 'k') { e.preventDefault(); if (pal.open) pal.close(); else openPalette(); return; }
     if (mod && k === 's') {
       e.preventDefault();
       if (mode === 'editor') { if (applyEditor()) save(); }
@@ -1411,6 +1741,32 @@ vec2 mainSound(int samp, float time)
     'Puis saisissez le code à 6 chiffres affiché :': 'Then type the 6-digit code shown:', 'Vérifier et activer': 'Verify and enable', 'Double authentification activée ✓': 'Two-factor authentication enabled ✓', 'Double authentification désactivée': 'Two-factor authentication disabled',
     'Supprimer le compte': 'Delete the account', 'Compte créé ✓': 'Account created ✓', 'Fichier non reconnu': 'Unrecognised file', 'Remplacer le contenu actuel par ce fichier': 'Replace the current content with this file', 'Vous pourrez encore annuler (Ctrl+Z) avant d\'enregistrer.': 'You can still undo (Ctrl+Z) before saving.',
     'Import chargé — cliquez sur Enregistrer pour l\'appliquer': 'Import loaded — click Save to apply it', 'Aucune sauvegarde pour l\'instant.': 'No backup yet.', 'Restaurer cette version ? L\'état actuel sera lui-même sauvegardé.': 'Restore this version? The current state will be backed up too.', 'Version restaurée ✓': 'Version restored ✓',
+    // phases 8 – 10
+    'Ouvrir ce shader': 'Open this shader', 'Effacer la recherche': 'Clear the search', 'Bienvenue ! Votre portfolio est vide.': 'Welcome! Your portfolio is empty.', 'Trois étapes pour mettre en ligne votre premier shader :': 'Three steps to put your first shader online:',
+    'Collez un lien : toutes les passes et textures sont reprises.': 'Paste a link: every pass and texture is imported.', 'Importer…': 'Import…', '… ou créer un shader': '… or create a shader', 'Un modèle animé s\'ouvre dans l\'éditeur, avec l\'aperçu en direct.': 'An animated template opens in the editor, with the live preview.',
+    'Régler le site': 'Set up the site', 'Nom, couleur, textes de l\'accueil, puis Publication.': 'Name, colour, home page texts, then Publishing.', 'Astuce : Ctrl+K ouvre la palette de commandes.': 'Tip: Ctrl+K opens the command palette.',
+    'Tone mapping': 'Tone mapping', 'Aucun': 'None', 'Étalonnage LUT 3D (.cube)': '3D LUT grading (.cube)', 'Importez un fichier .cube dans Médias.': 'Import a .cube file in Media.', 'sortie': 'output', 'sorties': 'outputs',
+    'Vidéo (médiathèque)': 'Video (media library)', 'Musique (médiathèque)': 'Music (media library)', 'Ajoutez un fichier dans Médias.': 'Add a file in Media.', 'Taille des faces': 'Face size', 'Lu par les autres passes comme une cubemap (Buffers → Cube A).': 'Read by the other passes as a cubemap (Buffers → Cube A).',
+    'Résolution': 'Resolution', 'Taille fixe': 'Fixed size', 'Calculé une seule fois (table de bruit, précalcul)': 'Computed once (noise table, precomputation)', 'Statique': 'Static', 'statique': 'static', 'Lecture audio bloquée par le navigateur': 'Audio playback blocked by the browser',
+    'Post-process de ce shader': 'Post-process of this shader', 'Réglages globaux du site': 'Site-wide settings', 'Réglages propres': 'Own settings', 'Aucun effet (image pure)': 'No effect (pure image)', 'Couleur d\'accent de la page': 'Accent colour of the page',
+    'Automatique (teinte de la vignette)': 'Automatic (hue of the thumbnail)', 'Contraste AA vérifié à la publication.': 'AA contrast checked when publishing.', 'Image (normal)': 'Image (normal)', 'Image avant effets (HDR)': 'Image before effects (HDR)', 'non lu dans le code': 'not read by the code',
+    'Graphe des passes': 'Pass graph', 'Cet appareil ne sait pas rendre les buffers en virgule flottante : repli en demi-précision, le résultat peut différer. Testez sur mobile.': 'This device cannot render floating-point buffers: half-precision fallback, the result may differ. Test on mobile.',
+    '(temps GPU indisponible sur ce navigateur)': '(GPU time unavailable in this browser)', 'est lu mais vide': 'is read but empty', 'lit une passe sans code': 'reads a pass without code', 'n\'est lu par aucune autre passe': 'is not read by any other pass',
+    'Fenêtre bloquée : autorisez les fenêtres pop-up pour cette page.': 'Window blocked: allow pop-ups for this page.', '— Aucune (canal vide) —': '— None (empty channel) —', 'Étalonnage (Contenu du site → Image des shaders)': 'Grading (Site content → Shader image)',
+    'réduisez la durée ou la résolution de la vidéo, ou le débit du son': 'shorten the video or lower its resolution, or lower the audio bitrate', 'formats acceptés : PNG, JPEG, WebP, GIF, MP3, OGG, WAV, M4A, MP4, WebM, .cube': 'accepted formats: PNG, JPEG, WebP, GIF, MP3, OGG, WAV, M4A, MP4, WebM, .cube', 'Choisir un autre fichier': 'Choose another file',
+    'Tramage bruit bleu (supprime les bandes dans les dégradés sombres)': 'Blue-noise dithering (removes banding in dark gradients)', 'Transitions entre les pages': 'Page transitions', 'Automatique (selon les pages)': 'Automatic (depends on the pages)', 'Au hasard': 'Random',
+    'Dissolution': 'Dissolve', 'Déplacement (luminance)': 'Displace (luminance)', 'Ondulation': 'Ripple', 'Tri de pixels': 'Pixel sort', 'Image des shaders': 'Shader image',
+    'Exposition, bloom, tone mapping, grain, étalonnage… appliqués à tous les shaders (chaque shader peut avoir ses propres réglages ou aucun).': 'Exposure, bloom, tone mapping, grain, grading… applied to every shader (each shader can have its own settings, or none).',
+    'Corrigez le shader ou passez-le en brouillon, puis republiez.': 'Fix the shader or make it a draft, then publish again.', 'Ouvrir': 'Open', 'Copié : collez chaque passe dans l\'onglet du même nom sur Shadertoy': 'Copied: paste each pass into the tab of the same name on Shadertoy',
+    'Aller à': 'Go to', 'Actions': 'Actions', 'Passe': 'Pass', 'Vider les buffers (iFrame = 0)': 'Empty the buffers (iFrame = 0)', 'Ouvrir l\'aperçu dans une fenêtre (second écran)': 'Open the preview in a window (second screen)', 'Copier pour Shadertoy': 'Copy for Shadertoy', 'Aucune commande.': 'No command.',
+    'Serveur injoignable — lancez « node server.js ».': 'Server unreachable — run “node server.js”.', 'Déposez des images, des sons, des vidéos ou des LUT ici': 'Drop images, sounds, videos or LUTs here',
+    'ou cliquez pour choisir · PNG, JPEG, WebP, GIF · MP3, OGG, WAV, M4A · MP4, WebM · LUT 3D .cube · 32 Mo max · les images de plus de 2048 px sont réduites': 'or click to choose · PNG, JPEG, WebP, GIF · MP3, OGG, WAV, M4A · MP4, WebM · 3D LUT .cube · 32 MB max · images larger than 2048 px are resized',
+    'Copie toutes les passes dans un format prêt à recoller sur Shadertoy': 'Copies every pass in a form ready to paste into Shadertoy', 'Plein écran': 'Fullscreen', 'Musique': 'Music', 'Image suivante (pas à pas)': 'Next frame (step)', 'Vue': 'View', 'auto (min … max)': 'auto (min … max)',
+    'Les vidéos et musiques de Shadertoy ne peuvent pas être copiées : choisissez un fichier de votre médiathèque pour les remplacer.': 'Shadertoy videos and music cannot be copied: choose a file of your media library to replace them.',
+    'Vidéo de remplacement': 'Replacement video', 'Musique de remplacement': 'Replacement music', 'Ouvrir un shader, aller à un onglet, publier…': 'Open a shader, go to a tab, publish…', '↑ ↓ choisir · Entrée valider · Échap fermer': '↑ ↓ choose · Enter run · Esc close',
+    'Exposition (EV)': 'Exposure (EV)', 'Bloom': 'Bloom', 'Seuil du bloom': 'Bloom threshold', 'Rayon du bloom': 'Bloom radius', 'Grain': 'Grain', 'Aberration chromatique': 'Chromatic aberration', 'Vignettage': 'Vignette', 'Saturation': 'Saturation', 'Contraste': 'Contrast', 'Intensité de la LUT': 'LUT strength',
+    'Réponse Shadertoy invalide': 'Invalid Shadertoy answer', 'vidéo Shadertoy remplacée par': 'Shadertoy video replaced by', 'vidéo Shadertoy non copiable — choisissez une vidéo de remplacement': 'Shadertoy video cannot be copied — choose a replacement video',
+    'musique Shadertoy remplacée par': 'Shadertoy music replaced by', 'musique Shadertoy non copiable — choisissez un son de remplacement': 'Shadertoy music cannot be copied — choose a replacement sound',
     'Incorrect username or password': 'Incorrect username or password', 'Two-factor code required': 'Two-factor code required'
   };
   const FR_ERRORS = { 'Incorrect username or password': 'Nom d\'utilisateur ou mot de passe incorrect', 'Two-factor code required': 'Code de double authentification requis', 'Invalid two-factor code': 'Code de double authentification invalide', 'Too many attempts, try again later.': 'Trop de tentatives, réessayez plus tard.', 'Current password is incorrect': 'Mot de passe actuel incorrect', '8 characters minimum': '8 caractères minimum', 'Incorrect password': 'Mot de passe incorrect' };

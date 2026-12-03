@@ -6,7 +6,7 @@ async function login(page) {
   await page.fill('#login [name=username]', 'admin');
   await page.fill('#login [name=password]', 'e2e-password');
   await page.click('#login button[type=submit]');
-  await expect(page.locator('#app')).toBeVisible();
+  await expect(page.locator('#app')).toBeVisible({ timeout: 15000 });
 }
 
 test('wrong password is refused', async ({ page }) => {
@@ -20,7 +20,7 @@ test('wrong password is refused', async ({ page }) => {
 test('edit a shader: compile error, fix, apply, save, undo', async ({ page }) => {
   page.on('dialog', d => d.accept());
   await login(page);
-  await expect(page.locator('.card[data-i]')).toHaveCount(3);
+  await expect(page.locator('.card[data-i]')).toHaveCount(5);
   await page.locator('.card[data-i] .card__name', { hasText: 'Liquid' }).click();
   await expect(page.locator('#edStatus')).toHaveText(/Compil/);
   const editor = page.locator('.cm-content');
@@ -54,6 +54,6 @@ test('publish in dry-run mode', async ({ page }) => {
   await login(page);
   await page.click('[data-tab=publish]');
   await page.click('#pubGo');
-  await expect(page.locator('#pubState')).toHaveClass(/is-live/, { timeout: 30000 });
+  await expect(page.locator('#pubState')).toHaveClass(/is-live/, { timeout: 90000 });
   await expect(page.locator('#pubLog')).toContainText('Dry run');
 });

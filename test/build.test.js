@@ -31,6 +31,25 @@ test('build: pages, SEO files, no drafts, no admin', async () => {
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+test('build: accent contrast (AA), Shadertoy converter and the Lab editor are published', async () => {
+  const { contrast } = require('../public/js/color.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mg-build-'));
+  const dataFile = path.join(dir, 'site.json');
+  const site = fixture();
+  site.shaders[0].accent = '#3a1060'; // too dark on #0b0b0c
+  fs.writeFileSync(dataFile, JSON.stringify(site));
+  const out = path.join(dir, 'out');
+  await build({ base: 'metaglsl', dataFile, out, quiet: true });
+  const pub = JSON.parse(fs.readFileSync(path.join(out, 'data/site.json'), 'utf8'));
+  assert.ok(contrast(pub.shaders[0].accent, '#0b0b0c') >= 4.5, pub.shaders[0].accent);
+  const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+  const st = html.match(/src="\/metaglsl\/(assets\/shadertoy\.[0-9a-f]+\.js|js\/shadertoy\.js\?v=\w+)"/);
+  assert.ok(st, 'shadertoy.js linked');
+  assert.ok(fs.existsSync(path.join(out, st[1].split('?')[0])), 'shadertoy.js emitted');
+  assert.ok(fs.existsSync(path.join(out, 'vendor/codemirror.js')), 'CodeMirror for the Lab');
+  fs.rmSync(dir, { recursive: true, force: true });
+});
+
 test('build: rejects a Windows path as base', async () => {
   await assert.rejects(build({ base: 'C:/Program Files/Git/metaglsl', quiet: true, out: path.join(os.tmpdir(), 'mg-never') }), /Invalid base/);
 });

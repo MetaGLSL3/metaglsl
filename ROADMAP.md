@@ -1,7 +1,7 @@
 # ROADMAP — MetaGLSL
 
 Plan d'amélioration du portfolio de shaders, du plus urgent au plus ambitieux.
-Mis à jour le 2 décembre 2026.
+Mis à jour le 3 décembre 2026 (ajout des phases 8 à 10 : UI/UX, design et FX, multipasse).
 
 **Légende**
 - Cochez `[x]` une tâche quand elle est terminée.
@@ -145,6 +145,117 @@ Objectif : un bel aperçu quand on partage un lien, et un bon référencement.
 
 ---
 
+## Phase 8 — UI/UX du site et de l'admin 🟠
+
+Objectif : un site qu'on comprend sans réfléchir et un admin où l'on reste dans le flux de création.
+
+**Site public**
+- [x] **8.1** 🔴 `M` — **Système de design** : échelles d'espacement, de typographie, de rayons, de durées et de courbes d'animation en variables CSS, partagées par le site et l'admin. Remplacer les valeurs codées en dur dans `style.css` et `admin.css`.
+- [x] **8.2** 🔴 `M` — **États de chargement honnêtes** : un chargeur qui suit la vraie progression de compilation (`KHR_parallel_shader_compile`), des cartes squelettes, aucun flash de canvas noir. Si un shader échoue sur l'appareil du visiteur, sa vignette reste affichée avec un badge discret.
+- [x] **8.3** 🟠 `S` — **Shader précédent / suivant** sur la page détail, avec le programme suivant compilé à l'avance pour un passage instantané.
+- [x] **8.4** 🟠 `M` — **Mobile soigné** :
+  - glisser à gauche ou à droite pour changer de shader ;
+  - panneaux Tweak et Laboratoire en feuille glissante depuis le bas ;
+  - respect des encoches (`safe-area-inset`) ;
+  - plein écran en paysage (verrouillage de l'orientation, sinon plein écran simulé).
+
+  Testé dans l'émulation Pixel 7 de Playwright.
+  - [ ] Essai sur un vrai téléphone (encoche, rotation en plein écran) — *demande votre appareil.*
+- [x] **8.5** 🟠 `S` — **Accessibilité, suite** :
+  - annonce du changement de page aux lecteurs d'écran (`aria-live`) ;
+  - focus replacé après chaque transition ;
+  - fondu simple à la place des transitions shader quand `prefers-reduced-motion` est actif.
+- [x] **8.6** 🟢 `S` — **Couleur d'accent par shader** : la teinte dominante de la vignette colore l'interface de sa page détail. Elle est calculée dans l'admin à chaque capture de vignette (modifiable à la main) ; le build vérifie le contraste AA et éclaircit la teinte si besoin.
+
+**Admin**
+- [x] **8.7** 🔴 `M` — **Éditeur en écran partagé** : code et aperçu côte à côte, séparation redimensionnable. L'aperçu peut s'ouvrir dans une seconde fenêtre (deuxième écran) et suit les modifications en direct.
+- [x] **8.8** 🟠 `S` — **Contrôles de l'aperçu** :
+  - pause, curseur de temps, image par image, remise à zéro de `iFrame` ;
+  - formats 16:9, 1:1 et 9:16 (réseaux sociaux) ;
+  - compteur d'images/s.
+- [x] **8.9** 🟠 `S` — **Palette de commandes** (`Ctrl+K`) : ouvrir un shader, changer d'onglet, publier, basculer la langue.
+- [x] **8.10** 🟢 `S` — **États vides et premier lancement** : écran d'accueil guidé quand il n'y a encore aucun shader (importer, créer, régler le site), messages d'erreur avec une action proposée.
+
+**Fin de phase** : un nouveau visiteur trouve play, plein écran et shader suivant sans aide ; on édite un shader sans jamais quitter l'aperçu des yeux.
+
+---
+
+## Phase 9 — Qualité du design et des FX 🟠
+
+Objectif : une image irréprochable (pas de bandes de couleur, pas d'escalier) et des effets qui servent les shaders au lieu de les couvrir.
+
+- [x] **9.1** 🔴 `S` — **Anti-banding** : tramage par bruit bleu dans la passe finale. Il supprime les bandes visibles dans les dégradés sombres, fréquents sur ce fond noir.
+- [x] **9.2** 🔴 `M` — **Chaîne de couleur maîtrisée** : passages linéaire / sRGB corrects dans le post-process, tone mapping (ACES ou AgX) en option pour les buffers flottants.
+- [x] **9.3** 🟠 `M` — **Bloom de qualité** (Kawase double filtre : réduction puis agrandissement), réglable dans le post-process global.
+- [x] **9.4** 🟠 `M` — **Post-process par shader** : grain, aberration, bloom, vignette et étalonnage réglables shader par shader dans l'admin, en plus du réglage global. Option « aucun effet » pour les pièces qui doivent rester pures.
+- [x] **9.5** 🟠 `M` — **Étalonnage par LUT 3D** : import d'un fichier `.cube` pour donner une couleur cohérente à tout le portfolio.
+- [x] **9.6** 🟠 `M` — **Bibliothèque de transitions** : 3 ou 4 transitions shader au choix :
+  - dissolution actuelle ;
+  - déplacement guidé par la luminance de la page qui part ;
+  - ondulation ;
+  - tri de pixels.
+
+  Choix aléatoire ou fixé par paire de pages, calé sur le sound design.
+- [x] **9.7** 🟠 `S` — **Micro-interactions** :
+  - les vignettes réagissent à la souris au survol (`iMouse` avec inertie) ;
+  - boutons magnétiques ;
+  - audit des durées et courbes d'animation pour qu'elles parlent toutes la même langue (8.1).
+- [x] **9.8** 🟢 `M` — **Typographie vivante** : polices variables, échelle fluide, titres révélés au défilement. Tenir le budget de 60 i/s.
+  - [ ] Mesure des 60 i/s sur votre machine — *le navigateur de test sans écran est plafonné à 30 i/s.*
+- [x] **9.9** 🟢 `M` — **Exports haute qualité** :
+  - PNG 4K et plus, par rendu en tuiles au-delà de la taille du canvas ;
+  - vidéo rendue image par image à cadence fixe, plutôt qu'enregistrée en temps réel : aucune image sautée ;
+  - flou de mouvement par accumulation en option.
+- [x] **9.10** 🟢 `S` — **Tests de régression visuelle** : captures Playwright des pages et de chaque shader à un instant fixe, comparées à des références avec tolérance. Lancés dans GitHub Actions.
+  - Références par système (`e2e/__screenshots__/win32` et `linux`) ; une police changée est bien détectée.
+
+**Fin de phase** : aucune bande visible dans les dégradés sombres ; chaque shader a le traitement qu'il mérite ; un export 4K est imprimable.
+
+---
+
+## Phase 10 — Multipasse complet 🔴
+
+Objectif : tenir l'indicateur « ≥ 95 % des shaders Shadertoy » et rendre les shaders multipasses aussi faciles à déboguer qu'à afficher.
+
+Déjà en place avant cette phase : Common, Buffers A à D, Image, Sound, clavier, cubemaps et textures 3D intégrées, webcam, micro, repli WebGL1.
+
+**Fidélité Shadertoy**
+- [x] **10.1** 🔴 `L` — **Passe Cube A** : rendu des 6 faces avec `mainCubemap(out vec4, in vec2, in vec3 rayOri, in vec3 rayDir)`, utilisable comme `iChannel` (`samplerCube`) dans les autres passes, avec double buffering. C'est la dernière passe Shadertoy non gérée.
+- [x] **10.2** 🔴 `M` — **Entrées vidéo et musique** :
+  - vidéo de la médiathèque comme texture ;
+  - fichier audio avec spectre et forme d'onde en texture 512×2, comme le micro.
+
+  À l'import, une vidéo ou une musique Shadertoy (non copiable) est remplacée par un média de votre choix, avec un avertissement.
+- [x] **10.3** 🔴 `M` — **Comportement exact des buffers** :
+  - contenu conservé (copié) au redimensionnement de la fenêtre, au lieu d'être effacé ;
+  - `iChannelTime` et `iChannelResolution` justes pour tous les types d'entrée ;
+  - mipmaps des buffers régénérées à chaque image quand le filtre l'exige ;
+  - cas limite d'un buffer qui se lit lui-même et lit un autre buffer.
+- [x] **10.4** 🟠 `M` — **Banc de fidélité** : une liste d'environ 50 shaders Shadertoy publics, multipasses compris, importés par l'API, rendus à un instant fixe et comparés à des captures de référence. Il mesure automatiquement l'indicateur des 95 % et signale les régressions.
+  - Outil `npm run bench` en place et testé avec une API simulée ; liste de départ de 17 shaders connus (voir DEVELOPMENT.md).
+  - [ ] Compléter la liste à 50 (`node bench/run.js --pick 50`), enregistrer les références (`--update`) puis lancer le banc — *demande votre clé API Shadertoy.*
+
+**Déboguer et comprendre**
+- [x] **10.5** 🟠 `M` — **Graphe des passes dans l'admin** : schéma des passes et de leurs liaisons (A → B → Image). Il détecte un buffer jamais lu ou une entrée vide, et affiche le temps GPU de chaque passe (`EXT_disjoint_timer_query_webgl2` quand disponible).
+- [x] **10.6** 🟠 `S` — **Vue de débogage** dans l'aperçu :
+  - afficher n'importe quel buffer au lieu de l'Image ;
+  - isoler un canal R, G, B ou A ;
+  - remettre à l'échelle les valeurs hors de 0 à 1 (buffers flottants).
+- [x] **10.7** 🟠 `S` — **Remise à zéro et pas à pas** : vider les buffers (`iFrame = 0`), avancer d'une image, dans l'admin et dans le Laboratoire.
+
+**Performance multipasse**
+- [x] **10.8** 🟠 `M` — **Résolution par buffer** : un buffer peut tourner à demi-résolution. Un buffer statique (calculé une seule fois, par exemple une table de bruit) n'est plus recalculé. La qualité adaptative tient compte du coût de toutes les passes.
+- [x] **10.9** 🟠 `S` — **Garde-fous mobile** : détection des appareils sans buffers flottants rendables, repli en demi-précision avec avertissement dans l'admin, image fixe automatique si le rendu est faux.
+
+**Visiteurs et échanges**
+- [x] **10.10** 🟢 `M` — **Laboratoire multipasse** : sur la page détail, le Laboratoire passe à CodeMirror avec un onglet par passe ; aujourd'hui il n'édite que l'Image.
+- [x] **10.11** 🟢 `S` — **Export vers Shadertoy** : copier un shader multipasse dans un format prêt à recoller sur Shadertoy (passes, entrées, réglages de canaux).
+- [x] **10.12** 🟢 `L` — **Au-delà de Shadertoy** : plus de 4 buffers, sorties multiples par passe (MRT), passes à résolution fixe (simulations).
+
+**Fin de phase** : tout ce que Shadertoy propose s'affiche ; un bug dans un buffer se trouve en quelques secondes grâce au graphe et à la vue de débogage.
+
+---
+
 ## Plus tard — seulement si l'admin passe en ligne
 
 Inutile tant que l'admin reste sur votre PC. À faire avant de l'exposer sur Internet.
@@ -168,13 +279,26 @@ Inutile tant que l'admin reste sur votre PC. À faire avant de l'exposer sur Int
 - [x] **Sprint 4 (visibilité)** : 4.1, 4.2, 4.3, 4.4, 4.5
 - [x] **Sprint 5 (confort d'édition)** : 5.1, 5.2, 5.3
 - [x] **Sprint 6 (effet waouh)** : 6.1, 6.2, puis tous les bonus
+- [x] **Sprint 7 (fondations v3)** : 8.1, 9.1, 10.3, 9.10 (système de design, anti-banding, buffers exacts, garde-fou visuel)
+- [x] **Sprint 8 (multipasse complet)** : 10.1, 10.2, 10.4, 10.6
+- [x] **Sprint 9 (confort)** : 8.2, 8.3, 8.7, 8.8, 10.5, 10.7
+- [x] **Sprint 10 (finition visuelle)** : 9.2, 9.3, 9.4, 9.6, 8.4, 8.5
+- [x] **Sprint 11 (bonus)** : tout le reste des phases 8 à 10
 
 ## Indicateurs de réussite
 
 - [x] Publication en un clic depuis l'admin, en ligne en moins de 3 minutes.
-- [ ] ≥ 95 % des shaders Shadertoy importés s'affichent correctement — *à mesurer avec votre clé API sur un échantillon de shaders ; tout ce que Shadertoy propose est géré sauf la passe « Cube A » et les entrées vidéo/musique.*
+- [ ] ≥ 95 % des shaders Shadertoy importés s'affichent correctement — *à mesurer avec le banc de fidélité (10.4) et votre clé API ; tout ce que Shadertoy propose est désormais géré, Cube A et entrées vidéo / musique compris (vidéo et musique remplacées par vos médias).*
 - [ ] 60 i/s sur un desktop milieu de gamme ; ≥ 30 i/s sur un smartphone récent — *non mesurable ici : le navigateur de test sans écran est plafonné à 30 i/s ; la qualité adaptative baisse la résolution si besoin.*
 - [ ] Lighthouse : Performance ≥ 85, Accessibilité ≥ 95, SEO ≥ 95 — *à lancer dans Chrome (F12 → Lighthouse) sur le site en ligne.*
 - [ ] Un lien partagé sur X affiche la vignette et le titre du shader — *balises Open Graph / Twitter et vignettes en place ; à confirmer en partageant un lien.*
 - [x] Ajout d'un shader en moins de 2 minutes depuis l'admin (import Shadertoy : quelques secondes).
 - [x] Aucune perte de données : sauvegardes automatiques, écriture atomique, brouillons restaurables.
+
+**Phases 8 à 10**
+- [ ] Banc de fidélité (10.4) : ≥ 95 % des 50 shaders de référence conformes, multipasses compris — *à lancer avec votre clé API (`npm run bench`).*
+- [x] Aucune bande visible dans un dégradé sombre en 8 bits — *test automatique du moteur : le tramage supprime les paliers du dégradé ; rendu protégé par la régression visuelle 9.10.*
+  - [ ] Contrôle à l'œil sur votre écran.
+- [x] Shader suivant affiché en moins de 300 ms après le clic (programme compilé à l'avance) — *mesuré par un test : 130 à 220 ms, même en rendu logiciel (SwiftShader).*
+- [ ] Un shader à 4 buffers tient 60 i/s sur un desktop milieu de gamme et 30 i/s sur mobile, grâce à la résolution par buffer — *résolution par buffer et qualité adaptative en place ; à mesurer sur vos appareils.*
+- [ ] Lighthouse Accessibilité ≥ 95 maintenu après les nouvelles interactions — *à lancer dans Chrome (F12 → Lighthouse) ; annonces, focus et contrastes testés automatiquement.*

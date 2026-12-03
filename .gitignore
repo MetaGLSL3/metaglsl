@@ -15,3 +15,7 @@ test-results/
 playwright-report/
 .DS_Store
 Thumbs.db
+
+# Fidelity bench: downloaded shaders and textures, last report
+bench/cache/
+bench/out/

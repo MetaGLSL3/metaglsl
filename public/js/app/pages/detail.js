@@ -1,9 +1,11 @@
-// Shader page: live render, controls, sharing, tweak panel (5.6), lab (6.6),
-// inputs (2.6 / 2.8), sound pass (2.9), series (6.8), process (6.9)
-import { $, $$, esc, href, url, pad, splitText, rich, highlight, T, ICON, toast, isTouch } from '../util.js';
+// Shader page: live render, controls, sharing, tweak panel (5.6), lab (6.6, 10.10),
+// inputs (2.6 / 2.8 / 10.2), sound pass (2.9), series (6.8), process (6.9),
+// previous / next with precompilation (8.3), mobile sheets and swipe (8.4),
+// per-shader accent (8.6), HQ exports (9.9), copy for Shadertoy (10.11)
+import { $, $$, esc, href, url, pad, splitText, rich, highlight, T, ICON, toast, isTouch, asset } from '../util.js';
 import { state, stage, scroller, tagsHtml, spec, paramsOf } from '../core.js';
 import { footer, heroIntro } from './common.js';
-import { shareLink, savePNG, recordVideo, recordGIF } from '../share.js';
+import { shareLink, savePNG, recordVideo, recordGIF, copyForShadertoy } from '../share.js';
 import { navigate } from '../router.js';
 import { statsApi } from '../stats.js';
 
@@ -11,10 +13,40 @@ const passTabs = s => {
   const list = [];
   if (s.common && s.common.trim()) list.push(['Common', s.common]);
   (s.buffers || []).forEach(b => b.code && b.code.trim() && list.push(['Buffer ' + b.name, b.code]));
+  if (s.cubeA && s.cubeA.code && s.cubeA.code.trim()) list.push(['Cube A', s.cubeA.code]);
   list.push(['Image', s.code || '']);
   if (s.sound && s.sound.trim()) list.push(['Sound', s.sound]);
   return list;
 };
+/** Passes editable in the Lab (10.10): id, label, code. */
+const labPasses = s => [
+  ...(s.common && s.common.trim() ? [['common', 'Common', s.common]] : []),
+  ...(s.buffers || []).filter(b => b.code).map(b => ['buf' + b.name, 'Buffer ' + b.name, b.code]),
+  ...(s.cubeA && s.cubeA.code ? [['cubeA', 'Cube A', s.cubeA.code]] : []),
+  ['image', 'Image', s.code || '']
+];
+/** Shader spec with the Lab's edited passes. */
+function withCode(s, codes) {
+  const o = { ...spec(s) };
+  if (codes.common != null) o.common = codes.common;
+  if (codes.image != null) o.code = codes.image;
+  o.buffers = (s.buffers || []).map(b => codes['buf' + b.name] != null ? { ...b, code: codes['buf' + b.name] } : b);
+  if (s.cubeA) o.cubeA = codes.cubeA != null ? { ...s.cubeA, code: codes.cubeA } : s.cubeA;
+  return o;
+}
+
+// CodeMirror for the Lab, loaded on first use (same bundle as the admin)
+let cmLoading = null;
+function loadCM() {
+  if (window.CM) return Promise.resolve(window.CM);
+  return cmLoading || (cmLoading = new Promise(res => {
+    const sc = document.createElement('script');
+    sc.src = asset('/vendor/codemirror.js');
+    sc.onload = () => res(window.CM || null);
+    sc.onerror = () => { cmLoading = null; res(null); };
+    document.head.appendChild(sc);
+  }));
+}
 
 export default function detail(slug) {
   const S = state.settings;
@@ -29,6 +61,8 @@ export default function detail(slug) {
   const inputs = ShaderStage.inputsOf(s);
   const inSeries = s.series ? state.shaders.filter(x => x.series === s.series) : [];
   const steps = Array.isArray(s.process) ? s.process.filter(p => p.code && p.code.trim()) : [];
+  const multipass = !!(s.buffers && s.buffers.length) || !!s.cubeA;
+  const lp = labPasses(s);
   const ctrl = (act, icon, label, extra = '') => `<button class="ctrl" type="button" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}" ${extra}>${icon}</button>`;
   return {
     title: s.title + ' — ' + S.siteName,
@@ -38,7 +72,11 @@ export default function detail(slug) {
       <div class="detail-hero__ui">
         <div class="detail-top mono">
           <a class="back" href="${href('/work')}" data-magnetic>${ICON.back} ${T.work}</a>
-          <span>${pad(i + 1)} / ${pad(n)}</span>
+          <nav class="pn" aria-label="${T.prevShader} / ${T.nextShader}">
+            ${n > 1 ? `<a class="pn__btn" data-swift href="${href('/work/' + prev.slug)}" aria-label="${T.prevShader}: ${esc(prev.title)}" title="${esc(prev.title)}" data-magnetic>${ICON.back}</a>` : ''}
+            <span>${pad(i + 1)} / ${pad(n)}</span>
+            ${n > 1 ? `<a class="pn__btn" data-swift href="${href('/work/' + next.slug)}" aria-label="${T.nextShader}: ${esc(next.title)}" title="${esc(next.title)}" data-magnetic>${ICON.arrow}</a>` : ''}
+          </nav>
         </div>
         <div>
           <h1 class="detail-title split" data-hero tabindex="-1">${splitText(s.title)}</h1>
@@ -52,32 +90,42 @@ export default function detail(slug) {
               ${inputs.webcam ? ctrl('webcam', ICON.camera, T.camera) : ''}
               ${inputs.mic ? ctrl('mic', ICON.mic, T.mic) : ''}
               ${inputs.sound ? ctrl('sound', ICON.sound, T.sound, 'aria-pressed="false"') : ''}
+              ${inputs.music ? ctrl('music', ICON.sound, T.music, 'aria-pressed="false"') : ''}
               <div class="ctrl-menu">
                 ${ctrl('share-menu', ICON.share, T.share, 'aria-expanded="false" aria-haspopup="true"')}
                 <div class="ctrl-menu__list" role="menu" hidden>
                   <button type="button" role="menuitem" data-act="share">${ICON.share}<span>Copy link at this moment</span></button>
                   <button type="button" role="menuitem" data-act="png">${ICON.image}<span>Hi-res PNG</span></button>
-                  <button type="button" role="menuitem" data-act="video">${ICON.rec}<span>Video · 6 s</span></button>
+                  <button type="button" role="menuitem" data-act="png4k">${ICON.image}<span>PNG 4K · 3840×2160</span></button>
+                  <button type="button" role="menuitem" data-act="png8k">${ICON.image}<span>PNG 8K · 7680×4320</span></button>
+                  <button type="button" role="menuitem" data-act="video">${ICON.rec}<span>Video · 6 s · 1080p60</span></button>
+                  ${multipass ? '' : `<button type="button" role="menuitem" data-act="video-blur">${ICON.rec}<span>Video · ${T.motionBlur}</span></button>`}
                   <button type="button" role="menuitem" data-act="gif">${ICON.rec}<span>GIF · 3 s</span></button>
+                  <button type="button" role="menuitem" data-act="shadertoy">${ICON.code}<span>${T.copyShadertoy}</span></button>
                 </div>
               </div>
               <button class="ctrl is-accent" type="button" data-act="full" title="${T.full}" aria-label="${T.full}">${ICON.full}<span>${T.immerse}</span></button>
             </div>
           </div>
         </div>
-        <div class="detail-hint-wrap"><span class="detail-hint">${inputs.keyboard ? T.keyboardShader : T.hint}</span></div>
+        <div class="detail-hint-wrap"><span class="detail-hint">${inputs.keyboard ? T.keyboardShader : isTouch ? T.swipeHint : T.hint}</span></div>
       </div>
-      ${params.length ? `<div class="tweak" id="tweakPanel" hidden>
-        <div class="tweak__head mono"><span>${T.tweak}</span><button type="button" class="link-reset" data-act="tweak-reset">${T.reset}</button></div>
+      ${params.length ? `<div class="tweak sheet" id="tweakPanel" hidden role="dialog" aria-label="${T.tweak}">
+        <span class="sheet__grip" aria-hidden="true"></span>
+        <div class="tweak__head mono"><span>${T.tweak}</span><button type="button" class="link-reset" data-act="tweak-reset">${T.reset}</button>
+          <button type="button" class="sheet__close" data-act="tweak" aria-label="${T.close}">✕</button></div>
         ${params.map(p => p.kind === 'color'
           ? `<label class="tweak__row"><span>${esc(p.name)}</span><input type="color" data-param="${esc(p.name)}"></label>`
           : `<label class="tweak__row"><span>${esc(p.name)} <output class="mono"></output></span><input type="range" data-param="${esc(p.name)}" min="${p.min}" max="${p.max}" step="${p.step}"></label>`).join('')}
       </div>` : ''}
-      <aside class="lab" id="labPanel" hidden aria-label="${T.labTitle}">
+      <aside class="lab sheet" id="labPanel" hidden aria-label="${T.labTitle}">
+        <span class="sheet__grip" aria-hidden="true"></span>
         <div class="lab__head"><strong>${T.labTitle}</strong><span class="lab__status mono" role="status"></span>
           <button type="button" class="link-reset" data-act="lab-revert">${T.labRevert}</button>
-          <button type="button" class="ctrl" data-act="lab" aria-label="Close">✕</button></div>
+          <button type="button" class="ctrl" data-act="lab" aria-label="${T.close}">✕</button></div>
         <p class="lab__hint mono">${T.labHint}</p>
+        ${lp.length > 1 ? `<div class="lab__tabs" role="tablist" aria-label="${T.passes}">${lp.map(([id, label]) => `<button type="button" role="tab" class="code__tab mono ${id === 'image' ? 'is-on' : ''}" aria-selected="${id === 'image'}" data-lab-pass="${id}">${esc(label)}</button>`).join('')}</div>` : ''}
+        <div class="lab__cm" hidden></div>
         <label class="sr-only" for="labCode">GLSL — Image</label>
         <textarea id="labCode" class="lab__code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off">${esc(s.code || '')}</textarea>
         <div class="lab__errors mono" aria-live="polite"></div>
@@ -145,6 +193,36 @@ export default function detail(slug) {
       const t0 = parseFloat(new URLSearchParams(location.search).get('t'));
       if (view && t0 > 0) view.time = t0;
       const cleanups = [];
+      // per-shader accent (8.6): the whole interface takes the shader's colour
+      if (s.accent) {
+        const html = document.documentElement, before = html.style.getPropertyValue('--accent');
+        html.style.setProperty('--accent', s.accent);
+        html.style.setProperty('--shader-accent', s.accent);
+        cleanups.push(() => { html.style.setProperty('--accent', before || state.settings.accent || '#d4ff3a'); html.style.removeProperty('--shader-accent'); });
+      }
+      // previous / next (8.3): compiled in the background, shown with a fast transition
+      if (n > 1) {
+        const warm = () => { stage.prepare(spec(next)); stage.prepare(spec(prev)); };
+        const idleId = (window.requestIdleCallback || setTimeout)(warm, { timeout: 1500 });
+        cleanups.push(() => (window.cancelIdleCallback || clearTimeout)(idleId));
+      }
+      const go = (x, dir) => navigate(url('/work/' + x.slug), true, { swift: true, dir });
+      $$('[data-swift]', root).forEach((a, k) => a.addEventListener('click', e => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        go(k === 0 ? prev : next, k === 0 ? -1 : 1);
+      }));
+      // swipe left / right on touch screens (8.4)
+      const hero = $('.detail-hero', root);
+      let sw = null;
+      hero.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !e.target.closest('.tweak, .lab, .controls')) sw = { x: e.clientX, y: e.clientY, t: performance.now() }; });
+      hero.addEventListener('pointerup', e => {
+        if (!sw || n < 2) return;
+        const dx = e.clientX - sw.x, dy = e.clientY - sw.y, dt = performance.now() - sw.t;
+        sw = null;
+        if (Math.abs(dx) > 70 && Math.abs(dy) < Math.abs(dx) * 0.6 && dt < 700) go(dx < 0 ? next : prev, dx < 0 ? 1 : -1);
+      });
+      hero.addEventListener('pointercancel', () => sw = null);
       const pauseBtn = $('[data-act="pause"]', root);
       const togglePause = () => {
         if (!view) return;
@@ -169,11 +247,16 @@ export default function detail(slug) {
       cleanups.push(stopAudio, () => stage.stopMedia());
       const full = async () => {
         if (document.fullscreenElement) return document.exitFullscreen();
+        if (document.body.classList.contains('is-immersive')) { document.body.classList.remove('is-immersive', 'is-pseudo-fs'); return; }
         scroller.to(0, true);
-        try { await document.documentElement.requestFullscreen(); } catch { }
+        let real = false;
+        try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }); real = true; } catch { }
+        // phones: landscape while immersed; iPhone (no Fullscreen API): the hero covers the screen
+        if (real && isTouch) { try { await /** @type {any} */ (screen.orientation).lock('landscape'); } catch { } }
         document.body.classList.add('is-immersive');
+        document.body.classList.toggle('is-pseudo-fs', !real);
       };
-      const onFs = () => { if (!document.fullscreenElement) document.body.classList.remove('is-immersive'); };
+      const onFs = () => { if (!document.fullscreenElement) { document.body.classList.remove('is-immersive'); try { screen.orientation.unlock(); } catch { } } };
       document.addEventListener('fullscreenchange', onFs);
       let idleT;
       const idle = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2200); };
@@ -202,32 +285,82 @@ export default function detail(slug) {
         });
       }
 
-      // ---- lab (6.6)
-      const lab = $('#labPanel', root), labCode = $('#labCode', root);
-      let labT, labVer = 0;
+      // ---- lab (6.6, 10.10): one tab per pass, CodeMirror when it can be loaded
+      const lab = $('#labPanel', root), labCode = $('#labCode', root), cmHost = $('.lab__cm', root);
+      const codes = Object.fromEntries(lp.map(([id, , c]) => [id, c]));
+      let labPass = 'image', labT, labVer = 0, cm = null, cmStates = {};
+      const cur = () => cm ? cm.state.doc.toString() : labCode.value;
       const labCompile = () => {
         if (!view) return;
+        codes[labPass] = cur();
         const key = `lab:${s.id}:${++labVer}`;
-        const r = stage.compileSpec(key, { ...spec(s), code: labCode.value });
+        const sp = withCode(s, codes);
+        const r = stage.compileSpec(key, sp);
         $('.lab__status', root).textContent = r.ok ? T.labOk + ' ✓' : `${r.errors.length} error(s)`;
         $('.lab__status', root).classList.toggle('is-err', !r.ok);
-        $('.lab__errors', root).innerHTML = r.errors.slice(0, 6).map(e => `<div><b>${e.line ? 'L' + e.line : '!'}</b> ${esc(e.message)}</div>`).join('');
-        if (r.ok) { const old = view.key; view.key = key; view.code = labCode.value; if (old.startsWith('lab:')) stage.dispose(old); }
-        else stage.dispose(key);
+        $('.lab__errors', root).innerHTML = r.errors.slice(0, 6).map(e => `<div><b>${e.pass && e.pass !== 'image' ? esc(e.pass) + ' ' : ''}${e.line ? 'L' + e.line : '!'}</b> ${esc(e.message)}</div>`).join('');
+        if (r.ok) {
+          const old = view.key;
+          Object.assign(view, { key, code: sp.code, common: sp.common, buffers: sp.buffers, cubeA: sp.cubeA });
+          if (old.startsWith('lab:')) stage.dispose(old);
+        } else stage.dispose(key);
       };
-      labCode.addEventListener('input', () => { clearTimeout(labT); labT = setTimeout(labCompile, 400); });
+      const schedule = () => { clearTimeout(labT); labT = setTimeout(labCompile, 400); };
+      labCode.addEventListener('input', schedule);
       labCode.addEventListener('keydown', e => {
         e.stopPropagation();
         if (e.key === 'Tab') { e.preventDefault(); labCode.setRangeText('    ', labCode.selectionStart, labCode.selectionEnd, 'end'); labCode.dispatchEvent(new Event('input')); }
         if (e.key === 'Escape') toggle(lab, '[data-act="lab"]');
       });
-      cleanups.push(() => { if (view && view.key.startsWith('lab:')) stage.dispose(view.key); });
+      const cmState = (C, doc) => C.EditorState.create({
+        doc,
+        extensions: [
+          C.lineNumbers(), C.history(), C.drawSelection(), C.indentOnInput(), C.bracketMatching(), C.closeBrackets(), C.highlightActiveLine(),
+          C.indentUnit.of('    '), C.StreamLanguage.define(C.shader), C.syntaxHighlighting(C.defaultHighlightStyle || C.HighlightStyle.define([
+            { tag: C.tags.keyword, color: '#c792ea' }, { tag: C.tags.typeName, color: '#82aaff' }, { tag: C.tags.comment, color: '#6b6f7a', fontStyle: 'italic' },
+            { tag: C.tags.number, color: '#f78c6c' }, { tag: C.tags.meta, color: '#89ddff' }])),
+          C.EditorView.theme({ '&': { height: '100%', fontSize: '12.5px' }, '.cm-content': { fontFamily: 'var(--mono)', caretColor: 'var(--accent)' }, '.cm-gutters': { background: 'transparent', border: 'none', color: 'rgba(255,255,255,.3)' }, '.cm-activeLine': { background: 'rgba(255,255,255,.04)' } }, { dark: true }),
+          C.keymap.of([{ key: 'Escape', run: () => { toggle(lab, '[data-act="lab"]'); return true; } }, ...C.closeBracketsKeymap, ...C.defaultKeymap, ...C.historyKeymap, C.indentWithTab]),
+          C.EditorView.updateListener.of(u => { if (u.docChanged) schedule(); })
+        ]
+      });
+      const setLabPass = id => {
+        if (cm) cmStates[labPass] = cm.state;
+        codes[labPass] = cur();
+        labPass = id;
+        if (cm) cm.setState(cmStates[id] || cmState(window.CM, codes[id]));
+        else labCode.value = codes[id];
+        $('label[for="labCode"]', root).textContent = 'GLSL — ' + (lp.find(p => p[0] === id) || [, id])[1];
+        $$('[data-lab-pass]', root).forEach(t => { const on = t.dataset.labPass === id; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', String(on)); });
+      };
+      $$('[data-lab-pass]', root).forEach(t => t.addEventListener('click', () => { setLabPass(t.dataset.labPass); (cm || labCode).focus(); }));
+      const upgradeLab = async () => {
+        if (cm) return;
+        const C = await loadCM();
+        if (!C || cm || !lab.isConnected) return;
+        codes[labPass] = labCode.value;
+        cm = new C.EditorView({ parent: cmHost, state: cmState(C, codes[labPass]) });
+        cmHost.addEventListener('keydown', e => e.stopPropagation());
+        cmHost.hidden = false; labCode.hidden = true;
+        if (!lab.hidden) cm.focus();
+      };
+      cleanups.push(() => { if (view && view.key.startsWith('lab:')) stage.dispose(view.key); cm && cm.destroy(); });
+      // panels: focus goes back to the button that opened them (8.5)
+      let opener = null;
       const toggle = (panel, sel) => {
         const open = panel.hidden;
         panel.hidden = !open;
         $$(sel, root).forEach(b => b.getAttribute('aria-expanded') !== null && b.setAttribute('aria-expanded', String(open)));
         document.body.classList.toggle('lab-open', panel === lab && open);
-        if (open) (panel === lab ? labCode : panel.querySelector('input'))?.focus();
+        document.body.classList.toggle('sheet-open', !!$('.sheet:not([hidden])', root));
+        if (open) {
+          opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          if (panel === lab) { upgradeLab(); (cm || labCode).focus(); } else panel.querySelector('input')?.focus();
+        } else {
+          const back = opener && opener !== document.body && opener.isConnected && !panel.contains(opener) ? opener : $(`.controls ${sel}`, root);
+          back?.focus({ preventScroll: true });
+          opener = null;
+        }
       };
 
       // ---- process compare (6.9)
@@ -274,11 +407,25 @@ export default function detail(slug) {
         if (a === 'tweak') toggle(tweak, '[data-act="tweak"]');
         if (a === 'tweak-reset') setParams(Object.fromEntries(params.map(p => [p.name, p.def])));
         if (a === 'lab') toggle(lab, '[data-act="lab"]');
-        if (a === 'lab-revert') { labCode.value = s.code; labCompile(); }
+        if (a === 'lab-revert') {
+          lp.forEach(([id, , c]) => { codes[id] = c; });
+          cmStates = {};
+          if (cm) cm.setState(cmState(window.CM, codes[labPass])); else labCode.value = codes[labPass];
+          labCompile();
+        }
         if (a === 'share-menu') { menu.hidden = !menu.hidden; b.setAttribute('aria-expanded', String(!menu.hidden)); if (!menu.hidden) menu.querySelector('button').focus(); }
         if (a === 'share') shareLink(s, time);
         if (a === 'png') savePNG(s, time, prm);
+        if (a === 'png4k') savePNG(s, time, prm, 3840);
+        if (a === 'png8k') savePNG(s, time, prm, 7680);
         if (a === 'video') recordVideo(s, time, prm);
+        if (a === 'video-blur') recordVideo(s, time, prm, 6, 8);
+        if (a === 'shadertoy') copyForShadertoy(s);
+        if (a === 'music') {
+          const on = b.getAttribute('aria-pressed') !== 'true';
+          try { await stage.setMusic(on); b.setAttribute('aria-pressed', String(on)); }
+          catch { toast('Audio blocked by the browser'); }
+        }
         if (a === 'gif') recordGIF(s, time, prm);
         if (a === 'webcam' || a === 'mic') {
           try { await stage.requestMedia(a); b.classList.add('is-on'); b.setAttribute('aria-pressed', 'true'); }
@@ -303,14 +450,19 @@ export default function detail(slug) {
         scroller.measure();
       }));
       const keys = e => {
-        if (e.target.closest('input, textarea, select, [role="menu"]')) return;
-        if (e.key === 'Escape') { document.body.classList.remove('lab-open'); if (lab && !lab.hidden) toggle(lab, '[data-act="lab"]'); return; }
+        if (e.target.closest('input, textarea, select, [role="menu"], .cm-editor')) return;
+        if (e.key === 'Escape') {
+          if (lab && !lab.hidden) toggle(lab, '[data-act="lab"]');
+          else if (tweak && !tweak.hidden) toggle(tweak, '[data-act="tweak"]');
+          else if (document.body.classList.contains('is-pseudo-fs')) full();
+          return;
+        }
         if (inputs.keyboard) return; // the shader reads the keyboard
         if (e.code === 'Space') { e.preventDefault(); togglePause(); }
         else if (e.key === 'f' || e.key === 'F') full();
         else if (e.key === 'r' || e.key === 'R') restart();
-        else if (e.key === 'ArrowRight') navigate(url('/work/' + next.slug));
-        else if (e.key === 'ArrowLeft') navigate(url('/work/' + prev.slug));
+        else if (e.key === 'ArrowRight' && n > 1) go(next, 1);
+        else if (e.key === 'ArrowLeft' && n > 1) go(prev, -1);
       };
       addEventListener('keydown', keys);
       return () => {
@@ -318,7 +470,8 @@ export default function detail(slug) {
         removeEventListener('keydown', keys);
         removeEventListener('pointermove', idle);
         document.removeEventListener('fullscreenchange', onFs);
-        document.body.classList.remove('is-immersive', 'idle', 'lab-open');
+        document.body.classList.remove('is-immersive', 'is-pseudo-fs', 'idle', 'lab-open', 'sheet-open');
+        if (state.settings) stage.setMusic(false).catch(() => { });
         if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
       };
     },

@@ -10,6 +10,7 @@
     "test": "node --test \"test/*.test.js\"",
     "test:e2e": "playwright test",
     "typecheck": "tsc -p jsconfig.json",
+    "bench": "node bench/run.js",
     "vendor": "node tools/vendor-codemirror.js",
     "fonts": "node tools/fetch-fonts.js"
   },

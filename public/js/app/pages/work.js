@@ -1,6 +1,6 @@
 // Work: tag / series filters, search and sort (6.7, 6.8)
 import { $, $$, esc, pad, splitText, T } from '../util.js';
-import { state, scroller } from '../core.js';
+import { state, scroller, announce } from '../core.js';
 import { card, footer, heroIntro } from './common.js';
 
 export default function work() {
@@ -65,7 +65,10 @@ export default function work() {
         });
         $('.grid-empty', root).hidden = k > 0;
         scroller.measure();
+        // screen readers hear how many shaders the filters leave (8.5)
+        if (first) first = false; else { clearTimeout(said); said = setTimeout(() => announce(k ? T.results(k) : T.noResult), 350); }
       };
+      let first = true, said = 0;
       $$('[data-filter]', root).forEach(b => b.addEventListener('click', () => {
         $$('[data-filter]', root).forEach(x => { x.classList.toggle('is-active', x === b); x.setAttribute('aria-pressed', String(x === b)); });
         f.tag = b.dataset.filter; apply();

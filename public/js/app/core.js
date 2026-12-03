@@ -19,7 +19,7 @@ if (!stage.supported) document.documentElement.classList.add('no-webgl');
 
 /** Shader → view options (code + passes + params) */
 export const spec = s => ({
-  key: s.id, code: s.code, common: s.common || '', buffers: s.buffers || [], channels: s.channels || [],
+  key: s.id, code: s.code, common: s.common || '', buffers: s.buffers || [], channels: s.channels || [], cubeA: s.cubeA || null,
   params: paramsOf(s)
 });
 export function paramsOf(s) {
@@ -38,8 +38,28 @@ export function still(el, s) {
     : `radial-gradient(120% 90% at 30% 20%, ${s.color || '#555'}, transparent 60%), radial-gradient(90% 90% at 80% 90%, ${s.color || '#333'}55, #0b0b0c)`;
 }
 
+/** Global post-process settings of the site, merged with the shader's own (9.4). */
+export const fxOf = s => ShaderStage.mergeFx(state.settings.fx || null, s.fx || null);
+
+/** Marks a shader that cannot run on this device: thumbnail + discreet badge (8.2, 10.9). */
+export function fail(el, s, why) {
+  if (el._view) el._view.enabled = false;
+  still(el, s);
+  el.classList.remove('is-pending', 'is-skeleton');
+  el.classList.add('is-failed');
+  if (!el.querySelector('.shader-badge')) {
+    const b = document.createElement('span');
+    b.className = 'shader-badge mono';
+    b.textContent = T.stillImage;
+    b.title = why === 'compile' ? T.failCompile : T.failDevice;
+    el.appendChild(b);
+  }
+}
+
 /**
  * Attaches a live shader to every [data-shader] element.
+ * Until its first frame the element shows the thumbnail (or a skeleton), never
+ * a black canvas; if it fails on this device the thumbnail stays with a badge (8.2).
  * Heavy shaders: still image on touch devices; on desktop the live render
  * starts on hover only (3.3 / 3.4).
  */
@@ -52,12 +72,26 @@ export function attachShaders(root) {
     if (!stage.supported) return still(el, s);
     const main = el.dataset.priority === 'high';
     if (s.heavy && !main && isTouch && s.thumb) return still(el, s);
-    el._view = stage.add({ el, ...spec(s), clip: el.closest('[data-clip]'), priority: main ? 'high' : 'low', timeScale: reduced ? 0.3 : 1 });
-    if (s.heavy && !main && s.thumb) {
-      still(el, s);
+    const lazy = s.heavy && !main && s.thumb;
+    if (s.thumb) still(el, s); else el.classList.add('is-skeleton');
+    el.classList.add('is-pending');
+    const multipass = !!(s.buffers && s.buffers.length) || !!s.cubeA;
+    el._view = stage.add({
+      el, ...spec(s), clip: el.closest('[data-clip]'), priority: main ? 'high' : 'low', timeScale: reduced ? 0.3 : 1,
+      fx: main ? fxOf(s) : null,
+      mouseLerp: main ? 0 : 0.12,            // thumbnails follow the mouse with inertia (9.7)
+      guard: multipass,                      // wrong render (black, NaN) → still image (10.9)
+      onFirstFrame: () => {
+        el.classList.remove('is-pending', 'is-skeleton');
+        if (!lazy) { el.classList.remove('is-still'); el.style.background = ''; }
+      },
+      onCompile: r => { if (!r.ok) fail(el, s, 'compile'); },
+      onDegraded: why => { if (why !== 'no-float') fail(el, s, why); }
+    });
+    if (lazy) {
       el._view.enabled = false;
       const host = el.closest('a, [data-hover-host]') || el;
-      host.addEventListener('pointerenter', () => { el._view.enabled = true; el.classList.add('is-live'); });
+      host.addEventListener('pointerenter', () => { if (el.classList.contains('is-failed')) return; el._view.enabled = true; el.classList.add('is-live'); });
       host.addEventListener('pointerleave', () => { el._view.enabled = false; el.classList.remove('is-live'); });
     }
   });
@@ -76,6 +110,8 @@ export const scroller = {
     // keyboard focus: bring the focused element into view (smooth scroll uses a transform)
     document.addEventListener('focusin', e => {
       if (this.native || !(e.target instanceof HTMLElement) || !this.page.contains(e.target)) return;
+      // keyboard only: a mouse click must not move the page between mousedown and mouseup
+      if (!document.documentElement.classList.contains('kbd')) return;
       const r = e.target.getBoundingClientRect();
       if (r.top < 80 || r.bottom > innerHeight - 40) this.to(Math.max(0, this.offsetOf(e.target) - innerHeight / 3), true);
     });
@@ -132,7 +168,8 @@ export const cursor = {
 const magnets = new Set();
 export function bindMagnets(root = document) {
   if (isTouch || reduced) return;
-  $$('[data-magnetic]', root).forEach(el => {
+  // buttons and arrow links are magnetic too (9.7)
+  $$('[data-magnetic], .ctrl, .link-arrow, .pn__btn', root).forEach(el => {
     if (el._mag) return;
     el._mag = { x: 0, y: 0, tx: 0, ty: 0 };
     el.addEventListener('pointermove', e => {

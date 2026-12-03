@@ -1,6 +1,9 @@
-// Sharing (4.6): link at a given time, hi-res PNG, video (MediaRecorder), GIF.
+// Sharing (4.6, 9.9): link at a given time, PNG up to 8K (tiled rendering),
+// video rendered frame by frame at a fixed rate (WebCodecs, optional motion
+// blur; MediaRecorder as a fallback), GIF, copy for Shadertoy (10.11).
 import { download, toast, T, url } from './util.js';
-import { stage, spec } from './core.js';
+import { stage, spec, fxOf } from './core.js';
+import { encodeWebM } from './webm.js';
 
 export async function shareLink(s, time) {
   const u = new URL(location.origin + url('/work/' + s.slug));
@@ -13,14 +16,19 @@ export async function shareLink(s, time) {
   return link;
 }
 
-export function savePNG(s, time, params) {
-  const w = Math.min(3840, Math.round(screen.width * Math.min(devicePixelRatio || 1, 2))), h = Math.round(w * 9 / 16);
+/**
+ * PNG export. Beyond the GPU texture limit the image is rendered in tiles,
+ * so 4K and 8K work everywhere (9.9).
+ * @param {number} [width] default: screen size (≤ 3840); 3840 = 4K, 7680 = 8K
+ */
+export function savePNG(s, time, params, width) {
+  const w = width || Math.min(3840, Math.round(screen.width * Math.min(devicePixelRatio || 1, 2))), h = Math.round(w * 9 / 16);
   toast(T.rendering);
-  setTimeout(() => {
-    const c = stage.capture({ ...spec(s), id: s.id, params }, { width: w, height: h, time });
-    if (!c) return;
-    c.toBlob(b => b && download(b, `${s.slug}-${time.toFixed(1)}s.png`), 'image/png');
-  }, 30);
+  return new Promise(res => setTimeout(() => {
+    const c = stage.capture({ ...spec(s), id: s.id, params }, { width: w, height: h, time, fx: fxOf(s) || undefined });
+    if (!c) return res(null);
+    c.toBlob(b => { if (b) download(b, `${s.slug}-${w}x${h}-${time.toFixed(1)}s.png`); res(b); }, 'image/png');
+  }, 30));
 }
 
 /** Separate small stage on an off-screen canvas, driven with a fixed time step. */
@@ -33,7 +41,37 @@ function offStage(s, w, h, params) {
   return { c, st, v, dispose() { st.clear(); const ext = st.gl && st.gl.getExtension('WEBGL_lose_context'); ext && ext.loseContext(); c.remove(); } };
 }
 
-export async function recordVideo(s, time, params, seconds = 6) {
+/**
+ * Video export (9.9): every frame is computed at an exact time (no dropped
+ * frame, whatever the GPU speed) and encoded with WebCodecs. Motion blur
+ * averages sub-frames; it is skipped for multipass shaders, whose simulation
+ * must advance exactly one step per frame.
+ */
+export async function renderVideo(s, time, params, { seconds = 6, fps = 60, width = 1920, height = 1080, blur = 0 } = {}) {
+  const multipass = !!(s.buffers && s.buffers.length) || !!s.cubeA;
+  const r = stage.recorder({ ...spec(s), id: s.id, params }, { width, height, time, fps, blur: multipass ? 0 : blur, fx: fxOf(s) || undefined });
+  if (!r) return null;
+  try {
+    let last = 0;
+    return await encodeWebM({
+      width: r.width, height: r.height, fps, count: Math.round(seconds * fps),
+      frame: () => r.next(),
+      onProgress: k => { if (k - last >= 0.25) { last = k; toast(`${T.rendering} ${Math.round(k * 100)} %`); } }
+    });
+  } finally { r.dispose(); }
+}
+
+export async function recordVideo(s, time, params, seconds = 6, blur = 0) {
+  toast(T.rendering);
+  try {
+    const b = await renderVideo(s, time, params, { seconds, blur });
+    if (b) return download(b, `${s.slug}${blur ? '-blur' : ''}.webm`);
+  } catch (e) { console.warn('WebCodecs export failed, falling back to MediaRecorder', e); }
+  return recordRealtime(s, time, params, seconds);
+}
+
+/** Fallback without WebCodecs: real-time recording of an off-screen canvas. */
+async function recordRealtime(s, time, params, seconds) {
   if (!window.MediaRecorder) return toast('Video recording is not supported by this browser');
   const o = offStage(s, 1280, 720, params);
   o.v.time = time;
@@ -125,4 +163,12 @@ function lzw(pixels, minCode) {
   const blocks = [];
   for (let i = 0; i < bytes.length; i += 255) blocks.push(bytes.slice(i, i + 255));
   return blocks;
+}
+
+/** Copies the shader in a form ready to paste into Shadertoy, pass by pass (10.11). */
+export async function copyForShadertoy(s) {
+  const text = ShadertoyConvert.toShadertoyText(s);
+  try { await navigator.clipboard.writeText(text); toast(T.copiedShadertoy); }
+  catch { download(new Blob([text], { type: 'text/plain' }), `${s.slug}-shadertoy.txt`); }
+  return text;
 }

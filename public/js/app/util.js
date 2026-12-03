@@ -41,7 +41,11 @@ export const T = {
   noWebgl: 'Your browser cannot run WebGL — still images are shown instead.', skip: 'Skip to content',
   sfxOn: 'Sound effects: on', sfxOff: 'Sound effects: off', exploreHint: 'Drag · scroll · ← → · Enter to open',
   demoHint: 'Space pause · ← → · Esc exit', music: 'Music', keyboardShader: 'This shader reads the keyboard — page shortcuts are off.',
-  likes: 'Like', views: 'views'
+  likes: 'Like', views: 'views',
+  stillImage: 'Still image', failCompile: 'This shader does not compile on this device — still image shown.', failDevice: 'This device cannot render this shader correctly — still image shown.',
+  prev: 'Previous', nextShader: 'Next shader', prevShader: 'Previous shader', swipeHint: 'Swipe to change shader',
+  copyShadertoy: 'Copy for Shadertoy', copiedShadertoy: 'Copied — paste into Shadertoy ✓', png4k: 'PNG 4K', videoHq: 'Video (HQ)', motionBlur: 'Motion blur',
+  results: n => n === 1 ? '1 shader shown' : n + ' shaders shown', close: 'Close', passes: 'Passes'
 };
 
 export const ICON = {

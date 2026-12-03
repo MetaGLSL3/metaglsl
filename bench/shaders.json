@@ -1,0 +1,22 @@
+{
+  "about": "Shaders publics de Shadertoy pour le banc de fidélité (10.4). Liste de départ ; « node bench/run.js --pick 50 » la complète avec les shaders les plus populaires (dont 15 multipasses) via l'API.",
+  "shaders": [
+    { "id": "XsXXDn", "note": "Creation — une passe, très court" },
+    { "id": "MdX3Rr", "note": "Elevated — terrain, textures" },
+    { "id": "Ms2SD1", "note": "Seascape — océan" },
+    { "id": "XslGRr", "note": "Clouds — textures de bruit" },
+    { "id": "4ttSWf", "note": "Rainforest — multipass" },
+    { "id": "ld3Gz2", "note": "Snail" },
+    { "id": "Xds3zN", "note": "Raymarching primitives" },
+    { "id": "XlfGRj", "note": "Star Nest" },
+    { "id": "ltffzl", "note": "Heartfelt — textures" },
+    { "id": "lscczl", "note": "The Universe Within" },
+    { "id": "XtGGRt", "note": "Auroras" },
+    { "id": "3l23Rh", "note": "Protean clouds" },
+    { "id": "MdlXz8", "note": "Tileable water caustic" },
+    { "id": "XsBXWt", "note": "Fractal Land" },
+    { "id": "MsjSW3", "note": "Ether" },
+    { "id": "4dcGW2", "note": "Expansive reaction-diffusion — multipass" },
+    { "id": "4tGfDW", "note": "Chimera's Breath — multipass, fluide" }
+  ]
+}

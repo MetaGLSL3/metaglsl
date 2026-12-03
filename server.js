@@ -38,10 +38,16 @@ const MIME = {
   '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
-  '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.webm': 'video/webm', '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.webm': 'video/webm', '.mp4': 'video/mp4', '.m4a': 'audio/mp4',
+  '.cube': 'text/plain; charset=utf-8',
   '.glsl': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json'
 };
-const UPLOAD_TYPES = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp', 'image/gif': '.gif', 'audio/mpeg': '.mp3', 'audio/ogg': '.ogg' };
+const UPLOAD_TYPES = {
+  'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp', 'image/gif': '.gif',
+  'audio/mpeg': '.mp3', 'audio/ogg': '.ogg', 'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/wave': '.wav', 'audio/mp4': '.m4a', 'audio/x-m4a': '.m4a',
+  'video/mp4': '.mp4', 'video/webm': '.webm' // video / music channels (10.2)
+};
+const UPLOAD_MAX = 32 * 1024 * 1024;
 
 fs.mkdirSync(DATA, { recursive: true });
 
@@ -454,12 +460,16 @@ async function api(req, res, url) {
     }).sort((a, b) => b.mtime - a.mtime));
   }
   if (p === '/api/uploads' && M === 'POST') {
-    const { name, data } = await readJSONBody(req, 16 * 1024 * 1024);
-    const m = String(data || '').match(/^data:([a-z/+-]+);base64,([A-Za-z0-9+/=]+)$/);
-    if (!m || !UPLOAD_TYPES[m[1]]) return fail(400, 'Unsupported file (PNG, JPEG, WebP, GIF, MP3, OGG)');
+    const { name, data } = await readJSONBody(req, Math.ceil(UPLOAD_MAX * 1.37) + 4096);
+    const m = String(data || '').match(/^data:([a-z0-9/+.-]*);base64,([A-Za-z0-9+/=]+)$/);
+    // 3D LUTs (.cube, 9.5) are text files: browsers give them no type or a generic one
+    const isCube = !!m && /\.cube$/i.test(String(name || '')) && /^(|text\/plain|application\/octet-stream)$/.test(m[1]);
+    const ext = m && (isCube ? '.cube' : UPLOAD_TYPES[m[1]]);
+    if (!m || !ext) return fail(400, 'Unsupported file (PNG, JPEG, WebP, GIF, MP3, OGG, WAV, M4A, MP4, WebM, .cube)');
     const buf = Buffer.from(m[2], 'base64');
-    if (buf.length > 12 * 1024 * 1024) return fail(413, 'File too large (12 MB max)');
-    const file = `${slugify(String(name || 'file').replace(/\.[a-z0-9]+$/i, '')).slice(0, 50)}-${crypto.randomBytes(3).toString('hex')}${UPLOAD_TYPES[m[1]]}`;
+    if (buf.length > UPLOAD_MAX) return fail(413, 'File too large (32 MB max)');
+    if (isCube && !/^\s*LUT_3D_SIZE\s+\d+/m.test(buf.toString('utf8', 0, 4096))) return fail(400, 'Not a 3D LUT: LUT_3D_SIZE is missing');
+    const file = `${slugify(String(name || 'file').replace(/\.[a-z0-9]+$/i, '')).slice(0, 50)}-${crypto.randomBytes(3).toString('hex')}${ext}`;
     writeFileAtomic(path.join(UPLOADS, file), buf);
     return ok({ ok: true, name: file, url: '/uploads/' + file, size: buf.length });
   }

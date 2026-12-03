@@ -25,3 +25,13 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run test:e2e
+      # visual references of this system (9.10): to be committed in e2e/__screenshots__/linux
+      - name: Visual references
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-references
+          path: |
+            e2e/__screenshots__/linux
+            test-results
+          if-no-files-found: ignore
