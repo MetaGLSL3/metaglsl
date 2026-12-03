@@ -11,7 +11,7 @@
   <link rel="preload" href="/metaglsl/fonts/inter-tight-300.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
   <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
-  <link rel="stylesheet" href="/metaglsl/assets/style.e14cec85f0.css">
+  <link rel="stylesheet" href="/metaglsl/assets/style.0dacc854f7.css">
   <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
   <meta name="description" content="Monochrome log-polar fractal raymarching">
   <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/1130g/">
@@ -20,10 +20,14 @@
   <meta property="og:title" content="Vortex Fold — MetaGLSL">
   <meta property="og:description" content="Monochrome log-polar fractal raymarching">
   <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/1130g/">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/silk.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vortex Fold — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Vortex Fold — MetaGLSL">
   <meta name="twitter:description" content="Monochrome log-polar fractal raymarching">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Vortex Fold","description":"Monochrome log-polar fractal raymarching","author":{"@type":"Person","name":"MetaGLSL"},"dateCreated":"2026","keywords":"3D, Raymarching, Fractal, Monochrome, Log-Polar","genre":"Real-time GLSL shader","url":"https://metaglsl3.github.io/metaglsl/work/1130g/"}</script>
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/silk.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Vortex Fold","description":"Monochrome log-polar fractal raymarching","author":{"@type":"Person","name":"MetaGLSL"},"dateCreated":"2026","keywords":"3D, Raymarching, Fractal, Monochrome, Log-Polar","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/silk.jpg","url":"https://metaglsl3.github.io/metaglsl/work/1130g/"}</script>
 </head>
 <body class="is-loading">
   <a class="skip" href="#page">Skip to content</a>
@@ -70,7 +74,7 @@
   <div id="scroll">
     <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Vortex Fold</h1><p>Monochrome log-polar fractal raymarching</p><p>A monochrome raymarched fractal folding through log-polar space, with subtle pixel quantization and glowing distance fields.</p>
 <dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>3D</li><li>Raymarching</li><li>Fractal</li><li>Monochrome</li><li>Log-Polar</li></ul></dd><dt>Author</dt><dd>MetaGLSL</dd></dl>
-
+<img src="/metaglsl/thumbs/silk.jpg" alt="Still frame of the Vortex Fold shader" width="1200" height="630">
 <h2>Source</h2><pre><code>void mainImage(out vec4 O, vec2 F)
 {
     float S = max(1., floor(iResolution.y / 360.));
@@ -115,13 +119,14 @@
             W = W * 2. - 1.;
     O = vec4(vec3(G), 1.);
 }</code></pre><p><a href="https://www.shadertoy.com/view/ffByDD">View on Shadertoy</a></p>
-<p>Next: <a href="/metaglsl/work/1130g">Vortex Fold</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+<p>Next: <a href="/metaglsl/work/dragon-hide">Dragon Hide</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
   </div>
   <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
 
-  <script src="/metaglsl/assets/engine.43debf0823.js"></script>
-  <script type="module" src="/metaglsl/assets/app.2f6df2b96b.js"></script>
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.cdbeb35699.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.3baef85634.js"></script>
 </body>
 </html>
