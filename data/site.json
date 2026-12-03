@@ -40,6 +40,41 @@
   },
   "shaders": [
     {
+      "id": "z8j38wn",
+      "slug": "porous-infinity",
+      "title": "Porous Infinity",
+      "subtitle": "An endless fractal sculpted by light",
+      "description": "An endless fall into a *fractal* world of hollow chambers, smooth ridges and countless tiny pores. Sphere inversions and a logarithmic spiral build the structure, while warm sunlight, cool sky reflections and soft shadows carve out its depth. Raymarched in a single pass.",
+      "tags": [
+        "3D",
+        "Raymarching",
+        "Fractal",
+        "Procedural",
+        "Abstract",
+        "Infinite Zoom"
+      ],
+      "year": 2026,
+      "code": "#define V vec3\nvoid mainImage(out vec4 o, vec2 c) {\n    V d = normalize(V(.5 - c / iResolution.x, .5)),\n      q = V(0, 0, -1),\n      L = V(.557, .658, -.506),\n      C = V(1, .78, .52),\n      p, h, n, k, E;\n    float g, v, e, R, f, j, m, s, t = .04;\n\n    for (float i = 0.; i < 152.; i++) {\n        if (i == 120.)\n            if (s < 1.) { n = d; break; }\n            else q = h;\n        if (i == 124.) q += (n = normalize(n) * -sign(dot(n, d))) * .012;\n\n        k = sign(cos(V(1.57 * i + .8, 1.57 * i + 2.34, 3.14 * i + 3.14))) * .025;\n        p = i < 120. ? q : q + (i < 124. ? k : L * t);\n        v = 2.;\n        p.zy *= mat2(-.41615, .9093, -.9093, -.41615);\n        R = length(p.xz);\n        p = mod(V(log(R) - iTime,\n                  p.y / R + R * 3.,\n                  atan(p.x, p.z) * v - iTime) / .9, v) - 1.;\n        for (m = 0.; m++ < 9.;) {\n            v *= e = 1.6 / dot(p, p);\n            p = mod(p * e + 1., 2.) - 1.;\n        }\n        f = length(p.xy) / v;\n        j = f * R;\n\n        if (i < 120.) {\n            g += .01 / exp(f * 300.);\n            if (s < 1. && j < .002) s = 1., h = q;\n            q += d * j * .7;\n        } else if (i < 124.) n += k * j;\n        else {\n            s = min(s, 5. * j / t);\n            t += clamp(j * .8, .01, .25);\n        }\n    }\n\n    E = mix(V(.04, .05, .09), V(.35, .5, .8), smoothstep(-.4, .9, n.y))\n        + C * pow(max(dot(n, L), 0.), 24.) * 3.5;\n    s = .2 + .8 * s;\n    g = pow(clamp(g, .12, 1.), 1.3);\n    q = t > .04\n        ? (V(.8, .78, .75)\n               * (C * max(dot(n, L), 0.) * s * 1.4\n                  + (E * .5 + V(.1, .12, .18)) * g)\n               * g\n           + C * pow(max(dot(reflect(d, n), L), 0.), 40.) * s * 1.5)\n          * .68 * (1. - pow(1. + dot(n, d), 5.))\n        : C * dot(E, V(.33));\n    o = vec4(pow(1. - exp(-2.4 * q), V(.9)), 1);\n}",
+      "shadertoyUrl": "https://www.shadertoy.com/view/NcSyDD",
+      "author": "MetaGLSL",
+      "featured": true,
+      "published": true,
+      "channels": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ],
+      "color": "#2a2f3f",
+      "createdAt": "2026-12-03T12:08:08.593Z",
+      "thumbTime": 8,
+      "heavy": true,
+      "accentLocked": true,
+      "accent": "#ffc785",
+      "updatedAt": "2026-12-03T12:11:11.645Z",
+      "thumb": "/thumbs/z8j38wn.jpg?v=mx7ikbnw"
+    },
+    {
       "id": "6ox0zt5",
       "slug": "inner-pulse",
       "title": "Inner Pulse",
@@ -176,5 +211,5 @@
       "thumb": "/thumbs/silk.jpg?v=mx7f6xtd"
     }
   ],
-  "updatedAt": "2026-12-03T10:37:03.605Z"
+  "updatedAt": "2026-12-03T14:13:29.032Z"
 }
