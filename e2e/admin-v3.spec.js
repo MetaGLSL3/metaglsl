@@ -190,7 +190,7 @@ test('Shadertoy export JSON: pick the shaders to keep, imported as drafts', asyn
   const file = { userName: 'me', shaders: [shader('ExA001', 'Export one'), shader('ExB002', 'Export two'), shader('ExC003', 'Export three')] };
   const before = await page.locator('.card[data-i]').count();
   await page.click('#importBtn');
-  await page.setInputFiles('#importFile', { name: 'shaders_all.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await page.setInputFiles('#importDlg input[type=file]', { name: 'shaders_all.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await expect(page.locator('#importList li')).toHaveCount(3);
   await expect(page.locator('#importCount')).toContainText('3 / 3');
   // filter, then uncheck what is shown: only "Export two" goes
@@ -209,7 +209,7 @@ test('Shadertoy export JSON: pick the shaders to keep, imported as drafts', asyn
   await expect(page.locator('.card[data-i] .card__name', { hasText: 'Export two' })).toHaveCount(0);
   // the same file again: the imported ones are marked as already there and unchecked
   await page.click('#importBtn');
-  await page.setInputFiles('#importFile', { name: 'shaders_all.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await page.setInputFiles('#importDlg input[type=file]', { name: 'shaders_all.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
   await expect(page.locator('#importList li.dup')).toHaveCount(2);
   await expect(page.locator('#importCount')).toContainText('1 / 3');
 });

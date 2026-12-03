@@ -1261,13 +1261,15 @@ vec2 mainSound(int samp, float time)
     const msg = $('#importMsg');
     msg.className = 'msg'; msg.textContent = '';
     try { picked = ShadertoyConvert.listShaders(text); }
-    catch { picked = []; msg.className = 'msg err'; msg.textContent = t('JSON illisible.'); }
+    catch (ex) { picked = []; msg.className = 'msg err'; msg.textContent = t('JSON illisible.') + ' ' + (ex && ex.message || ''); }
     if (!picked.length && !msg.textContent) { msg.className = 'msg err'; msg.textContent = t('Aucun shader dans ce JSON.'); }
     picked.forEach(j => { j.checked = !already(j.Shader.info.id); });
     $('#importPick').hidden = !picked.length;
     renderPick();
   }
-  $('#importFile').addEventListener('change', async e => {
+  // picking the same file again must fire "change" again
+  $('#stImportFile').addEventListener('click', e => { e.target.value = ''; });
+  $('#stImportFile').addEventListener('change', async e => {
     const file = e.target.files[0];
     if (file) loadPick(await file.text());
   });
@@ -1285,7 +1287,7 @@ vec2 mainSound(int samp, float time)
     dlg.querySelector('[name=key]').value = localStorage.getItem('stKey') || '';
     dlg.querySelector('[name=video]').innerHTML = replOptions(MEDIA_KIND.video);
     dlg.querySelector('[name=music]').innerHTML = replOptions(MEDIA_KIND.music);
-    $('#importFile').value = ''; dlg.querySelector('[name=json]').value = ''; $('#importFilter').value = '';
+    $('#stImportFile').value = ''; dlg.querySelector('[name=json]').value = ''; $('#importFilter').value = '';
     picked = []; $('#importPick').hidden = true;
     $('#importMsg').textContent = '';
     dlg.showModal();
@@ -1323,6 +1325,12 @@ vec2 mainSound(int samp, float time)
   $('#importGo').addEventListener('click', async e => {
     e.preventDefault();
     const f = dlg.querySelector('form'), msg = $('#importMsg');
+    // a file or pasted JSON not read yet (no "change" event): read it now
+    const file = $('#stImportFile').files[0], pasted = f.json.value.trim();
+    if (!picked.length && (file || pasted)) {
+      loadPick(file ? await file.text() : pasted);
+      if (picked.length !== 1) return; // several: let the user pick
+    }
     if (picked.length) {
       try { await importPicked(f, msg); } catch (ex) { $('#importGo').disabled = false; msg.className = 'msg err'; msg.textContent = ex.message; }
       return;
