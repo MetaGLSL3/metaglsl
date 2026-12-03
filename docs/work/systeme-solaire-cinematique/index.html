@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Systeme Solaire - Cinematique — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.06dfd49f60.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Cinématique du système solaire 100% procédurale : Soleil, Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune, Pluton et la nébuleuse du Crabe, devant un ciel étoilé avec Voie lactée.…">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/systeme-solaire-cinematique/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Systeme Solaire - Cinematique — MetaGLSL">
+  <meta property="og:description" content="Cinématique du système solaire 100% procédurale : Soleil, Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune, Pluton et la nébuleuse du Crabe, devant un ciel étoilé avec Voie lactée.…">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/systeme-solaire-cinematique/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/g8iglt1.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Systeme Solaire - Cinematique — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Systeme Solaire - Cinematique — MetaGLSL">
+  <meta name="twitter:description" content="Cinématique du système solaire 100% procédurale : Soleil, Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune, Pluton et la nébuleuse du Crabe, devant un ciel étoilé avec Voie lactée.…">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/g8iglt1.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Systeme Solaire - Cinematique","description":"Cinématique du système solaire 100% procédurale : Soleil, Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune, Pluton et la nébuleuse du Crabe, devant un ciel étoilé avec Voie lactée. Cliquez à une position horizontale pour sauter à un astre (11 zones, de gauche à droite). Une boucle dure environ 3 minutes.","author":{"@type":"Person","name":"MetaGLSL"},"dateCreated":"2026","keywords":"planetes, systemesolaire, espace, cinematique, etoiles, voielactee","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/g8iglt1.jpg","url":"https://metaglsl3.github.io/metaglsl/work/systeme-solaire-cinematique/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Systeme Solaire - Cinematique</h1><p>Cinématique du système solaire 100% procédurale : Soleil, Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune, Pluton et la nébuleuse du Crabe, devant un ciel étoilé avec Voie lactée. Cliquez à une position horizontale pour sauter à un astre (11 zones, de gauche à droite). Une boucle dure environ 3 minutes.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>planetes</li><li>systemesolaire</li><li>espace</li><li>cinematique</li><li>etoiles</li><li>voielactee</li></ul></dd><dt>Author</dt><dd>MetaGLSL</dd></dl>
+<img src="/metaglsl/thumbs/g8iglt1.jpg" alt="Still frame of the Systeme Solaire - Cinematique shader" width="1200" height="630">
+<h2>Source</h2><pre><code>mat3 rotX(float a) {
+    float c = cos(a), s = sin(a);
+    return mat3(1.0, 0.0, 0.0,  0.0, c, s,  0.0, -s, c);
+}
+
+mat3 rotZ(float a) {
+    float c = cos(a), s = sin(a);
+    return mat3(c, s, 0.0,  -s, c, 0.0,  0.0, 0.0, 1.0);
+}
+
+mat3 yawMat(float a) {
+    float c = cos(a), s = sin(a);
+    return mat3(c, 0.0, -s,  0.0, 1.0, 0.0,  s, 0.0, c);
+}
+
+vec3 rotY(vec3 p, float a) {
+    float c = cos(a), s = sin(a);
+    return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
+}
+
+vec3 srgb2lin(vec3 c) { return pow(max(c, 0.0), vec3(2.2)); }
+
+float wrapPI(float x) { return x - TAU * floor((x + PI) / TAU); }
+
+float sun_noise2(vec2 p) {
+    vec2 i = floor(p), f = p - i;
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash12(i), hash12(i + vec2(1, 0)), f.x),
+               mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), f.x), f.y) * 2.0 - 1.0;
+}
+
+float sun_ringNoise(vec2 dir, float k, float y) {
+    return sun_noise2(dir * k + vec2(y, 0.37 * y));
+}
+
+float sun_omega(float sinLat) {
+    float s2 = sinLat * sinLat;
+    return TAU / 100.0 * (1.0 - 0.17 * s2 - 0.12 * s2 * s2);
+}
+
+const int sun_NS = 11;
+
+const vec4 sun_SPOT[11] = vec4[11](
+    vec4( -14.0,  16.0, 0.052, 1.0), vec4( -24.0,  14.5, 0.030, 1.0), vec4( -19.0,  17.5, 0.012, 0.0),
+    vec4(  46.0, -19.0, 0.040, 1.0), vec4(  55.0, -17.5, 0.017, 1.0), vec4(  38.0, -21.0, 0.009, 0.0),
+    vec4( -78.0, -11.0, 0.027, 1.0), vec4( 112.0,  22.0, 0.045, 1.0), vec4( 160.0, -15.0, 0.033, 1.0),
+    vec4(-140.0,  19.0, 0.038, 1.0), vec4(  12.0,   9.0, 0.007, 0.0)
+);
+
+const vec4 sun_PROM[5] = vec4[5](
+    vec4( 2.65, 0.150, 0.115, 1.00), vec4( 0.38, 0.085, 0.070, 0.85), vec4(-1.95, 0.200, 0.055, 0.60),
+    vec4( 1.35, 0.045, 0.040, 0.70), vec4(-0.62, 0.060, 0.095, 0.55)
+);
+
+vec4 sun_draw(vec2 uv, mat3 O, float t, float px) {
+
+    mat3 M = rotZ(radians(7.25)) * rotX(radians(6.0));
+    vec3 ro = M * (O * vec3(0.0, 0.0, -3.4));
+    vec3 rd = M * (O * normalize(vec3(uv, 2.5)));
+
+    float B = dot(ro, rd);
+    float disc = B * B - dot(ro, ro) + 1.0;
+    vec3  pc   = ro - B * rd;
+    float dmin = length(pc);
+
+    float pxw   = 3.4 / 2.5 * px;
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+
+    vec3 warm = mix(vec3(1.00, 0.96, 0.90), vec3(1.00, 0.46, 0.07), 0.85);
+    vec3 col = vec3(0.0);
+
+    if (cover &lt; 1.0) {
+        float R = 2.5 / sqrt(3.4 * 3.4 - 1.0);
+        float r = length(uv) / R;
+        float h = max(r - 1.0, 0.0);
+        vec2 dir = uv / max(length(uv), 1e-4);
+        float ang = atan(uv.y, uv.x);
+
+        float bend = sun_ringNoise(dir, 3.0, h * 0.8) * 0.12 * h;
+        vec2 db = vec2(cos(ang + bend), sin(ang + bend));
+        float st = 0.55 * sun_ringNoise(db, 4.5, 0.02 * t) + 0.30 * sun_ringNoise(db, 13.0, h * 0.8 - 0.04 * t)
+                 + 0.18 * sun_ringNoise(db, 37.0, h * 1.8 - 0.10 * t);
+        float equ = 0.65 + 0.35 * abs(cos(ang - radians(7.25)));
+        float cor = (0.28 * exp(-h * 9.0) + 0.065 * exp(-h * 3.8)) * max(0.25 + 1.35 * st + 0.35, 0.0) * equ;
+        col += mix(vec3(0.75, 0.82, 1.00), vec3(1.00, 0.58, 0.24), 0.85 * exp(-h * 3.0)) * cor * 1.0;
+
+        float spic = sun_ringNoise(dir, 190.0, 0.9 * t) + 0.5 * sun_ringNoise(dir, 430.0, -1.3 * t);
+        col += vec3(1.00, 0.24, 0.05) * exp(-h / (0.0065 + 0.0050 * max(spic, 0.0))) * 0.85;
+        col += warm * exp(-h * 38.0) * 0.30;
+
+        for (int i = 0; i &lt; 5; i++) {
+            vec4 P = sun_PROM[i];
+            vec2 c = vec2(cos(P.x), sin(P.x));
+            vec2 l = vec2(dot(uv / R, vec2(-c.y, c.x)), dot(uv / R, c) - 0.992);
+            if (abs(l.x) &lt; P.y * 1.8 &amp;&amp; l.y &lt; P.z * 1.9 &amp;&amp; l.y &gt; 0.0) {
+                vec2 wl = l + 0.013 * vec2(sun_noise2(l * 34.0 + vec2(0.30 * t, float(i) * 7.0)),
+                                           sun_noise2(l * 34.0 + vec2(float(i) * 3.0, -0.35 * t)));
+                float e = length(wl / P.yz);
+                float th = atan(wl.y / P.z, wl.x / P.y);
+                float strand = 0.5 + 0.5 * sun_noise2(vec2(e * 15.0 + float(i), th * 3.5 - 0.55 * t));
+                float arc = exp(-pow((e - 1.0) / 0.17, 2.0)) + 0.45 * exp(-pow((e - 0.70) / 0.12, 2.0));
+                float veil = (1.0 - smoothstep(0.4, 1.0, e)) * 0.16;
+                col += vec3(1.00, 0.27, 0.045) * (arc * strand * strand * 2.2 + veil * strand) * P.w
+                     * smoothstep(0.0, 0.012, l.y);
+            }
+        }
+    }
+
+    if (cover &gt; 0.0) {
+        vec3 ps = normalize(disc &gt; 0.0 ? ro - (B + sqrt(disc)) * rd : pc);
+        float mu = clamp(dot(ps, -rd), 0.02, 1.0);
+
+        float lat = ps.y;
+        float W = TAU / 100.0;
+        vec3 q = rotY(ps, W * t);
+        float dw = (sun_omega(lat) - W) * 40.0;
+        float s0 = fract(t / 40.0);
+        float s1 = fract(s0 + 0.5);
+        float ws = 1.0 - abs(2.0 * s0 - 1.0);
+        vec4 T = mix(textureLod(iChannel0, rotY(q, dw * (s1 - 0.5) + 2.1), 0.0),
+                     textureLod(iChannel0, rotY(q, dw * (s0 - 0.5)), 0.0), ws);
+
+        float b0 = fract(t / 5.0);
+        float b1 = fract(b0 + 0.5);
+        float wb = 1.0 - abs(2.0 * b0 - 1.0);
+        vec3 push = (T.a + 0.2) * vec3(0.006, 0.004, -0.005);
+        float g0 = textureLod(iChannel0, normalize(q + push * (b0 - 0.5)), 0.0).r;
+        float g1 = textureLod(iChannel0, normalize(q.zxy + push * (b1 - 0.5)), 0.0).r;
+        float gran = (mix(g1, g0, wb) - 0.55) / sqrt(wb * wb + (1.0 - wb) * (1.0 - wb));
+
+        float heat = 1.0 + 0.30 * gran * smoothstep(0.05, 0.5, mu) + 0.16 * T.a - 0.04;
+        heat += 0.10 * T.g;
+
+        float act = 0.0, umbra = 0.0, pen = 0.0, fib = 0.0, flare = 0.0;
+        for (int i = 0; i &lt; sun_NS; i++) {
+            vec4 S = sun_SPOT[i];
+            float la = radians(S.y);
+            float lo = radians(S.x) - sun_omega(sin(la)) * t;
+            vec3 c = vec3(cos(la) * sin(lo), sin(la), -cos(la) * cos(lo));
+            vec3 dv = ps - c;
+            float d = length(dv);
+            if (d &gt; S.z * 5.0) continue;
+            vec3 e = normalize(vec3(-c.z, 0.0, c.x));
+            vec2 l = vec2(dot(dv, e), dot(dv, cross(e, c)));
+            float az = atan(l.y, l.x);
+            vec2 ad = vec2(cos(az), sin(az));
+            float r = d / S.z * (1.0 + 0.22 * sun_ringNoise(ad, 2.3, float(i) * 11.0) + 0.9 * T.a * 0.25) + 0.14 * gran;
+            float p = (1.0 - smoothstep(0.88, 1.08, r)) * (S.w &gt; 0.5 ? 1.0 : 0.0);
+            float u = 1.0 - smoothstep(S.w &gt; 0.5 ? 0.36 : 0.55, S.w &gt; 0.5 ? 0.52 : 1.05, r);
+            if (p &gt; pen) fib = sun_ringNoise(ad, 17.0, r * 2.2 - 0.12 * t) + 0.6 * sun_ringNoise(ad, 39.0, r * 4.0);
+            pen = max(pen, p);
+            umbra = max(umbra, u);
+            act = max(act, (1.0 - smoothstep(1.3, 5.0, d / S.z + 2.0 * T.a)) * S.w);
+            if (i == 0) {
+                float cyc = fract(t / 23.0 + 0.7);
+                float amp = smoothstep(0.0, 0.03, cyc) * exp(-cyc * 14.0);
+                float rib = exp(-pow((l.y / S.z + 0.5 * sin(l.x / S.z * 2.5) - 1.1) / 0.22, 2.0))
+                          * exp(-pow(l.x / S.z / 1.3, 2.0));
+                flare = rib * amp;
+            }
+        }
+
+        heat += T.b * (act * 0.55 + 0.30 * (1.0 - smoothstep(0.15, 0.65, mu))) + act * T.g * 0.15;
+        heat = mix(heat, 0.56 + 0.22 * fib, pen);
+        heat = mix(heat, 0.13 + 0.06 * gran, umbra);
+
+        float x = 1.0 - mu;
+        vec3 limb = 1.0 - vec3(0.46, 0.60, 0.76) * x - vec3(0.10, 0.12, 0.10) * x * x;
+        vec3 white = vec3(1.00, 0.96, 0.90) * heat * 0.95;
+        vec3 gold = vec3(1.22 * pow(max(heat, 0.0), 1.05), 0.50 * pow(max(heat, 0.0), 2.2), 0.036 * pow(max(heat, 0.0), 3.6));
+        vec3 c = mix(white, gold, 0.85) * limb;
+        c += vec3(1.0, 0.85, 0.60) * flare * 3.5;
+
+        col = mix(col, c, cover);
+    }
+
+    col *= 1.0;
+    col = mix(col, 0.85 + 0.15 * (1.0 - exp(-(col - 0.85) / 0.15)), step(0.85, col));
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    return vec4(col, cover);
+}
+
+vec4 mer_draw(vec2 uv, mat3 O, float t, float px) {
+
+    mat3 M = rotX(radians(0.034));
+    vec3 ro = M * (O * vec3(0.0, 0.0, -3.4));
+    vec3 rd = O * normalize(vec3(uv, 3.0));
+    vec3 rdp = M * rd;
+
+    float B = dot(ro, rdp);
+    float disc = B * B - dot(ro, ro) + 1.0;
+    vec3  pc   = ro - B * rdp;
+    float dmin = length(pc);
+
+    float pxw   = 3.4 / 3.0 * px;
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+
+    vec3 sunW = normalize(vec3(-0.55, 0.18, -0.80));
+    vec3 col = vec3(0.0);
+
+    if (cover &gt; 0.0) {
+        vec3 ps = normalize(disc &gt; 0.0 ? ro - (B + sqrt(disc)) * rdp : pc);
+        vec3 nW = ps * M;
+        float mu  = clamp(dot(nW, -rd), 0.03, 1.0);
+        float mu0 = dot(nW, sunW);
+
+        float spin = TAU / 120.0 * t + 2.07;
+        vec3 q  = rotY(ps, spin);
+        vec3 sq = rotY(M * sunW, spin);
+
+        vec3 e = normalize(vec3(q.z, 0.0, -q.x) + vec3(1e-5, 0.0, 0.0));
+        vec3 n = cross(q, e);
+        const float EPS = 0.0022;
+        vec4 s0 = textureLod(iChannel0, q, 0.0);
+        float he = textureLod(iChannel0, q + e * EPS, 0.0).a;
+        float hn = textureLod(iChannel0, q + n * EPS, 0.0).a;
+        vec3 nb = normalize(q - 1.2 * (e * (he - s0.a) + n * (hn - s0.a)) / EPS);
+
+        float m0 = max(dot(nb, sq), 0.0);
+        float I = mix(2.0 * m0 / (m0 + mu), m0 * 1.3, 0.35) * smoothstep(-0.10, 0.03, mu0);
+        vec3 c = s0.rgb * (vec3(1.0, 0.98, 0.95) * I + 0.003);
+
+        col = mix(col, c * 1.45, cover);
+    }
+
+    col = col / (1.0 + 0.10 * col * col);
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.20);
+    return vec4(col, cover);
+}
+
+const float ven_R_CLOUD   = 6.117e6;
+
+const float ven_U_EQ      = 100.0;
+
+const float ven_TIMELAPSE = TAU * ven_R_CLOUD / ven_U_EQ / 60.0;
+
+const float ven_W_EQ      = TAU / 60.0;
+
+const float ven_W_WAVE    = ven_W_EQ * 0.89;
+
+float ven_windDiff(float lat) {
+    float u = ven_U_EQ * (1.0 - 0.9 * smoothstep(0.87, 1.50, abs(lat)));
+    return u / (ven_R_CLOUD * max(cos(lat), 0.25)) * ven_TIMELAPSE - ven_W_EQ;
+}
+
+vec3 ven_venusAlbedo(vec3 q, float t, vec3 nW, vec3 sunW) {
+    float lat = asin(clamp(q.y, -1.0, 1.0));
+    float alat = abs(lat);
+
+    vec3 qr = rotY(q, -ven_W_EQ * t);
+    float ph0 = fract(t / 20.0);
+    float ph1 = fract(ph0 + 0.5);
+    float w0 = 1.0 - abs(2.0 * ph0 - 1.0);
+    float w1 = 1.0 - w0;
+    float wd = ven_windDiff(lat) * 20.0;
+    vec2 L0 = textureLod(iChannel0, rotY(qr, -wd * (ph0 - 0.5)), 0.0).rg;
+    vec2 L1 = textureLod(iChannel0, rotY(qr, -wd * (ph1 - 0.5) + 2.4), 0.0).rg;
+    vec2 L = (L0 * w0 + L1 * w1) / sqrt(w0 * w0 + w1 * w1);
+
+    vec3 qw = rotY(q, -ven_W_WAVE * t);
+    float lowLat = 1.0 - smoothstep(0.75, 1.05, alat);
+
+    float dark = 0.75 * textureLod(iChannel0, qw + 0.02 * vec3(L.y, L.x, L.y), 0.0).b;
+    dark += 0.20 * (1.0 - smoothstep(0.1, 0.65, alat));
+    dark += L.x * (0.35 + 0.15 * lowLat) + L.y * 0.16;
+
+    float sub = smoothstep(0.55, 0.98, dot(nW, sunW));
+    float cell = textureLod(iChannel0, rotY(q, -2.0 * ven_W_WAVE * t), 0.0).a;
+    dark += sub * lowLat * (0.04 - 0.08 * cell);
+
+    float al = alat + 0.04 * L.x;
+    float collar = exp(-pow((al - 0.98) / 0.14, 2.0));
+    float cap = smoothstep(1.08, 1.30, al);
+    float swirl = sin(2.0 * (atan(q.x, -q.z) + ven_W_EQ * 1.6 * t) + 22.0 * alat + 3.0 * L.x);
+
+    dark = clamp(dark, 0.0, 1.0);
+    dark = mix(dark, 0.0, collar * 0.85);
+    dark = mix(dark, 0.30 + 0.18 * swirl, cap);
+    vec3 visBright = srgb2lin(vec3(0.93, 0.87, 0.71));
+    vec3 visDark   = srgb2lin(vec3(0.84, 0.74, 0.55));
+    vec3 uvBright  = srgb2lin(vec3(0.96, 0.92, 0.82));
+    vec3 uvDark    = srgb2lin(vec3(0.54, 0.39, 0.24));
+
+    vec3 vis = mix(visBright, visDark, dark);
+    vec3 uvc = mix(uvBright, uvDark, smoothstep(0.02, 0.90, dark));
+    vec3 col = mix(vis, uvc, 0.45);
+    col *= 1.0 + 0.06 * collar;
+    col *= 1.0 + 0.025 * L.y;
+    return col;
+}
+
+vec4 ven_draw(vec2 uv, mat3 O, float t, float px) {
+
+    mat3 M = rotX(radians(2.64));
+    vec3 ro = O * vec3(0.0, 0.0, -3.4);
+    vec3 rd = O * normalize(vec3(uv, 3.0));
+    vec3 ros = M * ro;
+    vec3 rds = M * rd;
+
+    float B2 = dot(ros, rds);
+    float C2 = dot(ros, ros) - 1.0;
+    float disc = B2 * B2 - C2;
+    vec3  pc   = ros - B2 * rds;
+    float dmin = length(pc);
+
+    float pxw   = 3.4 / 3.0 * px;
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+
+    vec3 sunW = normalize(vec3(-0.62, 0.10, -0.78));
+
+    vec3 col = vec3(0.0);
+
+    vec3 ncw = (pc / max(dmin, 1e-4)) * M;
+    float h = max(dmin - 1.0, 0.0);
+    float side = smoothstep(-0.30, 0.55, dot(ncw, sunW));
+    col += srgb2lin(vec3(0.95, 0.88, 0.72)) * (0.30 * exp(-h * 90.0) + 0.04 * exp(-h * 22.0)) * side;
+
+    if (cover &gt; 0.0) {
+        vec3 ps = (disc &gt; 0.0) ? ros + (-B2 - sqrt(disc)) * rds : pc / max(dmin, 1e-4);
+        ps = normalize(ps);
+        vec3 nW = ps * M;
+        float mu  = clamp(dot(nW, -rd), 0.02, 1.0);
+        float mu0 = dot(nW, sunW);
+
+        vec3 alb = ven_venusAlbedo(ps, t, nW, sunW);
+
+        float wrap = clamp((mu0 + 0.12) / 1.12, 0.0, 1.0);
+        float I = pow(wrap, 1.05) * (0.45 + 0.55 * pow(mu, 0.45));
+        vec3 tint = mix(vec3(1.0, 0.72, 0.46), vec3(1.0), smoothstep(-0.05, 0.40, mu0));
+        vec3 pl = alb * tint * I * 1.18;
+
+        float rim = pow(1.0 - mu, 3.0);
+        float lit = smoothstep(-0.20, 0.45, mu0);
+        pl += srgb2lin(vec3(0.92, 0.89, 0.82)) * rim * 0.30 * lit;
+        pl += vec3(0.0016, 0.0007, 0.0004);
+
+        col = mix(col, pl, cover);
+    }
+
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    return vec4(col, cover);
+}
+
+const vec4 ear_POP[6] = vec4[6](
+    vec4( 0.090,  0.755, -0.649, 0.964),
+    vec4(-0.770,  0.629, -0.108, 0.968),
+    vec4( 0.769,  0.530,  0.358, 0.968),
+    vec4( 0.904,  0.391, -0.176, 0.975),
+    vec4( 0.633, -0.375, -0.677, 0.988),
+    vec4( 0.541,  0.588,  0.601, 0.993)
+);
+
+vec4 ear_draw(vec2 uv, mat3 O, float t, float px) {
+
+    mat3 M = rotZ(radians(23.44) * 0.65) * rotX(radians(14.0));
+    vec3 ro = M * (O * vec3(0.0, 0.0, -3.4));
+    vec3 rd = O * normalize(vec3(uv, 3.0));
+    vec3 rdp = M * rd;
+
+    float B = dot(ro, rdp);
+    float disc = B * B - dot(ro, ro) + 1.0;
+    vec3  pc   = ro - B * rdp;
+    float dmin = length(pc);
+
+    float pxw   = 3.4 / 3.0 * px;
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+
+    vec3 sunW = normalize(vec3(-0.50, 0.22, -0.80));
+    vec3 col = vec3(0.0);
+
+    if (cover &lt; 1.0) {
+        float s = dot((pc / dmin) * M, sunW);
+        float h = max(dmin - 1.0, 0.0);
+        vec3 atm = mix(vec3(0.55, 0.22, 0.10), vec3(0.14, 0.36, 0.95), smoothstep(-0.1, 0.3, s));
+        col = atm * (0.55 * exp(-h * 120.0) + 0.16 * exp(-h * 30.0)) * smoothstep(-0.25, 0.35, s);
+    }
+
+    if (cover &gt; 0.0) {
+        vec3 ps = normalize(disc &gt; 0.0 ? ro - (B + sqrt(disc)) * rdp : pc);
+        vec3 nW = ps * M;
+        float mu  = clamp(dot(nW, -rd), 0.03, 1.0);
+        float mu0 = dot(nW, sunW);
+
+        float spin = TAU / 120.0 * t - 0.14;
+        vec3 q  = rotY(ps, spin);
+        vec3 sq = rotY(M * sunW, spin);
+        vec3 tang = sq - q * dot(q, sq);
+
+        vec3 alb = textureLod(iChannel0, q, 0.0).rgb;
+        float water = smoothstep(2.5, 5.0, alb.b / (alb.r + 0.002));
+
+        float lat2 = q.y * q.y;
+        float wind = 0.012 * (-0.6 + 2.6 * lat2 - 2.2 * lat2 * lat2);
+        float ph = fract(t / 24.0);
+        float ph1 = fract(ph + 0.5);
+        float w0 = 1.0 - abs(2.0 * ph - 1.0);
+        vec3 c0 = rotY(q, wind * (ph  - 0.5) * 24.0);
+        vec3 c1 = rotY(q, wind * (ph1 - 0.5) * 24.0);
+        float thick = mix(textureLod(iChannel0, c1, 0.0).a, textureLod(iChannel0, c0, 0.0).a, w0);
+        vec3 near = w0 &gt; 0.5 ? c0 : c1;
+        float sh = textureLod(iChannel0, near + tang * 0.012, 0.0).a;
+
+        float day = max(mu0, 0.0);
+        vec3 sunCol = mix(vec3(1.0, 0.48, 0.22), vec3(1.0, 0.97, 0.93), smoothstep(0.0, 0.38, mu0));
+        vec3 sky = vec3(0.10, 0.18, 0.36) * smoothstep(-0.15, 0.4, mu0);
+
+        float shadow = 1.0 - 0.6 * sh;
+        vec3 surf = alb * (sunCol * day * shadow + sky * 0.5);
+        float nh = max(dot(nW, normalize(sunW - rd)), 0.0);
+        surf += sunCol * (pow(nh, 260.0) * 0.45 + pow(nh, 45.0) * 0.10) * water * shadow * step(0.0, mu0);
+
+        float alpha = min(thick * 1.1, 0.98);
+        float selfSh = clamp(1.0 - 0.7 * (sh - thick), 0.65, 1.2);
+        vec3 cloud = vec3(0.92, 0.93, 0.95) * (0.80 + 0.22 * thick)
+                   * (sunCol * pow(clamp((mu0 + 0.08) / 1.08, 0.0, 1.0), 0.9) * selfSh + sky * 0.35);
+        vec3 c = mix(surf, cloud, alpha) + alb * 0.0025 + alpha * 0.0015;
+
+        if (mu0 &lt; 0.04 &amp;&amp; water &lt; 0.5 &amp;&amp; alb.b &lt; 0.5) {
+            float pop = 0.05;
+            for (int i = 0; i &lt; 6; i++) pop = max(pop, smoothstep(ear_POP[i].w, 1.0, dot(q, normalize(ear_POP[i].xyz))));
+            float dots = step(0.80, hash13(q * 230.0)) + step(0.93, hash13(q * 420.0));
+            c += vec3(1.0, 0.55, 0.15) * dots * pop * (1.0 - smoothstep(-0.14, 0.04, mu0)) * (1.0 - 0.85 * alpha) * 0.6;
+        }
+
+        float f = 1.0 - mu;
+        float air = 0.045 + 0.80 * f * f * sqrt(f);
+        vec3 airCol = mix(vec3(0.50, 0.20, 0.12), vec3(0.17, 0.38, 0.86), smoothstep(-0.05, 0.35, mu0));
+        c = mix(c, airCol * (0.25 + 0.75 * day), air * smoothstep(-0.18, 0.40, mu0));
+
+        col = mix(col, c * 1.25, cover);
+    }
+
+    col = col / (1.0 + 0.12 * col * col);
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.18);
+    return vec4(col, cover);
+}
+
+float mar_noise(vec3 p) { return 0.5 + 0.5 * noise(p); }
+
+const vec4 mar_ORO[5] = vec4[5](
+    vec4(-0.684,  0.319,  0.656, 0.9940),
+    vec4(-0.947,  0.206,  0.245, 0.9965),
+    vec4(-0.922,  0.026,  0.387, 0.9967),
+    vec4(-0.856, -0.146,  0.496, 0.9965),
+    vec4( 0.491,  0.423,  0.762, 0.9965)
+);
+
+vec4 mar_draw(vec2 uv, mat3 O, float t, float px) {
+
+    mat3 M = rotZ(radians(25.19) * 0.65) * rotX(radians(16.0));
+    vec3 ro = M * (O * vec3(0.0, 0.0, -3.4));
+    vec3 rd = O * normalize(vec3(uv, 3.0));
+    vec3 rdp = M * rd;
+
+    float B = dot(ro, rdp);
+    float disc = B * B - dot(ro, ro) + 1.0;
+    vec3  pc   = ro - B * rdp;
+    float dmin = length(pc);
+
+    float pxw   = 3.4 / 3.0 * px;
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+
+    vec3 sunW = normalize(vec3(-0.55, 0.18, -0.80));
+    vec3 col = vec3(0.0);
+
+    if (cover &lt; 1.0) {
+        float s = dot((pc / dmin) * M, sunW);
+        float h = max(dmin - 1.0, 0.0);
+        col = (vec3(0.50, 0.27, 0.17) * exp(-h * 130.0) * 0.40 + vec3(0.14, 0.18, 0.30) * exp(-h * 45.0) * 0.16)
+            * smoothstep(-0.2, 0.4, s);
+    }
+
+    if (cover &gt; 0.0) {
+        vec3 ps = normalize(disc &gt; 0.0 ? ro - (B + sqrt(disc)) * rdp : pc);
+        vec3 nW = ps * M;
+        float mu  = clamp(dot(nW, -rd), 0.03, 1.0);
+        float mu0 = dot(nW, sunW);
+
+        float spin = TAU / 120.0 * t + 1.35;
+        vec3 q  = rotY(ps, spin);
+        vec3 sq = rotY(M * sunW, spin);
+
+        vec3 e = normalize(vec3(q.z, 0.0, -q.x) + vec3(1e-5, 0.0, 0.0));
+        vec3 n = cross(q, e);
+        const float EPS = 0.0022;
+        vec4 s0 = textureLod(iChannel0, q, 0.0);
+        float he = textureLod(iChannel0, q + e * EPS, 0.0).a;
+        float hn = textureLod(iChannel0, q + n * EPS, 0.0).a;
+        vec3 nb = normalize(q - 1.6 * (e * (he - s0.a) + n * (hn - s0.a)) / EPS);
+
+        float m0 = max(dot(nb, sq), 0.0);
+        float I = mix(2.0 * m0 / (m0 + mu), m0 * 1.25, 0.45) * smoothstep(-0.08, 0.10, mu0);
+        vec3 sunCol = mix(vec3(0.85, 0.55, 0.42), vec3(1.0, 0.97, 0.93), smoothstep(0.0, 0.4, mu0));
+        vec3 c = s0.rgb * (sunCol * I + vec3(0.045, 0.028, 0.020) * smoothstep(-0.15, 0.4, mu0));
+
+        float day = max(mu0, 0.0);
+        vec3 qc = rotY(q, 0.006 * t);
+        float oro = 0.0;
+        for (int i = 0; i &lt; 5; i++) {
+            vec3 o = normalize(mar_ORO[i].xyz);
+            vec3 west = normalize(vec3(-o.z, 0.0, o.x));
+            oro = max(oro, smoothstep(mar_ORO[i].w, 1.0, dot(q, normalize(o + west * 0.075))));
+        }
+        float hood = smoothstep(0.80, 0.93, q.y + 0.04 * sin(9.0 * q.x + 7.0 * q.z));
+        float eq = exp(-pow((q.y - 0.17) / 0.17, 2.0));
+        float wisp = mar_noise(qc * vec3(9.0, 28.0, 9.0)) * 0.65 + mar_noise(qc * vec3(31.0, 70.0, 31.0)) * 0.35;
+        float ice = oro * smoothstep(0.30, 0.85, wisp) * 0.65
+                  + hood * smoothstep(0.30, 0.80, wisp) * 0.45
+                  + eq * smoothstep(0.52, 0.85, wisp) * 0.28;
+        ice = clamp(ice * 1.0, 0.0, 0.8);
+        c = mix(c, vec3(0.66, 0.70, 0.78) * sunCol * (day + 0.03), ice * smoothstep(-0.1, 0.1, mu0));
+
+        float f = 1.0 - mu;
+        float lit = smoothstep(-0.15, 0.40, mu0);
+        c = mix(c, vec3(0.52, 0.29, 0.18) * (0.15 + 0.85 * day), (0.04 + 0.55 * f * f * f) * lit);
+        c += vec3(0.16, 0.24, 0.42) * f * f * f * f * f * 0.35 * lit;
+        c += s0.rgb * 0.003;
+
+        col = mix(col, c * 1.28, cover);
+    }
+
+    col = col / (1.0 + 0.10 * col * col);
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.20);
+    return vec4(col, cover);
+}
+
+const float jup_R_JUP     = 7.1492e7;
+
+const float jup_TIMELAPSE = 35730.0 / 360.0;
+
+const float jup_SPIN_SPEED = TAU / 360.0;
+
+const float jup_GRS_SWIRL = TAU / (6.0 * 86400.0) * jup_TIMELAPSE * 40.0;
+
+const float jup_GRS_LON = -0.66;
+
+const float jup_GRS_LAT = -22.8;
+
+const float jup_GRS_A   = 0.21;
+
+const float jup_GRS_B   = 0.092;
+
+const int jup_NOV = 6;
+
+const vec4 jup_OVAL[6] = vec4[6](
+    vec4( 0.98,  20.2, 0.060, 0.035),
+    vec4( 0.73, -24.6, 0.048, 0.028),
+    vec4( 0.05,  24.4, 0.050, 0.030),
+    vec4(-0.75, -33.2, 0.070, 0.040),
+    vec4( 2.20,  33.0, 0.055, 0.030),
+    vec4( 1.60, -41.0, 0.045, 0.028)
+);
+
+const float jup_OVAL_TYPE[6] = float[6](0.0, 1.0, 0.0, 0.0, 0.0, 0.0);
+
+float jup_windU(float latDeg) {
+    float a  = abs(latDeg);
+    float eq = 95.0 * exp(-a * a / 128.0);
+    float ph = (latDeg &gt; 0.0) ? 23.0 : 26.1;
+    float jt = 45.0 * cos(TAU * (a - ph) / 12.5)
+             * smoothstep(11.0, 17.0, a) * (1.0 - smoothstep(52.0, 68.0, a));
+    return eq + jt;
+}
+
+float jup_windAng(float latDeg) {
+    float c = max(cos(radians(latDeg)), 0.2);
+    return jup_windU(latDeg) / (jup_R_JUP * c) * jup_TIMELAPSE * 320.0;
+}
+
+vec4 jup_flow(vec3 q, float lat, float tph, vec2 gd, float rho, float g) {
+    if (rho &lt; 2.4) {
+        float prof = smoothstep(0.2, 0.8, rho) * (1.0 - smoothstep(1.0, 2.4, rho));
+        float psi = jup_GRS_SWIRL * tph * prof;
+        float c = cos(psi), s = sin(psi);
+        vec2 d2 = vec2(c * gd.x + s * gd.y, -s * gd.x + c * gd.y);
+        float phi0 = radians(jup_GRS_LAT);
+        float lon2 = jup_GRS_LON + d2.x * jup_GRS_A / cos(phi0);
+        float phi2 = phi0 + d2.y * jup_GRS_B;
+        q = vec3(cos(phi2) * sin(lon2), sin(phi2), -cos(phi2) * cos(lon2));
+    }
+    return textureLod(iChannel0, rotY(q, jup_windAng(lat) * tph * (1.0 - g)), 0.0);
+}
+
+vec3 jup_jupiterAlbedo(vec3 q, float t) {
+    float lat = degrees(asin(clamp(q.y, -1.0, 1.0)));
+    float lon = atan(q.x, -q.z);
+    float phi0 = radians(jup_GRS_LAT);
+    vec2 gd = vec2(wrapPI(lon - jup_GRS_LON) * cos(phi0) / jup_GRS_A, (radians(lat) - phi0) / jup_GRS_B);
+    float rho = length(gd);
+    float g = 1.0 - smoothstep(1.2, 2.2, rho);
+
+    float ph0 = fract(t / 25.0);
+    float ph1 = fract(ph0 + 0.5);
+    float w0 = 1.0 - abs(2.0 * ph0 - 1.0);
+    vec4 T = mix(jup_flow(q, lat, (ph1 - 0.5) * 25.0, gd, rho, g),
+                 jup_flow(q, lat, (ph0 - 0.5) * 25.0, gd, rho, g), w0);
+    vec3 col = T.rgb;
+    float d = T.a;
+
+    for (int i = 0; i &lt; jup_NOV; i++) {
+        vec4 o = jup_OVAL[i];
+        float lo = o.x + jup_windAng(o.y) * t;
+        vec2 od = vec2(wrapPI(lon - lo) * cos(radians(o.y)) / o.z,
+                       (radians(lat) - radians(o.y)) / o.w);
+        float r = length(od);
+        if (r &lt; 1.8) {
+            vec3 oc = (jup_OVAL_TYPE[i] &lt; 0.5) ? srgb2lin(vec3(0.95, 0.93, 0.88))
+                                           : srgb2lin(vec3(0.70, 0.50, 0.36));
+            float m = 1.0 - smoothstep(0.45, 1.0, r);
+            oc *= 0.85 + 0.25 * d;
+            col  = mix(col, oc, m * 0.88);
+            col *= 1.0 - 0.10 * exp(-pow((r - 1.20) / 0.28, 2.0));
+        }
+    }
+
+    return col;
+}
+
+vec4 jup_draw(vec2 uv, mat3 O, float t, float px) {
+
+    float spin = jup_SPIN_SPEED * t + 0.40;
+    float tilt = radians(3.13);
+    mat3 M = rotX(tilt);
+
+    vec3 ro = O * vec3(0.0, 0.0, -3.4);
+    vec3 rd = O * normalize(vec3(uv, 3.0));
+
+    vec3 ros = (M * ro) * vec3(1.0, 1.0 / 0.93513, 1.0);
+    vec3 rds = (M * rd) * vec3(1.0, 1.0 / 0.93513, 1.0);
+
+    float A2 = dot(rds, rds);
+    float B2 = dot(ros, rds);
+    float C2 = dot(ros, ros) - 1.0;
+    float disc = B2 * B2 - A2 * C2;
+
+    float tmin  = -B2 / A2;
+    vec3  pc    = ros + tmin * rds;
+    float dmin  = length(pc);
+
+    vec3 sunW = normalize(vec3(-0.52, 0.17, -0.85));
+    vec3 col = vec3(0.0);
+
+    float pxw = 3.4 / 3.0 * px;
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+
+    {
+        vec3 nc = normalize(vec3(pc.x, pc.y / 0.93513, pc.z));
+        vec3 ncw = nc * M;
+        float sunSide = smoothstep(-0.25, 0.6, dot(ncw, sunW));
+        float h = max(dmin - 1.0, 0.0);
+        col += vec3(0.30, 0.42, 0.65) * (0.55 * exp(-h * 38.0) + 0.12 * exp(-h * 9.0)) * sunSide * 0.35;
+    }
+
+    if (cover &gt; 0.0) {
+        vec3 ps = (disc &gt; 0.0) ? ros + (-B2 - sqrt(disc)) / A2 * rds
+                               : pc / max(dmin, 1e-4);
+        vec3 nP = normalize(vec3(ps.x, ps.y / 0.93513, ps.z));
+        vec3 nW = nP * M;
+        float mu  = clamp(dot(nW, -rd), 0.02, 1.0);
+        float mu0 = dot(nW, sunW);
+
+        vec3 q = rotY(ps, spin);
+        vec3 alb = jup_jupiterAlbedo(q, t);
+
+        float mu0c = max(mu0, 0.0);
+        float I = pow(mu0c, 0.70) * (0.35 + 0.65 * pow(mu, 0.30));
+        I *= smoothstep(-0.06, 0.16, mu0);
+        I *= 1.22;
+        vec3 sunCol = vec3(1.00, 0.985, 0.95);
+        vec3 pl = alb * sunCol * I;
+
+        float rim = pow(1.0 - mu, 3.2);
+        float lit = smoothstep(-0.15, 0.5, mu0);
+        pl += vec3(0.20, 0.30, 0.50) * rim * 0.38 * lit;
+        pl += alb * 0.004;
+
+        col = mix(col, pl, cover);
+    }
+
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.30);
+    return vec4(col, cover);
+}
+
+float sat_hash11(float n) {
+    uint q = uint(int(n)) * 1597334673U;
+    q = (q ^ (q &gt;&gt; 15U)) * 3812015801U;
+    return float(q) * (1.0 / 4294967295.0);
+}
+
+float sat_noise1(float x) {
+    float i = floor(x), f = x - i;
+    return mix(sat_hash11(i), sat_hash11(i + 1.0), f * f * (3.0 - 2.0 * f)) * 2.0 - 1.0;
+}
+
+float sat_span(float r, float a, float b, float w) {
+    return smoothstep(a - w, a + w, r) * (1.0 - smoothstep(b - w, b + w, r));
+}
+
+vec4 sat_ring(float r, float w) {
+    if (r &lt; 1.10 || r &gt; 2.36) return vec4(0.0);
+    w = max(w, 0.0015);
+
+    float fine = 0.0, a = 0.55, f = 38.0;
+    for (int i = 0; i &lt; 4; i++) {
+        fine += a * sat_noise1(r * f + float(i) * 31.0) * clamp(1.5 - 2.0 * w * f, 0.0, 1.0);
+        f *= 2.7;
+        a *= 0.75;
+    }
+
+    float D = sat_span(r, 1.11, 1.236, w);
+    float C = sat_span(r, 1.239, 1.527, w);
+    float B = sat_span(r, 1.527, 1.951, w);
+    float cas = sat_span(r, 1.951, 2.027, w);
+    float A = sat_span(r, 2.027, 2.269, w);
+
+    float tB = mix(0.62, 0.97, smoothstep(1.54, 1.70, r)) - 0.15 * smoothstep(1.86, 1.95, r);
+    float alpha = D * 0.015
+                + C * (0.13 + 0.12 * fine + 0.14 * smoothstep(0.35, 0.8, sat_noise1(r * 55.0)))
+                + B * (tB + 0.30 * fine)
+                + cas * (0.10 + 0.10 * fine + 0.18 * sat_span(r, 1.990, 1.997, w))
+                + A * (0.68 + 0.12 * fine - 0.12 * smoothstep(2.05, 2.25, r));
+
+    alpha *= 1.0 - 0.95 * sat_span(r, 2.210, 2.220, w);
+    alpha *= 1.0 - 0.80 * sat_span(r, 2.262, 2.266, w);
+    alpha += 0.35 * exp(-pow((r - 2.326) / max(0.0030, w), 2.0));
+
+    vec3 col = vec3(0.19, 0.15, 0.12) * (D + C)
+             + mix(vec3(0.40, 0.31, 0.21), vec3(0.57, 0.49, 0.37), smoothstep(1.55, 1.75, r)) * B
+             + vec3(0.16, 0.13, 0.11) * cas
+             + vec3(0.52, 0.47, 0.39) * A;
+    col += vec3(0.50, 0.46, 0.40) * step(2.30, r);
+    col *= 1.0 + 0.55 * fine + 0.14 * sat_noise1(r * 23.0) + 0.08 * sat_noise1(r * 71.0);
+
+    return vec4(col, clamp(alpha, 0.0, 0.985));
+}
+
+vec4 sat_draw(vec2 uv, mat3 O, float t, float px) {
+
+    mat3 M = rotX(radians(19.0)) * rotZ(radians(26.73) * 0.55);
+    vec3 ro = M * (O * vec3(0.0, 0.0, -9.0));
+    vec3 rd = M * (O * normalize(vec3(uv, 5.10)));
+    vec3 sunW = normalize(vec3(-0.60, 0.42, -0.68));
+    vec3 sun = M * sunW;
+
+    vec3 S = vec3(1.0, 1.0 / 0.902, 1.0);
+    vec3 o = ro * S, d = rd * S, sn = normalize(sun * S);
+    float A2 = dot(d, d);
+    float B2 = dot(o, d);
+    float disc = B2 * B2 - A2 * (dot(o, o) - 1.0);
+    vec3  pc   = o - (B2 / A2) * d;
+    float dmin = length(pc);
+
+    float pxw   = 9.0 / 5.10 * px;
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+    float tp = disc &gt; 0.0 ? (-B2 - sqrt(disc)) / A2 : -B2 / A2;
+
+    vec3 col = vec3(0.0);
+    float ra = 0.0;
+
+    float halo = max(dmin - 1.0, 0.0);
+    col += vec3(0.32, 0.28, 0.20) * exp(-halo * 110.0) * 0.30 * smoothstep(-0.2, 0.4, dot(normalize(pc), sn));
+
+    if (cover &gt; 0.0) {
+        vec3 ps = disc &gt; 0.0 ? o + tp * d : pc / dmin;
+        vec3 q0 = normalize(ps);
+        vec3 pw = ps / S;
+        vec3 nP = normalize(ps * S);
+        float mu  = clamp(dot(nP, -rd), 0.02, 1.0);
+        float mu0 = dot(nP, sun);
+
+        vec3 q = rotY(q0, TAU / 90.0 * t);
+
+        float y2 = q.y * q.y;
+        float wind = 0.020 * (3.0 * exp(-y2 * 22.0) + 0.8 * sin(q.y * 17.0) * (1.0 - smoothstep(0.75, 0.90, abs(q.y))));
+        float ph = fract(t / 20.0);
+        float ph1 = fract(ph + 0.5);
+        float w0 = 1.0 - abs(2.0 * ph - 1.0);
+        vec4 t0 = textureLod(iChannel0, rotY(q, -wind * (ph  - 0.5) * 20.0), 0.0);
+        vec4 t1 = textureLod(iChannel0, rotY(q, -wind * (ph1 - 0.5) * 20.0), 0.0);
+        vec3 alb = mix(t1.rgb, t0.rgb, w0);
+
+        float I = pow(max(mu0, 0.0), 0.80) * (0.30 + 0.70 * pow(mu, 0.40)) * smoothstep(-0.05, 0.12, mu0);
+
+        float shade = 1.0;
+        float ts = -pw.y / sun.y;
+        if (ts &gt; 0.0) shade = 1.0 - 0.92 * sat_ring(length(pw.xz + ts * sun.xz), pxw).a;
+
+        vec3 c = alb * vec3(1.0, 0.98, 0.93) * I * shade;
+        float f = 1.0 - mu;
+        c += vec3(0.20, 0.19, 0.15) * f * f * f * 0.45 * smoothstep(-0.1, 0.5, mu0) * shade;
+        c += alb * 0.022 * smoothstep(0.1, -0.2, mu0) * step(pw.y * sun.y, 0.0) + alb * 0.003;
+
+        col = mix(col, c * 1.30, cover);
+    }
+
+    float tr = -ro.y / rd.y;
+    if (tr &gt; 0.0 &amp;&amp; (cover &lt;= 0.0 || disc &lt;= 0.0 || tr &lt; tp)) {
+        vec3 p = ro + tr * rd;
+        float r = length(p.xz);
+        float foot = pxw * 0.6 / max(sqrt(abs(rd.y)), 0.3);
+        vec4 R = sat_ring(r, foot);
+        if (R.a &gt; 0.0) {
+            vec3 po = p * S;
+            float b = dot(po, sn);
+            float miss = length(po - b * sn);
+            float lit = b &lt; 0.0 ? smoothstep(0.994, 1.006, miss) : 1.0;
+
+            float spoke = smoothstep(0.55, 0.95, sat_noise1((atan(p.z, p.x) + TAU / 90.0 * t + 3.2) * 9.0))
+                        * sat_span(r, 1.66, 1.88, 0.05);
+            vec3 rc = R.rgb * (0.10 + 1.10 * lit) * (1.0 - 0.12 * spoke);
+            rc += R.rgb * vec3(0.05, 0.04, 0.025) * (1.0 - lit);
+            col = mix(col, rc * 1.30 * 0.92, R.a);
+            ra = R.a;
+        }
+    }
+
+    col = col / (1.0 + 0.10 * col * col);
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.15);
+    return vec4(col, 1.0 - (1.0 - cover) * (1.0 - ra));
+}
+
+const vec3 ura_POLE = vec3(0.676, 0.263, -0.688);
+
+const vec4 ura_RINGS[10] = vec4[10](
+    vec4(1.637, 0.0016, 0.22, 0.0), vec4(1.652, 0.0018, 0.25, 0.0), vec4(1.666, 0.0018, 0.24, 0.0),
+    vec4(1.750, 0.0038, 0.50, 0.0), vec4(1.786, 0.0038, 0.42, 0.0), vec4(1.846, 0.0020, 0.28, 0.0),
+    vec4(1.863, 0.0024, 0.55, 0.0), vec4(1.900, 0.0030, 0.45, 0.0), vec4(1.957, 0.0014, 0.10, 0.0),
+    vec4(2.006, 0.0085, 0.90, 0.0)
+);
+
+float ura_ring(float r, float w) {
+    if (r &lt; 1.50 || r &gt; 2.05) return 0.0;
+    float a = 0.005 * smoothstep(1.52, 1.62, r) * (1.0 - smoothstep(1.95, 2.01, r));
+    for (int i = 0; i &lt; 10; i++) {
+        vec4 R = ura_RINGS[i];
+        float wd = max(R.y, w * 0.7);
+        float x = (r - R.x) / wd;
+        a += R.z * exp(-x * x) * min(1.0, sqrt(R.y / wd) * 1.15);
+    }
+    return clamp(a * 1.8 * 0.75, 0.0, 0.95);
+}
+
+vec4 ura_draw(vec2 uv, mat3 O, float t, float px) {
+
+    vec3 P = normalize(ura_POLE);
+    vec3 ex = normalize(cross(P, vec3(0.0, 0.0, 1.0)));
+    mat3 M = transpose(mat3(ex, P, cross(ex, P)));
+    vec3 ro = M * (O * vec3(0.0, 0.0, -9.0));
+    vec3 rd = M * (O * normalize(vec3(uv, 4.1)));
+    vec3 sunW = normalize(vec3(-0.30, 0.30, -0.90));
+    vec3 sun = M * sunW;
+
+    vec3 S = vec3(1.0, 1.0 / 0.977, 1.0);
+    vec3 o = ro * S, d = rd * S;
+    float A2 = dot(d, d);
+    float B2 = dot(o, d);
+    float disc = B2 * B2 - A2 * (dot(o, o) - 1.0);
+    vec3  pc   = o - (B2 / A2) * d;
+    float dmin = length(pc);
+
+    float pxw   = 9.0 / 4.1 * px;
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+
+    vec3 col = vec3(0.0);
+    float ra = 0.0;
+    vec3 haze = mix(lin(0.72, 0.88, 0.90), lin(0.50, 0.86, 0.93), 0.25);
+    float tp = disc &gt; 0.0 ? (-B2 - sqrt(disc)) / A2 : -B2 / A2;
+
+    if (cover &lt; 1.0) {
+        float h = max(dmin - 1.0, 0.0);
+        col = haze * (0.28 * exp(-h * 110.0) + 0.04 * exp(-h * 28.0))
+            * smoothstep(-0.25, 0.45, dot(normalize(pc * S), sun));
+    }
+
+    if (cover &gt; 0.0) {
+        vec3 ps = disc &gt; 0.0 ? o + (-B2 - sqrt(disc)) / A2 * d : pc / dmin;
+        vec3 q0 = normalize(ps);
+        vec3 nP = normalize(ps * S);
+        float mu  = clamp(dot(nP, -rd), 0.02, 1.0);
+        float mu0 = dot(nP, sun);
+
+        float spin = -TAU / 100.0 * t + 0.6;
+        vec3 q  = rotY(q0, spin);
+
+        float y2 = q.y * q.y;
+        float wind = -0.016 * (-0.7 + 2.8 * y2 - 1.9 * y2 * y2);
+        float ph = fract(t / 18.0);
+        float ph1 = fract(ph + 0.5);
+        float w0 = 1.0 - abs(2.0 * ph - 1.0);
+        vec3 c0 = rotY(q, -wind * (ph  - 0.5) * 18.0);
+        vec3 c1 = rotY(q, -wind * (ph1 - 0.5) * 18.0);
+        vec3 L = mix(textureLod(iChannel0, c1, 0.0).rgb, textureLod(iChannel0, c0, 0.0).rgb, w0);
+
+        vec3 base = mix(lin(0.64, 0.82, 0.84), lin(0.46, 0.80, 0.86), 0.25);
+        vec3 deep = mix(lin(0.56, 0.75, 0.80), lin(0.32, 0.66, 0.79), 0.25);
+        vec3 lite = mix(lin(0.82, 0.90, 0.88), lin(0.76, 0.92, 0.91), 0.25);
+        vec3 alb = mix(base, deep, clamp(-L.x * 2.2, 0.0, 1.0));
+        alb = mix(alb, lite, clamp(L.x * 1.05, 0.0, 1.0));
+        alb *= 1.0 + 0.035 * L.z;
+        float bright = clamp(L.y, 0.0, 1.0);
+
+        float shade = 1.0;
+        vec3 pw = ps / S;
+        float ts = -pw.y / sun.y;
+        if (ts &gt; 0.0) shade = 1.0 - 0.75 * ura_ring(length(pw.xz + ts * sun.xz), pxw);
+
+        float day = max(mu0, 0.0);
+        float I = pow(day, 0.80) * (0.28 + 0.72 * pow(mu, 0.55)) * smoothstep(-0.05, 0.12, mu0);
+        vec3 c = alb * I;
+        float Ic = pow(clamp((mu0 + 0.05) / 1.05, 0.0, 1.0), 0.8) * (0.60 + 0.40 * mu);
+        c = mix(c, lin(0.96, 0.98, 0.98) * Ic, bright * 0.75);
+
+        float f = 1.0 - mu;
+        c = mix(c, haze * (0.08 + 0.78 * day), f * f * f * 0.55 * smoothstep(-0.2, 0.4, mu0));
+        c = c * shade + base * 0.004;
+
+        col = mix(col, c * 1.18, cover);
+    }
+
+    float tr = -ro.y / rd.y;
+    if (tr &gt; 0.0 &amp;&amp; (cover &lt;= 0.0 || disc &lt;= 0.0 || tr &lt; tp)) {
+        vec3 p = ro + tr * rd;
+        float a = ura_ring(length(p.xz), pxw * 0.7 / max(sqrt(abs(rd.y)), 0.35));
+        if (a &gt; 0.0) {
+            vec3 po = p * S, sn = normalize(sun * S);
+            float b = dot(po, sn);
+            float lit = b &lt; 0.0 ? smoothstep(0.994, 1.006, length(po - b * sn)) : 1.0;
+            col = mix(col, lin(0.52, 0.51, 0.50) * (0.08 + 0.92 * lit) * 1.18, a);
+            ra = a;
+        }
+    }
+
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.12);
+    return vec4(col, 1.0 - (1.0 - cover) * (1.0 - ra));
+}
+
+vec4 nep_draw(vec2 uv, mat3 O, float t, float px) {
+
+    mat3 M = rotZ(radians(28.32) * 0.75) * rotX(radians((-12.0)));
+    vec3 ro = M * (O * vec3(0.0, 0.0, -3.4));
+    vec3 rd = M * (O * normalize(vec3(uv, 3.0)));
+    vec3 sunW = normalize(vec3(-0.55, 0.20, -0.80));
+    vec3 sun = M * sunW;
+
+    vec3 S = vec3(1.0, 1.0 / 0.983, 1.0);
+    vec3 o = ro * S, d = rd * S;
+    float A2 = dot(d, d);
+    float B2 = dot(o, d);
+    float disc = B2 * B2 - A2 * (dot(o, o) - 1.0);
+    vec3  pc   = o - (B2 / A2) * d;
+    float dmin = length(pc);
+
+    float pxw   = 3.4 / 3.0 * px;
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+
+    vec3 col = vec3(0.0);
+    vec3 haze = mix(lin(0.62, 0.80, 0.85), lin(0.42, 0.62, 0.95), 0.70);
+
+    if (cover &lt; 1.0) {
+        float h = max(dmin - 1.0, 0.0);
+        col = haze * (0.35 * exp(-h * 110.0) + 0.07 * exp(-h * 28.0))
+            * smoothstep(-0.25, 0.45, dot(normalize(pc * S), sun));
+    }
+
+    if (cover &gt; 0.0) {
+        vec3 ps = disc &gt; 0.0 ? o + (-B2 - sqrt(disc)) / A2 * d : pc / dmin;
+        vec3 q0 = normalize(ps);
+        vec3 nP = normalize(ps * S);
+        float mu  = clamp(dot(nP, -rd), 0.02, 1.0);
+        float mu0 = dot(nP, sun);
+
+        float spin = TAU / 100.0 * t - 0.15;
+        vec3 q  = rotY(q0, spin);
+        vec3 sq = rotY(sun, spin);
+        vec3 tang = sq - q * dot(q, sq);
+
+        float y2 = q.y * q.y;
+        float wind = 0.030 * (-1.0 + 2.9 * y2 - 1.2 * y2 * y2);
+        float ph = fract(t / 16.0);
+        float ph1 = fract(ph + 0.5);
+        float w0 = 1.0 - abs(2.0 * ph - 1.0);
+        vec3 c0 = rotY(q, -wind * (ph  - 0.5) * 16.0);
+        vec3 c1 = rotY(q, -wind * (ph1 - 0.5) * 16.0);
+        vec2 L = mix(textureLod(iChannel0, c1, 0.0).rg, textureLod(iChannel0, c0, 0.0).rg, w0);
+        float cs = textureLod(iChannel0, (w0 &gt; 0.5 ? c0 : c1) + tang * 0.014, 0.0).g;
+
+        vec3 qs = rotY(q, 0.030 * 0.45 * t);
+        vec2 V = textureLod(iChannel0, qs, 0.0).ba;
+        float vs = textureLod(iChannel0, qs + tang * 0.016, 0.0).a;
+
+        vec3 baseN = lin(0.55, 0.74, 0.79);
+        vec3 baseV = lin(0.25, 0.45, 0.80);
+        vec3 deepN = lin(0.45, 0.65, 0.73);
+        vec3 deepV = lin(0.12, 0.27, 0.62);
+        vec3 liteN = lin(0.67, 0.84, 0.86);
+        vec3 liteV = lin(0.37, 0.60, 0.90);
+        vec3 base = mix(baseN, baseV, 0.70);
+        vec3 alb = mix(base, mix(deepN, deepV, 0.70), clamp(-L.x * 1.6, 0.0, 1.0));
+        alb = mix(alb, mix(liteN, liteV, 0.70), clamp(L.x * 1.6, 0.0, 1.0));
+        alb = mix(alb, mix(lin(0.37, 0.55, 0.67), lin(0.07, 0.14, 0.40), 0.70), V.x * 0.88);
+
+        float bright = clamp(max(L.y, V.y), 0.0, 1.0);
+        float shadow = 1.0 - 0.28 * clamp(max(cs, vs) - bright, 0.0, 1.0);
+
+        float day = max(mu0, 0.0);
+        float I = pow(day, 0.85) * (0.25 + 0.75 * pow(mu, 0.55)) * smoothstep(-0.05, 0.12, mu0);
+        vec3 c = alb * I * shadow;
+        float Ic = pow(clamp((mu0 + 0.05) / 1.05, 0.0, 1.0), 0.8) * (0.60 + 0.40 * mu);
+        c = mix(c, lin(0.95, 0.97, 0.99) * Ic, bright * 0.88);
+
+        float f = 1.0 - mu;
+        c = mix(c, haze * (0.08 + 0.80 * day), f * f * f * 0.62 * smoothstep(-0.2, 0.4, mu0));
+        c += base * 0.004;
+
+        col = mix(col, c * 1.25, cover);
+    }
+
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.12);
+    return vec4(col, cover);
+}
+
+vec4 plu_draw(vec2 uv, mat3 O, float t, float px) {
+
+    mat3 M = rotX(radians(18.0));
+    vec3 ro = M * (O * vec3(0.0, 0.0, -3.4));
+    vec3 rd = O * normalize(vec3(uv, 3.0));
+    vec3 rdp = M * rd;
+
+    float B = dot(ro, rdp);
+    float disc = B * B - dot(ro, ro) + 1.0;
+    vec3  pc   = ro - B * rdp;
+    float dmin = length(pc);
+
+    float pxw   = 3.4 / 3.0 * px;
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+
+    vec3 sunW = normalize(vec3(-0.55, 0.18, -0.80));
+    vec3 col = vec3(0.0);
+
+    if (cover &lt; 1.0) {
+        float s = dot((pc / dmin) * M, sunW);
+        float h = max(dmin - 1.0, 0.0);
+        float layers = 1.0 + 0.30 * sin(h * 520.0) * exp(-h * 40.0);
+        col = vec3(0.16, 0.28, 0.55) * (exp(-h * 90.0) * 0.30 + exp(-h * 30.0) * 0.07) * layers
+            * smoothstep(-0.45, 0.35, s) * 1.0;
+    }
+
+    if (cover &gt; 0.0) {
+        vec3 ps = normalize(disc &gt; 0.0 ? ro - (B + sqrt(disc)) * rdp : pc);
+        vec3 nW = ps * M;
+        float mu  = clamp(dot(nW, -rd), 0.03, 1.0);
+        float mu0 = dot(nW, sunW);
+
+        float spin = TAU / 120.0 * t - 3.38;
+        vec3 q  = rotY(ps, spin);
+        vec3 sq = rotY(M * sunW, spin);
+
+        vec3 e = normalize(vec3(q.z, 0.0, -q.x) + vec3(1e-5, 0.0, 0.0));
+        vec3 n = cross(q, e);
+        const float EPS = 0.0022;
+        vec4 s0 = textureLod(iChannel0, q, 0.0);
+        float he = textureLod(iChannel0, q + e * EPS, 0.0).a;
+        float hn = textureLod(iChannel0, q + n * EPS, 0.0).a;
+        vec3 nb = normalize(q - 1.2 * (e * (he - s0.a) + n * (hn - s0.a)) / EPS);
+
+        float m0 = max(dot(nb, sq), 0.0);
+        float I = mix(2.0 * m0 / (m0 + mu), m0 * 1.3, 0.35) * smoothstep(-0.10, 0.03, mu0);
+        vec3 c = s0.rgb * (vec3(1.0, 0.98, 0.95) * I + 0.006);
+        float f = 1.0 - mu;
+        c += vec3(0.16, 0.28, 0.55) * f * f * f * f * 0.40 * smoothstep(-0.25, 0.35, mu0) * 1.0;
+
+        col = mix(col, c * 1.10, cover);
+    }
+
+    col = col / (1.0 + 0.10 * col * col);
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.20);
+    return vec4(col, cover);
+}
+
+mat2 cra_rot(float a) {
+    float c = cos(a), s = sin(a);
+    return mat2(c, s, -s, c);
+}
+
+vec4 cra_nebula(vec2 p) {
+    if (max(abs(p.x), abs(p.y)) &gt;= 1.25) return vec4(0.0);
+    return textureLod(iChannel0, vec3(p / 1.25, 1.0), 0.0);
+}
+
+vec4 cra_draw(vec2 uv, mat3 O, float t, float px) {
+
+    float grow = 1.0 + 0.12 * (1.0 - exp(-t * 0.0006 / 0.12));
+    vec2 p = cra_rot(-radians(36.0)) * uv / (0.90 * grow);
+
+    vec3 fil = cra_nebula(p).rgb;
+    vec2 flow = vec2(sun_noise2(p * 4.0 + vec2(0.11 * t, 0.0)), sun_noise2(p * 4.0 + vec2(7.0, -0.09 * t)));
+    float syn = cra_nebula(p * 0.995 + 0.016 * flow).a * 1.0;
+
+    vec3 synC = mix(vec3(0.16, 0.36, 0.78), vec3(0.78, 0.87, 1.00), smoothstep(0.20, 0.95, syn));
+    vec3 col = fil + synC * syn * 0.80;
+
+    vec2 pc = p - vec2(0.045, -0.025);
+    vec2 e = cra_rot(-0.30) * pc;
+    e.y /= 0.46;
+    float r = length(e);
+    float wob = 0.030 * sun_noise2(pc * 17.0 + vec2(0.25 * t, 3.0));
+    float wave = pow(0.5 + 0.5 * cos((r + wob) * 105.0 - t * 1.4), 6.0);
+    float env = smoothstep(0.045, 0.085, r) * exp(-r / 0.12);
+    float arc = 0.55 + 0.45 * sun_noise2(vec2(atan(e.y, e.x) * 2.5, r * 24.0 - 0.3 * t));
+    col += vec3(0.62, 0.78, 1.00) * wave * env * arc * 0.55;
+    col += vec3(0.55, 0.72, 1.00) * exp(-pow((r - 0.052) / 0.008, 2.0)) * (0.22 + 0.10 * sun_noise2(e * 70.0 + 0.8 * t));
+
+    vec2 j = cra_rot(1.30) * pc;
+    float jet = exp(-pow((j.y + 0.012 * sun_noise2(vec2(j.x * 18.0 - 0.7 * t, 1.0))) / (0.010 + 0.045 * max(j.x, 0.0)), 2.0))
+              * smoothstep(0.015, 0.08, j.x) * (1.0 - smoothstep(0.12, 0.36, j.x));
+    col += vec3(0.50, 0.68, 1.00) * jet * 0.22;
+
+    float beat = fract(t * 1.6);
+    float flash = exp(-pow((beat - 0.15) / 0.05, 2.0)) + 0.45 * exp(-pow((beat - 0.55) / 0.07, 2.0));
+    float d2 = dot(pc, pc);
+    col += vec3(0.85, 0.91, 1.00) * (exp(-d2 / 0.000028) * (0.55 + 2.4 * flash) + exp(-d2 / 0.0006) * 0.14 * (0.4 + flash));
+
+    col = 1.0 - exp(-col * 1.45);
+    col = pow(max(col, 0.0), vec3(1.0 / 2.0));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.28);
+    return vec4(col, clamp(max(col.r, max(col.g, col.b)) * 1.15, 0.0, 0.88));
+}
+
+const float SKY_LAT = 0.70;
+const float SKY_FOCAL = 1.8;
+
+mat3 galaxyBasis() {
+    vec3 n = normalize(vec3(0.34, 0.90, -0.27));
+    vec3 f = normalize(vec3(0.45, 0.0, 0.57));
+    f = normalize(f - n * dot(f, n));
+    return transpose(mat3(cross(n, f), n, f));
+}
+
+vec3 starLayer(vec3 d, float cells, float prob, float gain, float sharp, float pxa, float seed) {
+    vec3 a = abs(d);
+    int ax = a.x &gt; a.y ? (a.x &gt; a.z ? 0 : 2) : (a.y &gt; a.z ? 1 : 2);
+    float major = ax == 0 ? d.x : ax == 1 ? d.y : d.z;
+    vec2 m = ax == 0 ? d.yz : ax == 1 ? d.zx : d.xy;
+    vec2 f = atan(m / abs(major)) * (4.0 / PI);
+    vec2 g = (f * 0.5 + 0.5) * cells;
+    vec2 id = floor(g);
+    float face = float(ax * 2 + (major &gt; 0.0 ? 1 : 0));
+    vec3 key = vec3(id, face + 7.0 * seed);
+    vec3 r = hash33(key);
+    if (r.x &gt; prob) return vec3(0.0);
+    vec3 r2 = hash33(key + 191.0);
+    vec2 sf = (id + 0.2 + 0.6 * r.yz) / cells * 2.0 - 1.0;
+    vec2 tn = tan(sf * (PI / 4.0));
+    float sg = sign(major);
+    vec3 s = ax == 0 ? vec3(sg, tn) : ax == 1 ? vec3(tn.y, sg, tn.x) : vec3(tn, sg);
+    float x = length(d - normalize(s)) / pxa;
+    float mag = pow(r2.x, sharp);
+    float flux = gain * (0.06 + mag);
+    float sigma = 0.62 + 0.55 * mag;
+    float psf = exp(-x * x / (sigma * sigma));
+    psf += 0.035 * mag * mag * exp(-x / 2.4) * (1.0 - smoothstep(3.0, 6.0, x));
+    float T = r2.y;
+    vec3 tint = T &lt; 0.5 ? mix(vec3(1.00, 0.66, 0.42), vec3(1.00, 0.91, 0.80), T * 2.0)
+                        : mix(vec3(1.00, 0.97, 0.95), vec3(0.64, 0.76, 1.00), T * 2.0 - 1.0);
+    return tint * flux * psf;
+}
+
+vec3 starSky(vec3 dir, float pxa) {
+    vec3 g = galaxyBasis() * dir;
+    float lon = atan(g.x, g.z);
+    float lat = asin(clamp(g.y, -1.0, 1.0));
+    vec2 suv = vec2(lon / TAU + 0.5, clamp(lat / (2.0 * SKY_LAT) + 0.5, 2.5 / iResolution.y, 1.0 - 2.5 / iResolution.y));
+    vec4 mw = textureLod(iChannel1, suv, 0.0);
+    float seam = smoothstep(0.0, 2.0 / iResolution.x, min(suv.x, 1.0 - suv.x));
+    mw = mix(textureLod(iChannel1, vec2(2.5 / iResolution.x, suv.y), 0.0), mw, seam);
+    mw *= 1.0 - smoothstep(0.62, 0.68, abs(lat));
+    float scale = clamp(0.0016 / pxa, 0.45, 1.0);
+    vec3 col = mw.rgb * 1.75;
+    col += starLayer(g, 34.0, 0.19, 1.50, 7.0, pxa, 1.0);
+    col += starLayer(g, 90.0, 0.13 + 0.30 * mw.a, 0.55, 6.0, pxa, 2.0);
+    col += starLayer(g, 230.0, 0.045 + 0.75 * mw.a, 0.21 * scale, 4.0, pxa, 3.0);
+    col += vec3(0.00022, 0.00026, 0.00036);
+    return col;
+}
+
+const int GLYPH[18] = int[18](0, 18415150, 16301615, 31491134, 16303663, 32554047, 14815374, 6594844, 32539681, 18405233, 18667121, 15255086, 1097263, 18136623, 16267326, 4329631, 15255089, 4539953);
+const int TEXT[78] = int[78](14, 11, 8, 5, 6, 8, 9, 5, 13, 3, 16, 13, 5, 17, 5, 10, 16, 14, 15, 5, 13, 13, 5, 9, 1, 13, 14, 7, 16, 12, 6, 15, 5, 13, 14, 1, 15, 16, 13, 10, 5, 16, 13, 1, 10, 16, 14, 10, 5, 12, 15, 16, 10, 5, 12, 8, 16, 15, 11, 10, 10, 5, 2, 16, 8, 5, 16, 14, 5, 0, 4, 16, 0, 3, 13, 1, 2, 5);
+const ivec2 SPAN[11] = ivec2[11](ivec2(0, 6), ivec2(6, 7), ivec2(13, 5), ivec2(18, 5), ivec2(23, 4), ivec2(27, 7), ivec2(34, 7), ivec2(41, 6), ivec2(47, 7), ivec2(54, 6), ivec2(60, 18));
+
+float label(vec2 p, int k) {
+    ivec2 sp = SPAN[k];
+    if (p.y &lt; 0.0 || p.y &gt;= 5.0 || p.x &lt; 0.0 || p.x &gt;= float(sp.y) * 7.0) return 0.0;
+    int c = int(p.x / 7.0);
+    vec2 l = vec2(p.x - float(c) * 7.0, 5.0 - p.y);
+    if (l.x &gt;= 5.0) return 0.0;
+    int bit = int(l.x) + 5 * min(int(l.y), 4);
+    return float((GLYPH[TEXT[sp.x + c]] &gt;&gt; bit) &amp; 1);
+}
+
+const vec4 SHOT[11] = vec4[11](
+    vec4(0.82, 1.00, 1.10,  7.0), vec4(0.64, 0.84, 1.10,  0.0), vec4(0.62, 0.82, 1.10,  3.0), vec4(0.66, 0.90, 1.10,  0.0),
+    vec4(0.64, 0.86, 1.10,  0.0), vec4(0.66, 0.88, 1.12,  0.0), vec4(0.86, 1.06, 1.62,  0.0), vec4(0.90, 1.12, 1.40,  0.0),
+    vec4(0.64, 0.86, 1.10,  0.0), vec4(0.60, 0.80, 1.10,  0.0), vec4(0.86, 1.08, 1.30,  0.0)
+);
+
+const vec4 MOVE[11] = vec4[11](
+    vec4(-0.30,  0.30,  0.06, -0.04), vec4( 0.42, -0.34, -0.08,  0.10), vec4(-0.36,  0.40,  0.12, -0.06),
+    vec4( 0.38, -0.42,  0.10, -0.10), vec4(-0.40,  0.36, -0.09,  0.09), vec4( 0.26, -0.30,  0.05, -0.05),
+    vec4(-0.30,  0.28,  0.07, -0.10), vec4( 0.20, -0.22, -0.06,  0.07), vec4(-0.38,  0.38,  0.09, -0.07),
+    vec4( 0.44, -0.36, -0.10,  0.11), vec4( 0.00,  0.00,  0.00,  0.00)
+);
+
+vec4 drawScene(int k, vec2 uv, mat3 O, float t, float px) {
+    if (k == 0) return sun_draw(uv, O, t, px);
+    if (k == 1) return mer_draw(uv, O, t, px);
+    if (k == 2) return ven_draw(uv, O, t, px);
+    if (k == 3) return ear_draw(uv, O, t, px);
+    if (k == 4) return mar_draw(uv, O, t, px);
+    if (k == 5) return jup_draw(uv, O, t, px);
+    if (k == 6) return sat_draw(uv, O, t, px);
+    if (k == 7) return ura_draw(uv, O, t, px);
+    if (k == 8) return nep_draw(uv, O, t, px);
+    if (k == 9) return plu_draw(uv, O, t, px);
+    return cra_draw(uv, O, t, px);
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+    vec2 uv = (fragCoord - 0.5 * iResolution.xy) / (0.5 * iResolution.y);
+    float asp = iResolution.x / iResolution.y;
+    vec4 s = texelFetch(iChannel1, ivec2(0, 0), 0);
+    int k = clamp(int(s.x) - 1, 0, SCENES - 1);
+    float local = clamp(s.w - float(k) * DURATION, 0.0, DURATION);
+    float u = local / DURATION;
+    float arrive = 1.0 - pow(1.0 - s.z, 3.0);
+    float leave = smoothstep(DURATION - 2.2, DURATION, local);
+    float travel = smoothstep(DURATION - 2.2, DURATION, local);
+
+    vec4 sh = SHOT[k];
+    vec4 mv = MOVE[k];
+    float glide = mix(u, u * u * (3.0 - 2.0 * u), 0.6);
+    float yaw = mix(mv.x, mv.y, glide);
+    float pitch = mix(mv.z, mv.w, glide);
+
+    float skyYaw = TAU / float(SCENES) * (float(k) + travel) + mix(yaw, MOVE[k].x, travel) * 0.55 + 0.35;
+    float skyPitch = mix(pitch, MOVE[k].z, travel) * 0.55;
+    mat3 Q = yawMat(skyYaw) * rotX(skyPitch);
+    vec3 dir = Q * normalize(vec3(uv, SKY_FOCAL));
+    float pxa = 2.0 / (iResolution.y * SKY_FOCAL) * (SKY_FOCAL * SKY_FOCAL) / (SKY_FOCAL * SKY_FOCAL + dot(uv, uv));
+
+    vec4 obj = vec4(0.0);
+    float vis = smoothstep(0.0, 0.45, s.z) * (1.0 - smoothstep(0.35, 1.0, leave));
+    if (vis &gt; 0.0) {
+        float fit = min(1.0, asp / sh.z);
+        float zoom = mix(sh.x, sh.y, glide) * fit * mix(0.30, 1.0, arrive) * (1.0 + 0.9 * leave * leave);
+        float side = (k &amp; 1) == 0 ? 1.0 : -1.0;
+        vec2 centre = vec2(side * (mix(0.10, -0.08, glide) + 0.55 * (1.0 - arrive)) - side * (asp + 1.2) * leave * leave, 0.015);
+        float roll = radians(side * mix(-4.0, 4.0, glide));
+        vec2 p = mat2(cos(roll), -sin(roll), sin(roll), cos(roll)) * (uv - centre) / zoom;
+        mat3 O = yawMat(yaw) * rotX(pitch);
+        float px = 2.0 / (iResolution.y * zoom);
+        obj = drawScene(k, p, O, local + sh.w, px);
+        obj = vec4(clamp(obj.rgb, 0.0, 1.0), clamp(obj.a, 0.0, 1.0)) * vis;
+    }
+
+    vec3 col = obj.rgb;
+    if (obj.a &lt; 0.999) {
+        float expo = k == 0 ? mix(1.0, 0.45, vis) : mix(1.0, 0.82, vis);
+        vec3 sky = starSky(dir, pxa) * expo;
+        sky = pow(sky / (1.0 + 0.25 * sky), vec3(1.0 / 2.2));
+        col += sky * (1.0 - obj.a) * (1.0 - 0.6 * clamp(max(obj.r, obj.g), 0.0, 1.0));
+    }
+
+    vec2 q = fragCoord / iResolution.xy;
+    col *= 0.80 + 0.20 * pow(16.0 * q.x * q.y * (1.0 - q.x) * (1.0 - q.y), 0.22);
+
+    float show = smoothstep(0.6, 1.8, local) * (1.0 - smoothstep(7.5, 9.0, local));
+    if (show &gt; 0.0) {
+        float unit = max(1.0, floor(min(iResolution.y / 150.0, iResolution.x / 170.0)));
+        vec2 tp = (fragCoord - floor(iResolution.xy * vec2(0.055, 0.085))) / unit;
+        float ink = label(tp, k);
+        float shadow = label(tp - vec2(0.6, -0.6), k);
+        col = mix(col, vec3(0.0), shadow * show * 0.7);
+        col = mix(col, vec3(0.90, 0.93, 0.98), ink * show);
+        float width = float(SPAN[k].y) * 7.0 - 2.0;
+        if (tp.y &gt; -3.5 &amp;&amp; tp.y &lt; -2.7 &amp;&amp; tp.x &gt; 0.0 &amp;&amp; tp.x &lt; width * smoothstep(0.8, 2.6, local))
+            col = mix(col, vec3(0.45, 0.62, 0.90), show * 0.85);
+    }
+
+    col *= smoothstep(0.0, 0.8, s.w);
+    col += (hash12(fragCoord + fract(float(k) * 0.37) * 91.0) - 0.5) / 255.0;
+    fragColor = vec4(col, 1.0);
+}
+</code></pre><p><a href="https://www.shadertoy.com/view/scSysC">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/porous-infinity">Porous Infinity</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.8be103f3ee.js"></script>
+</body>
+</html>
