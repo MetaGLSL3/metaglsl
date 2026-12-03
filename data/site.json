@@ -34,7 +34,7 @@
       }
     ],
     "accent": "#d4ff3a",
-    "heroShaderId": "silk",
+    "heroShaderId": "hlo1e3x",
     "quality": 0.85,
     "footerText": "© 2026 Asger Andersen — MetaGLSL"
   },
@@ -207,8 +207,11 @@
       "color": "#b48cff",
       "createdAt": "2026-12-02T18:47:19.628Z",
       "thumbTime": 3,
-      "updatedAt": "2026-12-03T10:36:48.346Z",
-      "thumb": "/thumbs/silk.jpg?v=mx7f6xtd"
+      "updatedAt": "2026-12-03T14:33:33.428Z",
+      "thumb": "/thumbs/silk.jpg?v=mx7nnej6",
+      "palette": [
+        "#8c8c8c"
+      ]
     },
     {
       "id": "4s97qg7",
@@ -1982,11 +1985,11 @@
       "color": "#8a7dff",
       "createdAt": "2026-12-03T14:05:12.442Z",
       "thumbTime": 3,
-      "updatedAt": "2026-12-03T14:27:27.051Z",
+      "updatedAt": "2026-12-03T14:33:50.524Z",
       "palette": [
         "#8c8c8c"
       ],
-      "thumb": "/thumbs/hlo1e3x.jpg?v=mx7nfjtq"
+      "thumb": "/thumbs/hlo1e3x.jpg?v=mx7nnrq2"
     },
     {
       "id": "se7tc4z",
@@ -2880,5 +2883,5 @@
       "thumb": "/thumbs/kza9054.jpg?v=mx7n79w1"
     }
   ],
-  "updatedAt": "2026-12-03T14:27:52.241Z"
+  "updatedAt": "2026-12-03T14:33:57.564Z"
 }
