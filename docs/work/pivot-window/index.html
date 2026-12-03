@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pivot Window — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="A clean study of a rotating window frame with sky coloured panes.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/pivot-window/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Pivot Window — MetaGLSL">
+  <meta property="og:description" content="A clean study of a rotating window frame with sky coloured panes.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/pivot-window/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/0mu0350.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Pivot Window — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Pivot Window — MetaGLSL">
+  <meta name="twitter:description" content="A clean study of a rotating window frame with sky coloured panes.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/0mu0350.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Pivot Window","description":"A clean study of a rotating window frame with sky coloured panes.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"3D, Raymarching, Object, Minimal, Study","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/0mu0350.jpg","url":"https://metaglsl3.github.io/metaglsl/work/pivot-window/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Pivot Window</h1><p>A clean study of a rotating window frame with sky coloured panes.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>3D</li><li>Raymarching</li><li>Object</li><li>Minimal</li><li>Study</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/0mu0350.jpg" alt="Still frame of the Pivot Window shader" width="1200" height="630">
+<h2>Source</h2><pre><code>
+#define AA 3
+
+const float PI       = 3.14159265359;
+const float HL       = 3.5; 
+const float HR       = 2.3;
+const float W2       = 2.0;
+const float TH       = 0.14;
+const float ROD_R    = 0.06;
+const float ROD_H    = 2.65;
+const float CAP_R    = 0.11;
+const float CAM_Z    = 11.0;
+const float TAN_HALF = 0.30573;
+const float SPEED    = 0.8;
+
+const vec3 LDIR  = vec3(-0.399, 0.648, 0.648);
+const vec3 FRAME = vec3(0.93, 0.91, 0.86);
+const vec3 EDGE  = vec3(0.60, 0.55, 0.48);
+const vec3 GL_TOP = vec3(0.52, 0.70, 0.86);
+const vec3 GL_BOT = vec3(0.80, 0.89, 0.95);
+
+void slab(vec3 n, float d, vec3 ro, vec3 rd,
+          inout float tn, inout float tf, inout vec3 nor)
+{
+    float nd = dot(n, rd);
+    float no = dot(n, ro);
+    if (abs(nd) &lt; 1e-9)
+    {
+        if (no &gt; d) tf = -1e9;
+        return;
+    }
+    float t = (d - no) / nd;
+    if (nd &lt; 0.0) { if (t &gt; tn) { tn = t; nor = normalize(n); } }
+    else          { tf = min(tf, t); }
+}
+
+float hitBoard(vec3 ro, vec3 rd, out vec3 nor)
+{
+    const float A   = (HR - HL) / (4.0 * W2); 
+    const float YT0 = HL * 0.5 + A * W2;
+    float tn = -1e9, tf = 1e9;
+    nor = vec3(0.0);
+    slab(vec3( 0.0,  0.0,  1.0), TH * 0.5, ro, rd, tn, tf, nor);
+    slab(vec3( 0.0,  0.0, -1.0), TH * 0.5, ro, rd, tn, tf, nor);
+    slab(vec3( 1.0,  0.0,  0.0), W2,       ro, rd, tn, tf, nor);
+    slab(vec3(-1.0,  0.0,  0.0), W2,       ro, rd, tn, tf, nor);
+    slab(vec3(-A,    1.0,  0.0), YT0,      ro, rd, tn, tf, nor);
+    slab(vec3(-A,   -1.0,  0.0), YT0,      ro, rd, tn, tf, nor);
+    return (tn &lt; tf &amp;&amp; tn &gt; 0.0) ? tn : 1e9;
+}
+
+vec3 paint(float s, float v)
+{
+    const float ms = 0.06, mv = 0.08, bw = 0.045, bh = 0.055;
+    float s0 = s &lt; 0.5 ? ms : 0.5 + bw * 0.5;
+    float s1 = s &lt; 0.5 ? 0.5 - bw * 0.5 : 1.0 - ms;
+    float v0 = v &lt; 0.5 ? mv : 0.5 + bh * 0.5;
+    float v1 = v &lt; 0.5 ? 0.5 - bh * 0.5 : 1.0 - mv;
+    bool inpane = s &gt; s0 &amp;&amp; s &lt; s1 &amp;&amp; v &gt; v0 &amp;&amp; v &lt; v1;
+    float ps = (s - s0) / (s1 - s0);
+    float pv = (v - v0) / (v1 - v0);
+
+    vec3 col = FRAME;
+    if (inpane)
+    {
+        vec3 glass = mix(GL_BOT, GL_TOP, pv);
+        float sh = 1.0 - 0.38 * smoothstep(0.80, 0.86, pv)
+                       - 0.28 * (1.0 - smoothstep(0.07, 0.11, ps));
+        col = glass * clamp(sh, 0.0, 1.0);
+    }
+    bool nearPane = s &gt; s0 - 0.012 &amp;&amp; s &lt; s1 + 0.012 &amp;&amp; v &gt; v0 - 0.012 &amp;&amp; v &lt; v1 + 0.012;
+    bool outl = nearPane &amp;&amp;
+        ( ((abs(s - s0) &lt; 0.006 || abs(s - s1) &lt; 0.006) &amp;&amp; v &gt; v0 - 0.006 &amp;&amp; v &lt; v1 + 0.006) ||
+          ((abs(v - v0) &lt; 0.006 || abs(v - v1) &lt; 0.006) &amp;&amp; s &gt; s0 - 0.006 &amp;&amp; s &lt; s1 + 0.006) );
+    if (outl) col = FRAME * 0.72;
+    if (s &lt; 0.012 || s &gt; 0.988 || v &lt; 0.014 || v &gt; 0.986) col = FRAME * 0.78;
+    return col;
+}
+
+float hitRod(vec3 ro, vec3 rd, out vec3 n)
+{
+    n = vec3(0.0);
+    float a = dot(rd.xz, rd.xz);
+    float b = dot(ro.xz, rd.xz);
+    float c = dot(ro.xz, ro.xz) - ROD_R * ROD_R;
+    float disc = b * b - a * c;
+    if (disc &lt;= 0.0) return 1e9;
+    float t = (-b - sqrt(disc)) / a;
+    float y = ro.y + rd.y * t;
+    if (t &lt;= 0.0 || abs(y) &gt;= ROD_H) return 1e9;
+    vec3 p = ro + rd * t;
+    n = vec3(p.x, 0.0, p.z) / ROD_R;
+    return t;
+}
+
+float hitSphere(vec3 ro, vec3 rd, vec3 c, float r, out vec3 n)
+{
+    n = vec3(0.0);
+    vec3 oc = ro - c;
+    float b = dot(oc, rd);
+    float cc = dot(oc, oc) - r * r;
+    float disc = b * b - cc;
+    if (disc &lt;= 0.0) return 1e9;
+    float t = -b - sqrt(disc);
+    if (t &lt;= 0.0) return 1e9;
+    n = (ro + rd * t - c) / r;
+    return t;
+}
+
+vec3 w2o(vec3 v, float c, float s) { return vec3(c * v.x - s * v.z, v.y,  s * v.x + c * v.z); }
+vec3 o2w(vec3 v, float c, float s) { return vec3(c * v.x + s * v.z, v.y, -s * v.x + c * v.z); }
+
+float hash12(vec2 p)
+{
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord)
+{
+    float theta = (iMouse.z &gt; 0.0) ? iMouse.x / iResolution.x * 2.0 * PI
+                                   : iTime * SPEED;
+    float c = cos(theta), s = sin(theta);
+
+    vec3 tot = vec3(0.0);
+    for (int j = 0; j &lt; AA; j++)
+    for (int i = 0; i &lt; AA; i++)
+    {
+        vec2 o  = (vec2(float(i), float(j)) + 0.5) / float(AA) - 0.5;
+        vec2 fc = fragCoord + o;
+        vec2 uv = (2.0 * fc - iResolution.xy) / iResolution.y;
+        vec3 ro = vec3(0.0, 0.0, CAM_Z);
+        vec3 rd = normalize(vec3(uv * TAN_HALF, -1.0));
+
+        float gy = 1.0 - fc.y / iResolution.y;
+        vec3 col = mix(vec3(0.80, 0.82, 0.85), vec3(0.66, 0.68, 0.72), gy);
+        col = pow(col, vec3(2.2));
+
+        vec3 nB, nR, n1, n2;
+        float tb = hitBoard(w2o(ro, c, s), w2o(rd, c, s), nB);
+        float tr = hitRod(ro, rd, nR);
+        float t1 = hitSphere(ro, rd, vec3(0.0,  ROD_H, 0.0), CAP_R, n1);
+        float t2 = hitSphere(ro, rd, vec3(0.0, -ROD_H, 0.0), CAP_R, n2);
+        float t  = min(min(tb, tr), min(t1, t2));
+
+        if (t &lt; 1e8)
+        {
+            if (tb == t)
+            {
+                vec3 po = w2o(ro + rd * tb, c, s);
+                float ss = (po.x + W2) / (2.0 * W2);
+                float hs = mix(HL, HR, ss);
+                float vv = (po.y + hs * 0.5) / hs;
+                vec3 alb = (abs(nB.z) &gt; 0.5) ? paint(ss, vv) : EDGE;
+                alb = pow(alb, vec3(2.2));
+                vec3 nw = o2w(nB, c, s);
+                if (dot(nw, rd) &gt; 0.0) nw = -nw;
+                col = alb * (0.58 + 0.42 * max(dot(nw, LDIR), 0.0));
+            }
+            else
+            {
+                vec3 n = (tr == t) ? nR : ((t1 == t) ? n1 : n2);
+                vec3 base = (tr == t) ? vec3(0.55, 0.57, 0.60) : vec3(0.70, 0.72, 0.75);
+                col = pow(base, vec3(2.2)) * (0.5 + 0.5 * max(dot(n, LDIR), 0.0));
+            }
+        }
+        tot += col;
+    }
+    vec3 col = tot / float(AA * AA);
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    col += (hash12(fragCoord) - 0.5) / 255.0;
+    fragColor = vec4(col, 1.0);
+}
+</code></pre><p><a href="https://www.shadertoy.com/view/NcsyDf">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/sliding-mosaic">Sliding Mosaic</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

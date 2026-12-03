@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Parallax Cloud Sea — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="A bright carpet of billowing clouds scrolls by with layered depth.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/parallax-cloud-sea/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Parallax Cloud Sea — MetaGLSL">
+  <meta property="og:description" content="A bright carpet of billowing clouds scrolls by with layered depth.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/parallax-cloud-sea/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/3zjw4p5.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Parallax Cloud Sea — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Parallax Cloud Sea — MetaGLSL">
+  <meta name="twitter:description" content="A bright carpet of billowing clouds scrolls by with layered depth.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/3zjw4p5.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Parallax Cloud Sea","description":"A bright carpet of billowing clouds scrolls by with layered depth.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Clouds, Sky, Parallax, Volumetric, Bright","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/3zjw4p5.jpg","url":"https://metaglsl3.github.io/metaglsl/work/parallax-cloud-sea/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Parallax Cloud Sea</h1><p>A bright carpet of billowing clouds scrolls by with layered depth.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Clouds</li><li>Sky</li><li>Parallax</li><li>Volumetric</li><li>Bright</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/3zjw4p5.jpg" alt="Still frame of the Parallax Cloud Sea shader" width="1200" height="630">
+<h2>Source</h2><pre><code>vec3 hash33(ivec3 c) {
+    uvec3 v = uvec3(c) * 1664525u + 1013904223u;
+    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+    v ^= v &gt;&gt; 16u;
+    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;
+    return vec3(v &gt;&gt; 8u) / 16777215.0;
+}
+
+float gnoise(vec3 p) {
+    ivec3 i = ivec3(floor(p));
+    vec3 f = fract(p);
+    vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+
+    float g[8];
+    for (int k = 0; k &lt; 8; k++) {
+        ivec3 o = ivec3(k &amp; 1, (k &gt;&gt; 1) &amp; 1, k &gt;&gt; 2);
+        g[k] = dot(hash33(i + o) * 2.0 - 1.0, f - vec3(o));
+    }
+    return mix(mix(mix(g[0], g[1], u.x), mix(g[2], g[3], u.x), u.y),
+               mix(mix(g[4], g[5], u.x), mix(g[6], g[7], u.x), u.y), u.z);
+}
+
+float worley2(vec3 p) {
+    ivec3 i = ivec3(floor(p));
+    vec3 f = fract(p);
+    ivec3 n = ivec3(step(0.5, f)) * 2 - 1;
+    float m = 9.0;
+    for (int k = 0; k &lt; 8; k++) {
+        ivec3 o = ivec3(k &amp; 1, (k &gt;&gt; 1) &amp; 1, k &gt;&gt; 2) * n;
+        vec3 r = vec3(o) + 0.15 + 0.7 * hash33(i + o) - f;
+        m = min(m, dot(r, r));
+    }
+    return m;
+}
+
+vec2 getPM() {
+    return vec2(sin(iTime * 0.21), 0.6 * sin(iTime * 0.17 + 1.3));
+}
+
+float lobesRange(vec3 p, float d, float lod, int o0, int o1, inout vec3 q, inout float fr) {
+    mat3 ROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+    float fine = 0.35 + 0.65 * smoothstep(-5.0, 3.0, p.y);
+    for (int o = o0; o &lt; o1; o++) {
+        float wgt = clamp(lod - float(o), 0.0, 1.0);
+        if (wgt &lt;= 0.0) break;
+        float x = max(1.0 - worley2(q * fr) * (1.0 / 0.36), 0.0);
+        float h = 0.6 / fr * (o == 0 ? 1.0 : o == 1 ? 1.3 : o == 2 ? 1.0 : 0.75) * (o == 0 ? 1.0 : fine) * wgt;
+        d -= h * x * inversesqrt(x + 0.04) * clamp(1.0 - d / (1.5 * h), 0.0, 1.0);
+        q = ROT * q + 3.1;
+        fr *= 2.1;
+    }
+    return d;
+}
+
+float lobes(vec3 p, float d, float lod) {
+    vec3 q = p;
+    float fr = 0.5;
+    return lobesRange(p, d, lod, 0, 4, q, fr);
+}
+
+float puff(float d)           { return smoothstep(0.0, 0.18, -d); }
+float puffL(float d, float w) { return smoothstep(-0.3 * w, w, -d); }
+
+float bumps(vec3 p, float oct) {
+    mat3 ROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+    p = p * 3.0 + vec3(-0.3 * iTime, -0.15 * iTime, 0.0);
+    float n = 0.0, a = 1.0;
+    for (int o = 0; o &lt; 4; o++) {
+        float w = clamp(oct - float(o), 0.0, 1.0);
+        if (w &lt;= 0.0) break;
+        n += a * w * abs(gnoise(p));
+        p = ROT * p * 2.03;
+        a *= 0.5;
+    }
+    return n - 0.28;
+}
+
+float hg(float c, float g) {
+    float b = 1.0 + g * g - 2.0 * g * c;
+    return (1.0 - g * g) / (b * sqrt(b));
+}
+
+vec3 linearToSrgb(vec3 c) {
+    c = clamp(c, 0.0, 1.0);
+    return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+}
+
+int gBX, gBZ;
+
+void heapSetup() {
+    vec2 pm = getPM();
+    float camX = -iTime * 0.7 + pm.x * 6.0;
+    float camZ = -pm.x * 4.0;
+    gBX = int(floor(camX * 0.25)) - 64;
+    gBZ = int(floor(camZ * 0.25)) - 16;
+}
+
+float heaps(vec3 p) {
+    ivec2 cell = ivec2(floor(p.xz * 0.25));
+    float d = 1e3;
+
+    for (int n = 0; n &lt; 9; n++) {
+        ivec2 c = cell + ivec2(n % 3 - 1, n / 3 - 1);
+
+        ivec3 cc = ivec3(gBX + ((c.x - gBX) &amp; 127), 0, gBZ + ((c.y - gBZ) &amp; 63));
+
+        float life = fract(iTime * 0.03 + hash33(cc + ivec3(0, 2, 0)).x);
+        float gr = smoothstep(0.0, 0.75, life) * (1.0 - smoothstep(0.9, 1.0, life));
+        if (gr &lt; 0.02) continue;
+
+        vec3 h = hash33(cc);
+        vec3 g = hash33(cc + ivec3(0, 1, 0));
+
+        float r = 4.0 * (0.34 + 0.18 * g.x) * (0.6 + 0.4 * gr);
+        float topMax = cc.z &lt; 5 ? 2.5 + 2.5 * g.y : cc.z &lt; 11 ? 5.5 + 3.5 * g.y : 2.5 + 4.0 * g.y;
+        float top = -8.0 + (topMax + 8.0) * gr;
+        vec2 ctr = (vec2(cc.xz) + 0.3 + 0.4 * h.xy) * 4.0;
+        vec4 b = vec4(ctr, g.z, h.x);
+
+        vec3 q = p - vec3(b.x, 0.0, b.y);
+        float y = clamp(q.y, -8.0, top);
+        float rad = r * (0.65 + 1.2 * smoothstep(top, top - 6.0, y));
+
+        float lb = (length(vec2(max(length(q.xz) - 0.5 * r, 0.0), q.y - y)) - rad) * 0.7;
+        if (lb &gt; d + 1.0) continue;
+
+        vec2 wob = vec2(sin(y * 0.7 + 6.28 * b.z), cos(y * 0.6 + 6.28 * b.w)) * 0.35 * r;
+        float tower = (length(q - vec3(wob.x, y, wob.y)) - rad) * 0.7;
+
+        float k = max(1.0 - abs(d - tower), 0.0);
+        d = min(d, tower) - k * k * 0.25;
+    }
+    return d;
+}
+
+float cloud(vec3 p, float lod) {
+    float d = heaps(p);
+    return d &gt; 2.0 ? d : lobes(p, d, lod);
+}
+
+float sunDepth(vec3 p, vec3 L, float lod) {
+    float od = 0.0, s = 0.1;
+    for (int k = 0; k &lt; 5; k++) {
+        float kk = float(k) * (8.0 / float(5));
+        p += L * s;
+        float l = k == 0 ? min(lod, 4.0) : kk &lt; 3.0 ? 3.0 : kk &lt; 5.0 ? 2.0 : 1.0;
+        float d = cloud(p, l);
+        if (kk &lt; 3.0 &amp;&amp; d &lt; 0.45) d -= bumps(p, 2.0);
+        od += puffL(d, 0.18 * (1.0 + 1.5 * kk)) * s;
+        s *= 2.0;
+    }
+    return od;
+}
+
+float skyLayer(vec3 p, float dy, float lod, float w, float k) {
+    return puffL(cloud(p + vec3(0.0, dy, 0.0), lod), w) * k;
+}
+
+float skyDepth(vec3 p) {
+    return skyLayer(p, 1.5, 2.0, 1.0, 2.2);
+}
+
+vec3 render(vec2 fragCoord, float jit)
+{
+    vec3 HAZE = vec3(0.66, 0.68, 0.76);
+    vec3 SUN_COL = 2.2 * exp(-vec3(0.04, 0.10, 0.23) * 3.5);
+    vec3 SKY_AMB = vec3(0.35, 0.50, 0.90);
+    vec3 ABSORB = vec3(0.0, 0.005, 0.01);
+    vec3 SIG_T = 18.0 * (1.0 + ABSORB);
+    vec3 ALBEDO = 1.0 / (1.0 + ABSORB);
+
+    vec2 uv = (fragCoord - 0.5 * iResolution.xy) / iResolution.y;
+    vec3 L = normalize(vec3(-0.45, 0.55, 0.7));
+    vec2 pm = getPM();
+    vec3 ro = vec3(-iTime * 0.7 + pm.x * 6.0,
+                   14.0 + pm.y * 1.5,
+                   -pm.x * 4.0);
+    float pitch = -0.65 - pm.y * 0.08;
+    float yaw   = -pm.x * 0.20;
+    vec3 fw = vec3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch));
+    vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fw));
+    vec3 up = cross(fw, right);
+    vec3 rd = normalize(uv.x * right + uv.y * up + 0.9 * fw);
+
+    float cs = dot(rd, L);
+    float ph = mix(hg(cs, -0.2), hg(cs, 0.6), 0.3) + 0.05 * hg(cs, 0.9);
+    float phS = mix(ph, 1.0, 0.6);
+
+    float tEnd = min(90.0, rd.y &gt; 0.0 ? (10.5 - ro.y) / rd.y : (-8.0 - ro.y) / rd.y);
+    float t = 0.0;
+    vec3 T = vec3(1.0), S = vec3(0.0);
+    if (ro.y &gt; 10.5) t = (10.5 - ro.y) / rd.y;
+    float px = 0.5 / (iResolution.y * 0.9);
+    vec3 lumc = vec3(0.0);
+    float tNext = -1.0;
+
+    for (int i = 0; i &lt; 280 &amp;&amp; t &lt; tEnd &amp;&amp; T.r &gt; 0.03; i++) {
+        float dt = 0.045 + 0.006 * t;
+        vec3 p = ro + rd * (t + jit * dt);
+        float hd = heaps(p);
+        if (hd &gt; 2.0) {
+            vec2 f = mod(p.xz, 4.0);
+            float edge = min(min(f.x, 4.0 - f.x), min(f.y, 4.0 - f.y));
+            t += max(min(hd - 1.9, edge + 0.1), dt);
+            continue;
+        }
+        vec3 lq = p;
+        float lfr = 0.5;
+        float d = lobesRange(p, hd, 2.0, 0, 2, lq, lfr);
+        float dc = d - 0.3;
+        if (dc &gt; 0.0) {
+            t += max(dc * 0.5, dt);
+            continue;
+        }
+        float lod = clamp(log2(0.6 / (px * max(t, 0.1))) / 1.07 + 1.0, 3.0, 5.0);
+        d = lobesRange(p, d, lod, 2, 4, lq, lfr);
+        if (d &gt; 0.55) {
+            t += max((d - 0.55) * 0.5, dt);
+            continue;
+        }
+        float foct = clamp(log2(0.33 / (2.0 * px * max(t, 0.1))) + 1.0, 1.0, 4.0);
+        d -= bumps(p, foct);
+        float dens = puff(d);
+        if (dens &lt;= 0.0) {
+            t += dt;
+            continue;
+        }
+
+        if (t &gt;= tNext) {
+            vec3 so = SIG_T * sunDepth(p, L, lod);
+            vec3 sun = exp(-so) * ph
+                     + 0.35 * (0.5   * exp(-0.25  * so)
+                             + 0.25  * exp(-0.06  * so)
+                             + 0.125 * exp(-0.015 * so)) * phS;
+            float hy = smoothstep(-4.0, 8.0, p.y);
+            vec3 amb = 0.85 * SKY_AMB * (0.1 + 0.25 * hy) * exp(-1.5 * skyDepth(p));
+            lumc = 2.0 * SUN_COL * sun + amb;
+            tNext = t + 3.0 * dt;
+        }
+        vec3 lum = mix(lumc, HAZE, 1.0 - exp(-0.018 * max(t - 8.0, 0.0)));
+        vec3 tr = exp(-SIG_T * dens * dt);
+        S += T * ALBEDO * (1.0 - tr) * lum;
+        T *= tr;
+        t += dt;
+    }
+    vec3 l = S + T * HAZE;
+
+    float m = max(max(l.r, l.g), max(l.b, 1e-6));
+    return l * ((1.0 - exp(-1.1 * m)) / m);
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord)
+{
+    heapSetup();
+
+    vec2 fc = floor(fragCoord) + 0.5;
+    float jit = fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715))));
+    fragColor = vec4(linearToSrgb(render(fc, jit)), 1.0);
+}</code></pre><p><a href="https://www.shadertoy.com/view/7cXyzl">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/waterfall-tunnel">Waterfall Tunnel</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

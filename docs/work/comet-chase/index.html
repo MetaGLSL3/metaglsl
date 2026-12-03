@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Comet Chase — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Bright comets with long luminous tails glide along a corridor of coloured tiles.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/comet-chase/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Comet Chase — MetaGLSL">
+  <meta property="og:description" content="Bright comets with long luminous tails glide along a corridor of coloured tiles.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/comet-chase/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/4q59prw.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Comet Chase — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Comet Chase — MetaGLSL">
+  <meta name="twitter:description" content="Bright comets with long luminous tails glide along a corridor of coloured tiles.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/4q59prw.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Comet Chase","description":"Bright comets with long luminous tails glide along a corridor of coloured tiles.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Tunnel, Neon, Colorful, Raymarching, Animation","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/4q59prw.jpg","url":"https://metaglsl3.github.io/metaglsl/work/comet-chase/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Comet Chase</h1><p>Bright comets with long luminous tails glide along a corridor of coloured tiles.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Tunnel</li><li>Neon</li><li>Colorful</li><li>Raymarching</li><li>Animation</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/4q59prw.jpg" alt="Still frame of the Comet Chase shader" width="1200" height="630">
+<h2>Source</h2><pre><code>#define Z smoothstep
+#define B vec3
+#define N vec2
+#define A float
+#define I sin
+#define J fract
+#define K 6.2831853
+#define P(x) (.5 + .5 * cos(K * (x + B(0, .33, .67))))
+#define H(p) J(I(dot(p, N(127.1, 311.7))) * 43758.5453)
+#define M(v) max(abs(v.x), abs(v.y))
+
+A C, z;
+
+// BLOBS
+const int NB = 10;
+const A TAIL_LAG   = .22;  
+const A TAIL_WIDTH = .6;    
+const A TAIL_GLOW  = .6;  
+
+B bP0[NB], bP1[NB], bP2[NB];
+A bRad[NB];
+
+N R(N v, A a) {
+    return cos(a) * v + I(a) * N(v.y, -v.x);
+}
+
+A L(B a, B p) {
+    B u = a * C + p;
+    return dot(B(.2, .11, .07), ((I(u) - I(u + a * z)) / a + z * cos(u)) / a);
+}
+
+// BLOBS
+A WallR(A zz, A T) {
+    return 1. + .045 * I(.55 * (zz + C) - T * 3.4) + .025 * I(.21 * (zz + C) + T * .7);
+}
+
+void BlobPos(A j, A T, out B pos, out A rad, out A life) {
+    N hp = N(j * 11.1, j * 7.3);
+    A h1 = H(hp),
+      h2 = H(hp + 4.1),
+      h3 = H(hp + 8.9),
+      h4 = H(hp + 13.3);
+
+    A speed  = .18 + .14 * h1;
+    life     = J(T * speed + h2);
+    A depth  = mix(-1.5, 55., life);
+    A fadeIn = Z(-1.5, 1.5, depth);
+
+    A r0 = (.1 + .08 * h3) * fadeIn;
+    A wallRad = WallR(depth, T) + r0 * .5;
+
+    A bSpeed = 2.2 + 2.6 * h3;
+    A bounce = abs(J(T * bSpeed * .25 + h1 * 5.) * 2. - 1.);
+    A radius = wallRad * (.08 + .92 * bounce);
+
+    A ang = h4 * K + T * (.4 + .5 * h2);
+    pos = B(radius * cos(ang), radius * sin(ang), depth);
+    rad = r0;
+}
+
+void Blob(A j, A T, out B col) {
+    N hp = N(j * 11.1, j * 7.3);
+    A h1 = H(hp), h2 = H(hp + 4.1);
+
+    A r, life, l1, l2, r1;
+    B p1, p2;
+    int ji = int(j);
+    BlobPos(j, T, bP0[ji], r, life);
+    BlobPos(j, T - TAIL_LAG,      p1, r1, l1);
+    BlobPos(j, T - TAIL_LAG * 2., p2, r1, l2);
+
+    if (l1 &gt; life) p1 = bP0[ji];
+    if (l2 &gt; l1 || l2 &gt; life) p2 = p1;
+
+    bP1[ji] = p1;
+    bP2[ji] = p2;
+    bRad[ji] = r;
+    col = P(h1 + .3 * h2 + T * .05) * 1.8;
+}
+// Comet tail
+A Seg(B p, B a, B b, A ra, A rb, out B cp) {
+    B ba = b - a;
+    A h = clamp(dot(p - a, ba) / max(dot(ba, ba), 1e-6), 0., 1.);
+    cp = a + ba * h;
+    return length(p - cp) - mix(ra, rb, h);
+}
+// Comet tail
+A Comet(B p, int j, out B cp, out A along) {
+    A r = bRad[j];
+    B c1, c2;
+    A d1 = Seg(p, bP0[j], bP1[j], r, r * TAIL_WIDTH, c1);
+    A d2 = Seg(p, bP1[j], bP2[j], r * TAIL_WIDTH, r * .05, c2);
+    if (d1 &lt; d2) { cp = c1; along = 0.; return d1; }
+    cp = c2; along = 1.; return d2;
+}
+
+void mainImage(out vec4 O, N U) {
+    N r = iResolution.xy,
+      u = (U - .5 * r) / r.y,
+      q;
+    A T = iTime,
+      t = 0.,
+      s,
+      Y = dot(u, u);
+    C = T * 4. + 1.5 * I(T * .4);
+    B d = normalize(B(
+        R(u, -.425 * (I(.21 * C) + .55 * I(.09 * C + 1.) + .35 * cos(.37 * C)) + .03 * I(T * .25))
+            + N(I(T * .8), cos(T * .6)) * .005,
+        .9 + .05 * I(T * .5)));
+
+    // BLOBS
+    B blobCol[NB];
+    for (int j = 0; j &lt; NB; j++)
+        Blob(A(j), T, blobCol[j]);
+
+    B glow = B(0);
+    A hitBlob = -1.;
+    B hitCP = B(0);
+    A hitAlong = 0.;
+
+    // BLOBS
+    for (int si = 0; si &lt; 300 &amp;&amp; t &lt; 70.; si++) {
+        z = d.z * t;
+        q = d.xy * t - N(L(B(.21, .09, .37), B(0, .09, K / 4.)),
+                          L(B(.17, .13, .29), B(K / 4., .26, .145)));
+        s = WallR(z, T) - length(q);
+
+        B pp = B(q, z);
+        A db[NB], al[NB];
+        A closest = 1e5, closestJ = -1.;
+        B closestCP = B(0);
+        A closestAl = 0.;
+        for (int j = 0; j &lt; NB; j++) {
+            B cp;
+            db[j] = Comet(pp, j, cp, al[j]);
+            if (db[j] &lt; closest) { closest = db[j]; closestJ = A(j); closestCP = cp; closestAl = al[j]; }
+        }
+        if (closest &lt; s) { s = closest; hitBlob = closestJ; hitCP = closestCP; hitAlong = closestAl; }
+        else hitBlob = -1.;
+
+        if (s &lt; .0015) break;
+
+        A dt = max(s * .55, .004);
+        for (int j = 0; j &lt; NB; j++) {
+            A gw = mix(1., TAIL_GLOW, al[j]);
+            glow += blobCol[j] * exp(-db[j] * db[j] * 55.) * dt * 3.5 * gw;
+        }
+        t += dt;
+    }
+
+    A w = d.z * t + C,
+      a = atan(q.y, q.x) / K;
+    N c = N(a * 40., w / .157),
+      i = floor(c),
+      f = c - i - .5,
+      F = R(f, (H(i) - .5) * .22);
+    A h = H(i),
+      g = H(i + 7.3),
+      D = M(F) - .21,
+      e = J(T * .12 - w * .02 + a * .5) * 6. - 1.,
+      S = exp(-.5 * e * e),
+      b = J(w * .025 - T * .4) - .5,
+      Q = exp(-b * b * 900.),
+      G = min(.06 + .94 * Z(.3, .9, .5 + .5 * I(T * 1.1 - w * .45 + h * K))
+              + .5 * S
+              + .6 * step(.82, J(g * 13. + T * .35 * (.5 + h)))
+              + 1.1 * Q, 1.8),
+      W = clamp(t / (r.y * .157) * 3., .002, .6),
+      V = Z(.3, .8, W),
+      X = 1. - V,
+      k = mix(1. - Z(-W, W, D), .176, Z(.25, .8, W)),
+      m = 1. - k,
+      o = dot(q, normalize(N(.9 + .25 * cos(T * .1), .25 * I(T * .1)))),
+      l = Z(-.9, 1., o + .15),
+      j = Z(.1, 1., -o),
+      n = Z(.5, .43, M(f));
+    B hc = mix(P(h * .7 + g * .3 + T * .07 + w * .012 + S * .15 + Q * .1), B(1), .2 + .25 * Q),
+      y = mix(B(1), P(T * .05), .35);
+
+    B caveX = mix(
+          mix(
+              (y * (.015 + .5 * l * l) + P(T * .05 + .5) * .3 * j * j) * (.35 + .65 * n)
+                  + hc * (.18 * l) * Z(.34, .22, M(F)) * m * (.3 + .7 * G)
+                  + hc * (4. * n * (1. - n)) * (.12 * S + .5 * Q) * X,
+              y * (.2 * l + .02),
+              V
+          )
+              + hc * .55 * (G * exp(-max(D, 0.) * 10.) * m * X) * (.4 + .6 * l),
+          hc * (mix(1., .12 + .88 * Z(-.25, .2, dot(F, N(.7, -.7))), clamp(o * .5 + .5, 0., 1.) * .9) * G),
+          k
+      );
+
+    // BLOBS
+    B x;
+    if (hitBlob &gt;= 0.) {
+        B nrm    = normalize(B(q, z) - hitCP);
+        B ldir   = normalize(B(.5, .6, -.4));
+        A diff   = max(dot(nrm, ldir), 0.);
+        A spec   = pow(max(dot(reflect(-ldir, nrm), -d), 0.), 24.);
+        B bc     = blobCol[int(hitBlob)];
+        bc *= mix(1., .55, hitAlong);
+        B marble = bc * (.3 + .9 * diff) + spec * 1.2 * (1. - .6 * hitAlong);
+        x = mix(marble, y * (.2 * l + .02), V);
+    } else {
+        x = caveX;
+    }
+
+    x = x * (1. - .3 * Y) * (1. + .12 * Y * B(1, 0, -1)) * 1.2;
+
+    x += glow;
+
+    x = clamp((x * (2.51 * x + .03)) / (x * (2.43 * x + .59) + .14), 0., 1.);
+    O = vec4(pow(x, B(.92)) + (H(U + J(T) * 91.7) - .5) * .02, 1);
+}</code></pre><p><a href="https://www.shadertoy.com/view/NcXcWr">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/checkered-singularity">Checkered Singularity</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

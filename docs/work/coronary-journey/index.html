@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Coronary Journey — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Red and white cells drift along the walls of a narrow blood vessel.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/coronary-journey/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Coronary Journey — MetaGLSL">
+  <meta property="og:description" content="Red and white cells drift along the walls of a narrow blood vessel.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/coronary-journey/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/kwthwk4.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Coronary Journey — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Coronary Journey — MetaGLSL">
+  <meta name="twitter:description" content="Red and white cells drift along the walls of a narrow blood vessel.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/kwthwk4.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Coronary Journey","description":"Red and white cells drift along the walls of a narrow blood vessel.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Tunnel, Biology, Medical, Organic, Raymarching","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/kwthwk4.jpg","url":"https://metaglsl3.github.io/metaglsl/work/coronary-journey/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Coronary Journey</h1><p>Red and white cells drift along the walls of a narrow blood vessel.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Tunnel</li><li>Biology</li><li>Medical</li><li>Organic</li><li>Raymarching</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/kwthwk4.jpg" alt="Still frame of the Coronary Journey shader" width="1200" height="630">
+<h2>Source</h2><pre><code>#define SP 4.0
+#define CV 6.0
+#define CS 2.6
+#define EN 56.0
+
+float bump(float x, float c)
+{
+    x = (x - c) * 12.0;
+    return exp(-x * x);
+}
+
+float beat(float z)
+{
+    float x = fract(iTime * 1.1 - z * 0.06);
+    return bump(x, 0.08) + 0.6 * bump(x, 0.3);
+}
+
+float hash1(float n)
+{
+    n = fract(n * 0.1031);
+    n *= n + 33.33;
+    n *= n + n;
+    return fract(n);
+}
+
+vec2 hash22(vec2 p)
+{
+    vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.xx + p3.yz) * p3.zy);
+}
+
+vec3 ringCol(float id)
+{
+    return vec3(1.0, 0.3, 0.14) * (0.8 + 0.2 * sin(id * 0.8 + iTime * 0.3)) + vec3(0.0, 0.12, 0.08) * sin(id * 1.3);
+}
+
+float pulse(float id)
+{
+    return 0.6 + 0.4 * sin(id * 1.7 - iTime * 3.0);
+}
+
+vec2 path(float z)
+{
+    return vec2(sin(z * 0.15) * 2.5 + sin(z * 0.37) * 0.8, cos(z * 0.12) * 1.8);
+}
+
+float hash(vec3 p)
+{
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+}
+
+float noise(vec3 x)
+{
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+        mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x),
+            mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+        mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
+            mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
+        f.z);
+}
+
+float fbm(vec3 p)
+{
+    float s = 0.0;
+    float a = 0.5;
+    for (int i = 0; i &lt; 4; i++)
+    {
+        s += a * noise(p);
+        p = p * 2.03 + vec3(1.7, 9.2, 3.1);
+        a *= 0.5;
+    }
+    return s;
+}
+
+// ---------------------------------------------------------------------
+//  Endothelium : cellules pavees, allongees dans le sens du flux
+//  (voronoi periodique autour de la circonference =&gt; pas de couture)
+// ---------------------------------------------------------------------
+float endoU(vec2 u)
+{
+    vec2 i = floor(u);
+    vec2 f = fract(u);
+    float f1 = 8.0;
+    float f2 = 8.0;
+    for (int y = -1; y &lt;= 1; y++)
+    {
+        for (int x = -1; x &lt;= 1; x++)
+        {
+            vec2 g = vec2(float(x), float(y));
+            vec2 cid = i + g;
+            cid.x = mod(cid.x, EN);
+            vec2 o = hash22(cid);
+            vec2 r = g + 0.15 + 0.7 * o - f;
+            float d = dot(r, r);
+            if (d &lt; f1) { f2 = f1; f1 = d; }
+            else if (d &lt; f2) { f2 = d; }
+        }
+    }
+    return smoothstep(0.0, 0.2, sqrt(f2) - sqrt(f1));
+}
+
+vec2 endoUV(vec3 p)
+{
+    vec2 q = p.xy - path(p.z);
+    return vec2(atan(q.y, q.x) * (EN / 6.2831853), p.z * 1.7);
+}
+
+vec3 endoNormal(vec3 p, vec3 n, float fade)
+{
+    if (fade &lt; 0.01) return n;
+    vec2 q = p.xy - path(p.z);
+    vec2 u = endoUV(p);
+    float e = 0.08;
+    float h0 = endoU(u);
+    float hx = endoU(u + vec2(e, 0.0));
+    float hy = endoU(u + vec2(0.0, e));
+    vec3 ta = normalize(vec3(-q.y, q.x, 0.0));
+    vec3 tz = vec3(0.0, 0.0, 1.0);
+    vec3 g = ((hx - h0) / e) * ta + ((hy - h0) / e) * tz;
+    return normalize(n - fade * 0.04 * g);
+}
+
+float plaque(vec3 p)
+{
+    vec2 q = p.xy - path(p.z);
+    return smoothstep(0.62, 0.78, noise(vec3(q * 0.5, p.z * 0.2)));
+}
+
+float map(vec3 p)
+{
+    vec2 q = p.xy - path(p.z);
+    float c = mod(p.z + 0.5 * SP, SP) - 0.5 * SP;
+    float a = atan(q.y, q.x);
+    float r = 2.7 - 0.4 * exp(-c * c * 2.5)
+        + 0.05 * sin(a * 10.0 + p.z * 0.8) * (0.5 + 0.5 * cos(p.z * 0.5))
+        + 0.2 * beat(p.z)
+        + 0.05 * sin(a * 5.0 + p.z * 1.4 - iTime * 2.0) * sin(p.z * 0.7 - iTime * 1.3)
+        - 0.3 * plaque(p);
+    return (r - length(q)) * 0.7;
+}
+
+vec3 calcNormal(vec3 p)
+{
+    vec2 e = vec2(0.01, -0.01);
+    return normalize(
+        e.xyy * map(p + e.xyy) +
+        e.yyx * map(p + e.yyx) +
+        e.yxy * map(p + e.yxy) +
+        e.xxx * map(p + e.xxx));
+}
+
+float march(vec3 ro, vec3 rd, int n, out vec3 g)
+{
+    float t = 0.05;
+    g = vec3(0.0);
+    for (int i = 0; i &lt; n; i++)
+    {
+        vec3 p = ro + rd * t;
+        float h = map(p);
+        vec2 q = p.xy - path(p.z);
+        float c = mod(p.z + 0.5 * SP, SP) - 0.5 * SP;
+        float e = length(q) - 2.0;
+        float id = floor((p.z + 0.5 * SP) / SP);
+        g += ringCol(id) * pulse(id) * h * 0.012 / (0.2 + c * c + e * e);
+        if (h &lt; 0.002 || t &gt; 60.0) break;
+        t += h;
+    }
+    return t;
+}
+
+float calcAO(vec3 p, vec3 n)
+{
+    float occ = 0.0;
+    float sca = 1.0;
+    for (int i = 0; i &lt; 3; i++)
+    {
+        float h = 0.1 + 0.25 * float(i);
+        occ += (h - map(p + n * h)) * sca;
+        sca *= 0.6;
+    }
+    return clamp(1.0 - 1.8 * occ, 0.0, 1.0);
+}
+
+vec3 shade(vec3 p, vec3 rd, vec3 n, float t)
+{
+    vec2 q = p.xy - path(p.z);
+    float c = mod(p.z + 0.5 * SP, SP) - 0.5 * SP;
+    float id = floor((p.z + 0.5 * SP) / SP);
+    float b = beat(p.z);
+    float pl = plaque(p);
+
+    float fib = fbm(vec3(q * 4.5, p.z * 0.3));
+    float band = 0.5 + 0.5 * sin(p.z * 8.0 + fib * 4.0);
+    float vein = pow(1.0 - abs(2.0 * fbm(vec3(q * 1.4, p.z * 0.5) + fib * 1.5) - 1.0), 9.0);
+    float cap = pow(1.0 - abs(2.0 * fbm(vec3(q * 4.0, p.z * 1.2) + fib) - 1.0), 14.0);
+
+    // pavage endothelial (fondu avec la distance pour eviter l&#39;aliasing)
+    float eh = endoU(endoUV(p));
+    eh = mix(0.7, eh, 1.0 - smoothstep(5.0, 16.0, t));
+
+    vec3 alb = mix(vec3(0.16, 0.025, 0.03), vec3(0.42, 0.1, 0.08), fib);
+    alb *= 0.8 + 0.3 * band;
+    alb *= 0.78 + 0.32 * eh;
+    alb = mix(alb, vec3(0.62, 0.38, 0.1) * (0.6 + 0.7 * fib), pl);
+    alb = mix(alb, vec3(0.4, 0.008, 0.02), clamp(vein + 0.5 * cap, 0.0, 1.0) * (1.0 - pl) * (0.5 + 0.5 * b));
+
+    vec3 col = vec3(0.0);
+    float zr = p.z - c;
+    float fr = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+    for (int i = 0; i &lt; 2; i++)
+    {
+        float zl = zr + (i == 0 ? 0.0 : (c &gt;= 0.0 ? SP : -SP));
+        float lid = id + (i == 0 ? 0.0 : (c &gt;= 0.0 ? 1.0 : -1.0));
+        vec3 l = vec3(path(zl), zl) - p;
+        float dl = length(l);
+        l /= dl;
+        float nl = dot(n, l);
+        float att = 1.0 / (1.0 + 0.2 * dl * dl);
+        float diff = (max(nl, 0.0) * 0.75 + 0.25 * max(nl * 0.5 + 0.5, 0.0)) * att;
+        float spec = pow(max(dot(reflect(rd, n), l), 0.0), mix(90.0, 30.0, pl)) * att;
+        col += (alb * diff * 2.2 + spec * (0.7 - 0.4 * pl) * (0.3 + fr)) * ringCol(lid) * pulse(lid);
+    }
+
+    col *= calcAO(p, n);
+    col += alb * vec3(1.0, 0.2, 0.08) * fr * (0.15 + 0.35 * b);
+    col += vec3(0.9, 0.05, 0.02) * vein * (1.0 - pl) * (0.03 + 0.3 * b);
+    col += ringCol(id) * pulse(id) * exp(-c * c * 40.0) * 0.5;
+    col = mix(col, vec3(0.025, 0.003, 0.006), 1.0 - exp(-t * 0.045));
+    return col;
+}
+
+// ---------------------------------------------------------------------
+//  Eclairage des anneaux (deux lumieres les plus proches) pour les cellules
+// ---------------------------------------------------------------------
+vec3 ringLight(vec3 p, vec3 n, vec3 rd, vec3 alb, float sp, float sk, float tr, vec3 trc, float wh)
+{
+    float c = mod(p.z + 0.5 * SP, SP) - 0.5 * SP;
+    float id = floor((p.z + 0.5 * SP) / SP);
+    float zr = p.z - c;
+    float fr = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+    vec3 col = vec3(0.0);
+    for (int i = 0; i &lt; 2; i++)
+    {
+        float zl = zr + (i == 0 ? 0.0 : (c &gt;= 0.0 ? SP : -SP));
+        float lid = id + (i == 0 ? 0.0 : (c &gt;= 0.0 ? 1.0 : -1.0));
+        vec3 l = vec3(path(zl), zl) - p;
+        float dl = length(l);
+        l /= dl;
+        float nl = dot(n, l);
+        float att = 1.0 / (1.0 + 0.2 * dl * dl);
+        float diff = (max(nl, 0.0) * 0.8 + 0.2 * max(nl * 0.5 + 0.5, 0.0)) * att;
+        float spec = pow(max(dot(reflect(rd, n), l), 0.0), sp) * att;
+        // lumiere transmise (cellule translucide eclairee a contre-jour)
+        float back = pow(max(dot(rd, l), 0.0), 2.0) * att * (0.5 - 0.5 * nl);
+        vec3 lc = mix(ringCol(lid), vec3(1.0, 0.85, 0.75) * 0.9, wh) * pulse(lid);
+        col += (alb * diff * 2.2 + spec * sk * (0.3 + fr)) * lc + trc * back * tr * lc;
+    }
+    return col;
+}
+
+// ---------------------------------------------------------------------
+//  Formes des cellules
+// ---------------------------------------------------------------------
+float smin(float a, float b, float k)
+{
+    float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+    return mix(b, a, h) - k * h * (1.0 - h);
+}
+
+// Globule rouge : disque biconcave (epaisseur centre ~0.2R, bourrelet ~0.65R)
+float sdRBC(vec3 q, float R)
+{
+    float r = length(q.xy);
+    float tor = length(vec2(r - 0.60 * R, q.z)) - 0.34 * R;
+    vec2 w = vec2(r - 0.60 * R, abs(q.z) - 0.10 * R);
+    float slab = length(max(w, 0.0)) + min(max(w.x, w.y), 0.0);
+    return smin(tor, slab, 0.22 * R);
+}
+
+// Globule blanc : sphere irreguliere + micro-villosites
+float sdWBC(vec3 q, float R, float sd)
+{
+    float k = 1.0 / R;
+    float lump = noise(q * (2.2 * k) + sd * 1.7) - 0.5;
+    float vill = noise(q * (10.0 * k) + sd * 3.3) - 0.5;
+    return length(q) - R + 0.12 * R * lump + 0.035 * R * vill;
+}
+
+// Plaquette : petit disque lenticulaire
+float sdPlt(vec3 q, float R)
+{
+    vec3 rad = vec3(R, R, 0.38 * R);
+    float k0 = length(q / rad);
+    float k1 = length(q / (rad * rad));
+    return k0 * (k0 - 1.0) / max(k1, 1e-4);
+}
+
+float cellSD(vec3 q, int typ, float R, float sd)
+{
+    if (typ == 1) return sdWBC(q, R, sd);
+    if (typ == 2) return sdPlt(q, R);
+    return sdRBC(q, R);
+}
+
+vec3 cellNormal(vec3 q, int typ, float R, float sd)
+{
+    vec2 e = vec2(0.004, -0.004);
+    return normalize(
+        e.xyy * cellSD(q + e.xyy, typ, R, sd) +
+        e.yyx * cellSD(q + e.yyx, typ, R, sd) +
+        e.yxy * cellSD(q + e.yxy, typ, R, sd) +
+        e.xxx * cellSD(q + e.xxx, typ, R, sd));
+}
+
+void onb(vec3 n, out vec3 b1, out vec3 b2)
+{
+    float s = n.z &gt;= 0.0 ? 1.0 : -1.0;
+    float a = -1.0 / (s + n.z);
+    float b = n.x * n.y * a;
+    b1 = vec3(1.0 + s * n.x * n.x * a, s * b, -s * n.x);
+    b2 = vec3(b, s + n.y * n.y * a, -n.y);
+}
+
+// ---------------------------------------------------------------------
+//  Flux sanguin : 0 = globule rouge, 1 = globule blanc, 2 = plaquette
+//  Rendu de l&#39;arriere vers l&#39;avant, avec flou de mise au point et
+//  flou de mouvement stochastique.
+// ---------------------------------------------------------------------
+vec3 cells(vec3 col, vec3 ro, vec3 rd, float dmax, float off, float j, int hi, int lo, int steps)
+{
+    float focus = 6.0 + 3.0 * sin(iTime * 0.3);
+    float base = floor((ro.z + iTime * CV) / CS);
+    vec3 fogc = vec3(0.025, 0.003, 0.006);
+
+    for (int i = hi; i &gt;= lo; i--)
+    {
+        for (int k = 0; k &lt; 3; k++)
+        {
+            float id = base + float(i);
+            float sd = id * 3.0 + float(k);
+            float h1 = hash1(sd);
+            float h2 = hash1(sd + 11.0);
+            float h3 = hash1(sd + 23.0);
+            float h4 = hash1(sd + 37.0);
+            float h5 = hash1(sd + 51.0);
+
+            int typ = h5 &lt; 0.08 ? 1 : (h5 &lt; 0.2 ? 2 : 0);
+            float R = typ == 1 ? (0.46 + 0.08 * h1) : (typ == 2 ? (0.11 + 0.03 * h1) : (0.30 + 0.04 * h2));
+
+            float zc = (id + h3) * CS - iTime * CV;
+            float ang = h1 * 6.2831853 + iTime * (h2 - 0.5) * 0.8;
+            // les globules blancs marginent pres de la paroi, les rouges restent plutot au centre
+            float rad = typ == 1 ? (0.9 + 0.55 * h4) : 1.7 * sqrt(h4);
+            vec2 xy = path(zc) + rad * vec2(cos(ang), sin(ang))
+                + 0.1 * vec2(sin(iTime * 1.3 + h1 * 30.0), cos(iTime * 1.1 + h2 * 30.0));
+
+            // orientation : culbutage lent, legerement alignee avec le flux
+            vec3 nrm = normalize(normalize(vec3(
+                sin(h1 * 40.0 + iTime * (0.5 + h2)),
+                sin(h3 * 40.0 + iTime * (0.4 + h4)),
+                cos(h2 * 40.0 + iTime * 0.7))) + vec3(0.0, 0.0, 0.5));
+            vec3 b1;
+            vec3 b2;
+            onb(nrm, b1, b2);
+
+            vec4 acc = vec4(0.0);
+            for (int m = 0; m &lt; 2; m++)
+            {
+                float to = (float(m) + j) / 2.0 - 0.5;
+                vec3 c = vec3(xy, zc - (CV + 5.0) * 0.06 * to);
+                vec3 po = ro - c;
+                float b = dot(po, rd);
+                float sc = -b;
+                float br = min(0.015 + 0.04 * abs(sc + off - focus), 0.4);
+                float rbn = R * 1.08 + br;
+                float hh = b * b - (dot(po, po) - rbn * rbn);
+                if (hh &gt; 0.0 &amp;&amp; sc &gt; 0.1)
+                {
+                    float sq = sqrt(hh);
+                    float t = max(-b - sq, 0.02);
+                    float tEnd = -b + sq;
+                    if (t &lt; dmax)
+                    {
+                        vec3 oq = po;
+                        vec3 dq = rd;
+                        if (typ != 1)
+                        {
+                            oq = vec3(dot(po, b1), dot(po, b2), dot(po, nrm));
+                            dq = vec3(dot(rd, b1), dot(rd, b2), dot(rd, nrm));
+                        }
+                        float dmin = 1e3;
+                        float tm = t;
+                        for (int s = 0; s &lt; steps; s++)
+                        {
+                            float dd = cellSD(oq + dq * t, typ, R, sd);
+                            if (dd &lt; dmin) { dmin = dd; tm = t; }
+                            if (dd &lt; 0.003 || t &gt; tEnd) break;
+                            t += max(dd * 0.8, 0.002);
+                        }
+                        dmin = max(dmin, 0.0);
+
+                        if (tm &lt; dmax)
+                        {
+                            vec3 pw = ro + rd * tm;
+                            vec3 ql = oq + dq * tm;
+                            vec3 nq = cellNormal(ql, typ, R, sd);
+                            vec3 n = typ == 1 ? nq : b1 * nq.x + b2 * nq.y + nrm * nq.z;
+                            float bt = beat(pw.z);
+                            float fr = pow(1.0 - max(dot(n, -rd), 0.0), 3.0);
+                            vec3 cc;
+
+                            if (typ == 0)
+                            {
+                                // GLOBULE ROUGE : centre mince plus clair, bourrelet epais plus sombre
+                                float rho = length(ql.xy) / R;
+                                float thin = 1.0 - smoothstep(0.05, 0.6, rho);
+                                vec3 alb = mix(vec3(0.55, 0.012, 0.03), vec3(0.85, 0.09, 0.06), thin) * (0.85 + 0.3 * h1);
+                                cc = ringLight(pw, n, rd, alb, 60.0, 0.9, 1.0, vec3(0.8, 0.08, 0.03), 0.0);
+                                cc += alb * vec3(1.0, 0.2, 0.08) * 0.12 * (1.0 + 0.6 * bt);
+                                cc += vec3(0.55, 0.05, 0.04) * fr * (0.2 + 0.25 * bt);
+                            }
+                            else if (typ == 1)
+                            {
+                                // GLOBULE BLANC : blanc nacre, granuleux, noyau multilobe en transparence
+                                float gr = noise(ql * (14.0 / R) + sd);
+                                vec3 alb = vec3(0.90, 0.84, 0.78) * (0.88 + 0.24 * gr);
+                                float ra = iTime * (0.3 + 0.5 * h2) + h1 * 6.0;
+                                float ca = cos(ra);
+                                float sa = sin(ra);
+                                float nuc = 0.0;
+                                for (int l = 0; l &lt; 3; l++)
+                                {
+                                    vec3 lp = l == 0 ? vec3(0.34, 0.08, 0.0) : (l == 1 ? vec3(-0.22, 0.26, 0.14) : vec3(-0.14, -0.28, -0.12));
+                                    lp *= R;
+                                    lp = vec3(ca * lp.x + sa * lp.z, lp.y, -sa * lp.x + ca * lp.z);
+                                    vec3 oc = (pw - c) - lp;
+                                    float bb = dot(oc, rd);
+                                    float hl = bb * bb - (dot(oc, oc) - 0.09 * R * R);
+                                    if (hl &gt; 0.0)
+                                    {
+                                        float sl = sqrt(hl);
+                                        if (-bb + sl &gt; 0.0)
+                                            nuc += 2.0 * sl * exp(-max(-bb - sl, 0.0) * 1.6 / R);
+                                    }
+                                }
+                                float na = 1.0 - exp(-nuc * 2.2 / R);
+                                alb = mix(alb, vec3(0.45, 0.2, 0.62), 0.7 * na);
+                                cc = ringLight(pw, n, rd, alb, 28.0, 0.55, 0.6, vec3(0.9, 0.5, 0.4), 0.55);
+                                cc += alb * vec3(0.9, 0.7, 0.62) * 0.2 * (1.0 + 0.4 * bt);
+                                cc += vec3(0.8, 0.45, 0.4) * fr * 0.18;
+                            }
+                            else
+                            {
+                                // PLAQUETTE : lilas pale
+                                vec3 alb = vec3(0.62, 0.5, 0.66) * (0.8 + 0.4 * h1);
+                                cc = ringLight(pw, n, rd, alb, 35.0, 0.5, 0.6, vec3(0.6, 0.3, 0.45), 0.3);
+                                cc += alb * vec3(1.0, 0.4, 0.3) * 0.15 * (1.0 + 0.5 * bt);
+                            }
+
+                            float sw = tm + off;
+                            cc = mix(cc, fogc, 1.0 - exp(-sw * 0.045));
+                            float al = (1.0 - smoothstep(0.0, br + 0.004, max(dmin - 0.003, 0.0)))
+                                * mix(1.0, 0.6, clamp(br * 2.5, 0.0, 1.0))
+                                * (1.0 - smoothstep(26.0, 42.0, sw));
+                            acc += vec4(cc * al, al);
+                        }
+                    }
+                }
+            }
+            acc *= 0.5;
+            col = col * (1.0 - acc.a) + acc.rgb;
+        }
+    }
+    return col;
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord)
+{
+    vec2 uv = (fragCoord - 0.5 * iResolution.xy) / iResolution.y;
+    float t = iTime;
+    float z0 = 5.0 * t + 1.5 * sin(t * 0.5);
+    float hb = beat(z0);
+    float j = fract(52.9829189 * fract(dot(fragCoord, vec2(0.06711056, 0.00583715))) + float(iFrame) * 0.618);
+
+    vec3 ro = vec3(path(z0) + vec2(0.0, -0.2), z0);
+    vec3 fw = normalize(vec3(path(z0 + 5.0) - path(z0), 5.0));
+    float roll = 0.15 * sin(t * 0.4);
+    vec3 rt = normalize(cross(fw, vec3(sin(roll), cos(roll), 0.0)));
+    vec3 up = cross(rt, fw);
+    vec3 rd = normalize(fw * (1.1 - 0.05 * hb) + rt * uv.x + up * uv.y);
+
+    vec3 g;
+    float d = march(ro, rd, 72, g);
+    vec3 p = ro + rd * d;
+    vec3 n0 = calcNormal(p);
+    vec3 n = endoNormal(p, n0, 1.0 - smoothstep(4.0, 14.0, d));
+    vec3 col = shade(p, rd, n, d);
+
+    // --- Reflexion : surface humide / muqueuse ---
+    float pl = plaque(p);
+    vec3 wp = p * vec3(3.0, 3.0, 1.2) + vec3(0.0, 0.0, iTime * 0.4);
+    vec3 nw = normalize(n + 0.07 * (1.0 - pl) * (vec3(noise(wp), noise(wp + 7.3), noise(wp + 13.1)) - 0.5));
+    vec3 rr = reflect(rd, nw);
+    rr = normalize(rr - n0 * min(dot(rr, n0), 0.0));
+    vec3 ro2 = p + n0 * 0.03;
+    vec3 g2;
+    float d2 = march(ro2, rr, 48, g2);
+    vec3 p2 = ro2 + rr * d2;
+    vec3 refl = shade(p2, rr, calcNormal(p2), d + d2);
+    refl += min(g2, vec3(0.6));
+    refl = cells(refl, ro2, rr, d2, d, j, 5, -4, 10);
+    float ndv = max(dot(n0, -rd), 0.0);
+    float fres = 0.04 + 0.96 * pow(1.0 - ndv, 4.0);
+    float rk = (0.22 + 0.6 * fres) * (1.0 - 0.7 * pl);
+    rk *= 0.85 + 0.3 * beat(p.z);
+    col = mix(col, refl, clamp(rk, 0.0, 0.8) * (1.0 - smoothstep(15.0, 40.0, d)));
+
+    col += min(g, vec3(0.6));
+    col = cells(col, ro, rd, d, 0.0, j, 10, 0, 18);
+    col *= 0.85 + 0.25 * hb;
+    col *= 1.0 - (0.65 - 0.15 * hb) * smoothstep(0.25, 0.95, length(uv));
+
+    col *= 0.8;
+    col = clamp((col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14), 0.0, 1.0);
+    col += (fract(sin(dot(fragCoord + t, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.015;
+    col = pow(col, vec3(0.4545));
+
+    fragColor = vec4(col, 1.0);
+}</code></pre><p><a href="https://www.shadertoy.com/view/fffyW2">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/pivot-window">Pivot Window</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

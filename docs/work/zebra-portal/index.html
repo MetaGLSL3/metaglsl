@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Zebra Portal — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Bold striped rings stretch and wobble around a luminous shape.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/zebra-portal/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Zebra Portal — MetaGLSL">
+  <meta property="og:description" content="Bold striped rings stretch and wobble around a luminous shape.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/zebra-portal/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/bpgb90g.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Zebra Portal — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Zebra Portal — MetaGLSL">
+  <meta name="twitter:description" content="Bold striped rings stretch and wobble around a luminous shape.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/bpgb90g.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Zebra Portal","description":"Bold striped rings stretch and wobble around a luminous shape.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Tunnel, Monochrome, Minimal, Optical Illusion, Raymarching","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/bpgb90g.jpg","url":"https://metaglsl3.github.io/metaglsl/work/zebra-portal/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Zebra Portal</h1><p>Bold striped rings stretch and wobble around a luminous shape.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Tunnel</li><li>Monochrome</li><li>Minimal</li><li>Optical Illusion</li><li>Raymarching</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/bpgb90g.jpg" alt="Still frame of the Zebra Portal shader" width="1200" height="630">
+<h2>Source</h2><pre><code>#define S sin
+#define N normalize
+#define V vec3
+#define G(a, b) max(dot(a, b), 0.)
+
+vec2 P(float z)
+{
+    return vec2(4. * S(z * .09) + 2. * S(z * .21), 3. * S(z * .11) + 1.2 * S(z * .27));
+}
+
+float W(V x)
+{
+    vec2 A = abs(x.xy - P(x.z));
+    float B = 4.585 + .94 * S(x.z * .6 + iTime * .7);
+    A -= vec2(.024, .2018563) * B;
+    return .976 * B - length(max(A, 0.)) - min(max(A.x, A.y), 0.);
+}
+
+float K(V x)
+{
+    float z = iTime * 3. + 9.; // distance blob
+    V q = x - V(P(z) + .5 * vec2(S(iTime * 1.3), S(iTime * 1.7)), z);
+    return (length(q) - 3. - .4 * S(q.x * 1.3 + iTime * 2.) * S(q.y * 1.5 + iTime * 1.6) * S(q.z * 1.2 + iTime * 2.3)) * .7;
+}
+
+float map(V x)
+{
+    return min(W(x), K(x));
+}
+
+float H(V o, V l)
+{
+    float r = 1., t = .1, h;
+    for (int i = 0; i &lt; 24; i++)
+    {
+        h = K(o + l * t);
+        r = min(r, 6. * h / t);
+        t += clamp(h, .1, 2.);
+    }
+    return clamp(r, 0., 1.);
+}
+
+float R(V o, V d, float t0)
+{
+    float t = .05, h;
+    for (int i = 0; i &lt; 48; i++)
+    {
+        h = W(o + d * t);
+        if (h &lt; .002 * t || t &gt; 60.) break;
+        t += h * .6;
+    }
+    return t &gt; 60. ? 0. : smoothstep(-.1, .1, S((o + d * t).z * 3.379 + .533)) * exp(-pow((t0 + t) * .04, 2.));
+}
+
+void mainImage(out vec4 O, vec2 F)
+{
+    vec2 u = (2. * F - iResolution.xy) / iResolution.y, e = vec2(.002, -.002);
+    float z = iTime * 3.,
+          s = -.1944 * S(z * .09) - .5292 * S(z * .21),
+          c = cos(s), v = S(s), t = 0., d, h, m = 0., k;
+    V f = N(V(.36 * cos(z * .09) + .42 * cos(z * .21), .33 * cos(z * .11) + .324 * cos(z * .27), 1)),
+      a = N(V(f.z, 0, -f.x)),
+      b = cross(f, a),
+      r = a * c - b * v,
+      U = b * c + a * v,
+      C = V(P(z), z),
+      D = N(u.x * r + (u.y + .062) * U + 1.4 * f),
+      p, n, L, M;
+
+    for (int i = 0; i &lt; 100; i++)
+    {
+        d = map(C + D * t);
+        if (d &lt; .001 * (1. + t * .2) || t &gt; 70.) break;
+        t += d * .6;
+    }
+
+    if (t &lt; 70.)
+    {
+        p = C + D * t;
+        n = N(e.xyy * map(p + e.xyy) + e.yyx * map(p + e.yyx) + e.yxy * map(p + e.yxy) + e.xxx * map(p + e.xxx));
+        L = N(C - r * 1.8 + U * .7 + f * 2. - p);
+        M = N(C + r * 1.8 + U * .7 + f * 4. - p);
+        a = reflect(D, n);
+
+        if (K(p) &lt; W(p))
+        {
+            k = .12 + .4 * pow(1. - max(-dot(n, D), 0.), 3.);
+            m = mix(1.1 + .3 * G(n, L) + .2 * G(n, M) + .4 * (pow(G(a, L), 40.) + pow(G(a, M), 40.)),
+                    R(p + n * .05, a, t), k);
+        }
+        else
+        {
+            h = fwidth(p.z) * 1.5 + .01;
+            m = smoothstep(-h, h, S(p.z * 3.379 + .533))
+                * (.5 + .9 * G(n, L) * H(p + n * .05, L) + .6 * G(n, M) * H(p + n * .05, M)
+                + .4 * (pow(G(a, L), 40.) + pow(G(a, M), 40.))
+                + .08 * pow(1. - max(-dot(n, D), 0.), 3.));
+        }
+        m *= exp(-t * t * .0016);
+    }
+
+    m *= 1. - .075 * dot(u, u);
+    O = vec4(V(pow(clamp(m, 0., 1.), .9)), 1);
+}</code></pre><p><a href="https://www.shadertoy.com/view/ffsyWl">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/obsidian-cathedral">Obsidian Cathedral</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

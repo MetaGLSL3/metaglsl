@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Jupiter — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="A procedural Jupiter with layered cloud bands and the Great Red Spot.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/jupiter/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Jupiter — MetaGLSL">
+  <meta property="og:description" content="A procedural Jupiter with layered cloud bands and the Great Red Spot.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/jupiter/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/5j2kgj3.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Jupiter — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Jupiter — MetaGLSL">
+  <meta name="twitter:description" content="A procedural Jupiter with layered cloud bands and the Great Red Spot.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/5j2kgj3.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Jupiter","description":"A procedural Jupiter with layered cloud bands and the Great Red Spot.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Planet, Space, Procedural, Realistic, 3D","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/5j2kgj3.jpg","url":"https://metaglsl3.github.io/metaglsl/work/jupiter/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Jupiter</h1><p>A procedural Jupiter with layered cloud bands and the Great Red Spot.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Planet</li><li>Space</li><li>Procedural</li><li>Realistic</li><li>3D</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/5j2kgj3.jpg" alt="Still frame of the Jupiter shader" width="1200" height="630">
+<h2>Source</h2><pre><code>// ============================================================================
+//  JUPITER — rotation réaliste + atmosphère vivante      (Shadertoy, image seule)
+// ----------------------------------------------------------------------------
+//  Physique utilisée (toutes les durées sont dérivées de valeurs réelles) :
+//   • Axe : inclinaison de 3.13° sur l&#39;orbite, quasi perpendiculaire à la ligne de
+//     visée -&gt; on voit les bandes presque de profil, pôles sur le limbe.
+//   • Rotation : prograde (ouest -&gt; est), période réelle 9 h 55 min 30 s (35730 s).
+//     Time-lapse : un tour complet dure ROT_VIEW secondes à l&#39;écran.
+//   • Aplatissement réel (0.935), assombrissement au limbe, brume bleutée.
+//   • Vents zonaux : vitesse u (m/s) convertie en vitesse angulaire u / (R cos(lat)),
+//     donc différentielle : jet équatorial ~+100 m/s, jets alternés est/ouest.
+//   • Grande Tache Rouge (22.8° S) : anticyclone antihoraire (hémisphère sud),
+//     centre calme, rotation rapide en périphérie, sillage turbulent à l&#39;ouest.
+//   • Ovales blancs / barge brune dérivant avec le vent de leur latitude,
+//     festons de la ceinture équatoriale nord qui se déplacent,
+//     cellules convectives et filaments qui &quot;bouillonnent&quot; en continu.
+//  Les dynamiques locales (vents, tempêtes) sont accélérées par SHEAR_BOOST et
+//  DYN_BOOST en plus du time-lapse, sinon elles seraient invisibles en 1 minute.
+//  Souris : glisser = tourner la planète / incliner.
+// ============================================================================
+
+#define PI  3.14159265359
+#define TAU 6.28318530718
+
+// ---- Temps et rotation --------------------------------------------------------
+#define ROT_VIEW      360.0      // s écran pour 1 rotation complète (réel : 35730 s)
+#define SHEAR_BOOST   320.0      // exagération des vents (1 = réel). Il faut &gt; ~280 pour que
+                                 // les jets rétrogrades se déplacent visiblement à contre-sens
+#define DYN_BOOST     40.0       // exagération de la dynamique de la Grande Tache
+#define SHEAR_PERIOD  25.0       // s  période de re-seed du cisaillement
+#define AXIAL_TILT    3.13       // degrés, inclinaison réelle de l&#39;axe
+#define FLATTENING    0.93513    // Rpolaire/Réquatorial
+#define CAM_DIST      3.4
+#define CAM_FOCAL     3.0
+
+const float R_JUP     = 7.1492e7;                  // m, rayon équatorial
+const float TIMELAPSE = 35730.0 / ROT_VIEW;        // temps réel / temps écran
+const float SPIN_SPEED = TAU / ROT_VIEW;           // rad/s
+const float GRS_SWIRL = TAU / (6.0 * 86400.0) * TIMELAPSE * DYN_BOOST; // ~6 jours / tour
+
+// ---- Grande Tache Rouge ------------------------------------------------------
+const float GRS_LON = -0.66;     // rad, longitude dans le repère de la planète
+const float GRS_LAT = -22.8;     // degrés
+const float GRS_A   = 0.21;      // demi-axe E-O (rad d&#39;arc)
+const float GRS_B   = 0.092;     // demi-axe N-S (rad d&#39;arc)
+
+// ---- Palette mesurée : rgb sRGB + (écart-type local = turbulence) -------------
+// 48 tranches de 3°, centres de -70.5° à +70.5°
+const int NB = 48;
+const vec4 BAND[48] = vec4[48](
+    vec4(0.349, 0.321, 0.274, 0.016),   // -70.5°
+    vec4(0.384, 0.341, 0.290, 0.016),   // -67.5°
+    vec4(0.433, 0.386, 0.330, 0.014),   // -64.5°
+    vec4(0.500, 0.435, 0.364, 0.015),   // -61.5°
+    vec4(0.533, 0.462, 0.382, 0.017),   // -58.5°
+    vec4(0.541, 0.473, 0.398, 0.019),   // -55.5°
+    vec4(0.568, 0.497, 0.423, 0.023),   // -52.5°
+    vec4(0.603, 0.523, 0.438, 0.028),   // -49.5°
+    vec4(0.641, 0.548, 0.453, 0.028),   // -46.5°
+    vec4(0.658, 0.573, 0.490, 0.024),   // -43.5°
+    vec4(0.683, 0.613, 0.538, 0.024),   // -40.5°
+    vec4(0.718, 0.705, 0.690, 0.024),   // -37.5°
+    vec4(0.757, 0.780, 0.783, 0.024),   // -34.5°
+    vec4(0.769, 0.758, 0.729, 0.026),   // -31.5°
+    vec4(0.779, 0.786, 0.780, 0.032),   // -28.5°
+    vec4(0.777, 0.774, 0.745, 0.043),   // -25.5°
+    vec4(0.728, 0.648, 0.576, 0.051),   // -22.5°
+    vec4(0.676, 0.512, 0.362, 0.049),   // -19.5°
+    vec4(0.721, 0.590, 0.455, 0.051),   // -16.5°
+    vec4(0.734, 0.643, 0.539, 0.054),   // -13.5°
+    vec4(0.757, 0.670, 0.591, 0.057),   // -10.5°
+    vec4(0.793, 0.832, 0.857, 0.055),   // -7.5°
+    vec4(0.869, 0.915, 0.940, 0.039),   // -4.5°
+    vec4(0.880, 0.876, 0.865, 0.026),   // -1.5°
+    vec4(0.887, 0.860, 0.831, 0.026),   // +1.5°
+    vec4(0.877, 0.840, 0.794, 0.030),   // +4.5°
+    vec4(0.807, 0.716, 0.633, 0.035),   // +7.5°
+    vec4(0.732, 0.543, 0.392, 0.040),   // +10.5°
+    vec4(0.721, 0.523, 0.344, 0.046),   // +13.5°
+    vec4(0.724, 0.550, 0.392, 0.049),   // +16.5°
+    vec4(0.794, 0.640, 0.488, 0.047),   // +19.5°
+    vec4(0.832, 0.833, 0.822, 0.052),   // +22.5°
+    vec4(0.835, 0.794, 0.727, 0.055),   // +25.5°
+    vec4(0.745, 0.655, 0.588, 0.050),   // +28.5°
+    vec4(0.848, 0.869, 0.872, 0.040),   // +31.5°
+    vec4(0.833, 0.867, 0.879, 0.032),   // +34.5°
+    vec4(0.853, 0.768, 0.668, 0.026),   // +37.5°
+    vec4(0.844, 0.721, 0.591, 0.025),   // +40.5°
+    vec4(0.818, 0.685, 0.547, 0.030),   // +43.5°
+    vec4(0.808, 0.678, 0.543, 0.032),   // +46.5°
+    vec4(0.803, 0.678, 0.546, 0.031),   // +49.5°
+    vec4(0.791, 0.682, 0.563, 0.029),   // +52.5°
+    vec4(0.759, 0.674, 0.580, 0.033),   // +55.5°
+    vec4(0.721, 0.639, 0.550, 0.042),   // +58.5°
+    vec4(0.675, 0.599, 0.514, 0.046),   // +61.5°
+    vec4(0.633, 0.568, 0.486, 0.045),   // +64.5°
+    vec4(0.592, 0.551, 0.483, 0.043),   // +67.5°
+    vec4(0.575, 0.545, 0.486, 0.040)    // +70.5°
+);
+
+// ---- Ovales : lon (rad), lat (deg), demi-axe lon, demi-axe lat ----------------
+const int NOV = 6;
+const vec4 OVAL[6] = vec4[6](
+    vec4( 0.98,  20.2, 0.060, 0.035),
+    vec4( 0.73, -24.6, 0.048, 0.028),
+    vec4( 0.05,  24.4, 0.050, 0.030),
+    vec4(-0.75, -33.2, 0.070, 0.040),
+    vec4( 2.20,  33.0, 0.055, 0.030),
+    vec4( 1.60, -41.0, 0.045, 0.028)
+);
+// 0 = ovale blanc, 1 = barge brune
+const float OVAL_TYPE[6] = float[6](0.0, 1.0, 0.0, 0.0, 0.0, 0.0);
+
+// ============================================================================
+//  Utilitaires
+// ============================================================================
+vec3 srgb2lin(vec3 c) { return pow(max(c, 0.0), vec3(2.2)); }
+
+float wrapPI(float x) { return x - TAU * floor((x + PI) / TAU); }
+
+mat3 rotX(float a) {
+    float c = cos(a), s = sin(a);
+    return mat3(1.0, 0.0, 0.0,  0.0, c, s,  0.0, -s, c);
+}
+
+// rotation autour de l&#39;axe polaire : décale la longitude de -a
+vec3 rotY(vec3 p, float a) {
+    float c = cos(a), s = sin(a);
+    return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
+}
+
+// ---- bruit de gradient 3D (hash entier, sans sin) ---------------------------
+vec3 hash33(vec3 p) {
+    uvec3 q = uvec3(ivec3(floor(p)));
+    q = q * uvec3(1597334673U, 3812015801U, 2798796415U);
+    q = (q.x ^ q.y ^ q.z) * uvec3(1597334673U, 3812015801U, 2798796415U);
+    return vec3(q) * (2.0 / 4294967295.0) - 1.0;
+}
+
+float gnoise(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = p - i;
+    vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    float a = dot(hash33(i + vec3(0, 0, 0)), f - vec3(0, 0, 0));
+    float b = dot(hash33(i + vec3(1, 0, 0)), f - vec3(1, 0, 0));
+    float c = dot(hash33(i + vec3(0, 1, 0)), f - vec3(0, 1, 0));
+    float d = dot(hash33(i + vec3(1, 1, 0)), f - vec3(1, 1, 0));
+    float e = dot(hash33(i + vec3(0, 0, 1)), f - vec3(0, 0, 1));
+    float g = dot(hash33(i + vec3(1, 0, 1)), f - vec3(1, 0, 1));
+    float h = dot(hash33(i + vec3(0, 1, 1)), f - vec3(0, 1, 1));
+    float k = dot(hash33(i + vec3(1, 1, 1)), f - vec3(1, 1, 1));
+    return mix(mix(mix(a, b, u.x), mix(c, d, u.x), u.y),
+               mix(mix(e, g, u.x), mix(h, k, u.x), u.y), u.z);
+}
+
+// décalage oscillant : fait évoluer les motifs (naissance / déformation des
+// structures) sans créer de dérive globale
+vec3 boil(float T, float k) {
+    return 0.35 * vec3(sin(0.21 * T + k), sin(0.17 * T + 2.0 * k + 1.0), cos(0.19 * T + 3.0 * k));
+}
+
+// ============================================================================
+//  Atmosphère : profil de bandes et vents
+// ============================================================================
+vec4 bandAt(float lat) {
+    float f = clamp((lat + 70.5) / 3.0, 0.0, float(NB) - 1.0001);
+    int i = int(f);
+    float t = fract(f);
+    t = t * t * (3.0 - 2.0 * t);
+    return mix(BAND[i], BAND[i + 1], t);
+}
+
+// vent zonal (m/s), &gt;0 = vers l&#39;est, relatif à la rotation interne (Système III)
+float windU(float latDeg) {
+    float a  = abs(latDeg);
+    float eq = 95.0 * exp(-a * a / 128.0);                          // jet équatorial
+    // jets alternés : prograde (+) / rétrograde (-). Au sud, la phase est décalée pour que
+    // la Grande Tache soit entre un jet rétrograde (nord) et un jet prograde (sud)
+    float ph = (latDeg &gt; 0.0) ? 23.0 : 26.1;
+    float jt = 45.0 * cos(TAU * (a - ph) / 12.5)
+             * smoothstep(11.0, 17.0, a) * (1.0 - smoothstep(52.0, 68.0, a));
+    return eq + jt;
+}
+
+// vitesse angulaire (rad/s écran) : u / (R cos(lat)) * time-lapse * exagération
+float windAng(float latDeg) {
+    float c = max(cos(radians(latDeg)), 0.2);
+    return windU(latDeg) / (R_JUP * c) * TIMELAPSE * SHEAR_BOOST;
+}
+
+// ============================================================================
+//  Une couche de nuages (appelée pour 2 phases de cisaillement)
+//  retourne : x = détail turbulent, y = filaments, z = cellules convectives
+// ============================================================================
+vec3 cloudLayer(vec3 q, float lat, float tph, float T, vec2 gd, float rho, float g,
+                float tf, float lodPx, float mu) {
+    const float SX = 3.0, SY = 8.5;
+
+    // 1) swirl anticyclonique autour de la Grande Tache (centre calme, rapide au bord)
+    if (rho &lt; 2.4) {
+        float prof = smoothstep(0.2, 0.8, rho) * (1.0 - smoothstep(1.0, 2.4, rho));
+        float psi  = GRS_SWIRL * tph * prof;
+        float c = cos(psi), s = sin(psi);
+        vec2 d2 = vec2(c * gd.x + s * gd.y, -s * gd.x + c * gd.y);
+        float phi0 = radians(GRS_LAT);
+        float lon2 = GRS_LON + d2.x * GRS_A / cos(phi0);
+        float phi2 = phi0 + d2.y * GRS_B;
+        q = vec3(cos(phi2) * sin(lon2), sin(phi2), -cos(phi2) * cos(lon2));
+    }
+
+    // 2) cisaillement zonal différentiel
+    vec3 p = rotY(q, windAng(lat) * tph * (1.0 - g));
+    float cphi = max(sqrt(max(1.0 - p.y * p.y, 0.0)), 0.05);
+
+    vec3 b = p * vec3(SX, SY, SX);
+    vec3 eLon = vec3(-p.z, 0.0, p.x) / cphi;          // tangente &quot;est&quot;
+
+    // 3) distorsion (turbulence) en deux échelles, évolutive
+    float w1 = gnoise(b * 0.50 + vec3(4.1, 1.7, 9.2) + boil(T, 1.0))
+             + 0.5 * gnoise(b * 1.10 + vec3(1.0, 8.0, -3.0) + boil(T, 2.0));
+    float w2 = gnoise(b * 0.55 + vec3(-7.3, 5.2, 2.8) + boil(T, 3.0));
+    float dLon = 0.55 * w1 * tf;                       // rad d&#39;arc
+    float dLat = 0.070 * w2 * tf;
+    b += vec3(SX * eLon.x * dLon, SY * dLat, SX * eLon.z * dLon);
+
+    float w3 = gnoise(b * vec3(1.6, 1.3, 1.6) + vec3(2.2, -4.0, 6.1) + 1.4 * boil(T, 4.0));
+    float w4 = gnoise(b * vec3(1.6, 1.3, 1.6) + vec3(-8.0, 3.3, 1.9) + 1.4 * boil(T, 5.0));
+    b += vec3(SX * eLon.x * 0.13 * w3, SY * 0.028 * w4, SX * eLon.z * 0.13 * w3) * tf;
+
+    // 4) détail fractal anisotrope (étiré le long des parallèles)
+    float f = 0.0, a = 0.5, fr = 1.0;
+    for (int i = 0; i &lt; 5; i++) {
+        float ppw = min(1.0 / (SY * fr), mu * cphi / (SX * fr)) / lodPx;  // pixels / longueur d&#39;onde
+        float aa  = smoothstep(1.3, 3.5, ppw);
+        f += a * aa * gnoise(b * fr + float(i) * vec3(5.3, 1.7, 3.1) + 1.2 * boil(T, 6.0 + float(i)));
+        fr *= 2.07; a *= 0.63;
+    }
+
+    // 5) filaments fins (lignes de cisaillement) et cellules convectives
+    float rid = 1.0 - abs(gnoise(b * vec3(0.7, 4.5, 0.7) + vec3(9.1, 2.0, 4.4) + boil(T, 9.0)));
+    rid = pow(rid, 5.0);
+    float ppwC = min(1.0 / (SY * 4.0), mu * cphi / (SX * 5.0)) / lodPx;
+    float cel = gnoise(b * vec3(5.0, 3.6, 5.0) + vec3(1.7, 6.3, 8.8) + 2.0 * boil(T, 4.0));
+    cel = smoothstep(0.30, 0.55, cel) * smoothstep(1.3, 3.5, ppwC);
+
+    return vec3(f * 1.9, rid, cel);
+}
+
+// ============================================================================
+//  Albédo de la surface (repère de la planète, vecteur unité q)
+// ============================================================================
+vec3 jupiterAlbedo(vec3 q, float t, float mu, float lodPx) {
+    float lat = degrees(asin(clamp(q.y, -1.0, 1.0)));
+    float lon = atan(q.x, -q.z);
+
+    // coordonnées elliptiques locales de la Grande Tache
+    float phi0 = radians(GRS_LAT);
+    vec2 gd = vec2(wrapPI(lon - GRS_LON) * cos(phi0) / GRS_A,
+                   (radians(lat) - phi0) / GRS_B);
+    float rho = length(gd);
+    float g   = 1.0 - smoothstep(1.2, 2.2, rho);      // zone d&#39;influence
+
+    // sillon turbulent à l&#39;ouest de la Grande Tache (gd.x &lt; 0)
+    float wake = (1.0 - smoothstep(-2.0, -1.2, gd.x)) * smoothstep(-5.5, -3.5, gd.x)
+               * (1.0 - smoothstep(1.2, 2.4, abs(gd.y)));
+
+    // méandres des frontières de bandes + festons EZ / NEB
+    float mn = 1.7 * gnoise(vec3(q.x * 3.0, lat * 0.35 + 0.2 * sin(0.11 * t), q.z * 3.0) + 7.0)
+             + 0.8 * gnoise(vec3(q.x * 7.0, lat * 0.9 + 0.2 * sin(0.17 * t + 1.0),  q.z * 7.0) + 3.0);
+    float festN = exp(-pow((lat - 8.3) / 2.3, 2.0));
+    float festS = exp(-pow((lat + 7.4) / 1.8, 2.0));
+    // les festons se déplacent avec le jet équatorial
+    float fph = 6.0 * windAng(6.0) * t;
+    float fw  = abs(sin(lon * 6.0 - fph + 1.6 * gnoise(vec3(q.x * 2.0, 1.0, q.z * 2.0))));
+    float fw2 = abs(sin(lon * 8.0 - 8.0 * windAng(-6.0) * t
+                        + 1.6 * gnoise(vec3(q.x * 2.0, 3.0, q.z * 2.0)) + 1.0));
+    mn += festN * (4.5 * fw - 2.2) + festS * (3.0 * pow(fw2, 0.6) - 1.8);
+    mn *= 1.0 - 0.8 * g;
+    mn += wake * 2.2 * gnoise(vec3(q.x * 9.0, lat * 0.8, q.z * 9.0) + vec3(0.0, 0.3 * t, 0.0));
+
+    vec4 T = bandAt(lat + mn);
+    vec3 A = srgb2lin(T.rgb);
+    A = mix(vec3(dot(A, vec3(0.30, 0.59, 0.11))), A, 1.12);   // saturation de la photo
+    float amp = clamp(T.a * 9.0, 0.2, 1.0);
+    float tf  = smoothstep(0.020, 0.085, T.a);
+    tf *= mix(0.3, 1.0, smoothstep(0.25, 0.95, rho) + (1.0 - g));   // calme au coeur de la tache
+    tf = clamp(tf + 0.8 * wake, 0.0, 1.0);
+
+    // deux phases de cisaillement, fondu triangulaire (pas de saut visible)
+    float ph0 = fract(t / SHEAR_PERIOD);
+    float ph1 = fract(ph0 + 0.5);
+    float w0  = 1.0 - abs(2.0 * ph0 - 1.0);
+    float w1  = 1.0 - w0;
+    vec3 L0 = cloudLayer(q, lat, (ph0 - 0.5) * SHEAR_PERIOD, t, gd, rho, g, tf, lodPx, mu);
+    vec3 L1 = cloudLayer(q, lat, (ph1 - 0.5) * SHEAR_PERIOD, t, gd, rho, g, tf, lodPx, mu);
+    vec3 L  = L0 * w0 + L1 * w1;
+    float d = L.x;
+
+    // --- composition des nuages ---------------------------------------------
+    vec3 whiteC = srgb2lin(vec3(0.93, 0.91, 0.86));
+    vec3 col = A;
+    col *= 1.0 + d * amp * 1.5;
+    col  = mix(col, whiteC, smoothstep(0.10, 0.70, d) * 0.55 * tf);                // nuages hauts
+    col  = mix(col, A * A * vec3(1.15, 0.95, 0.80) * 1.3,
+               smoothstep(-0.05, -0.65, d) * 0.55 * tf);                           // couches profondes
+    col  = mix(col, whiteC, L.y * 0.45 * amp);                                     // filaments
+    col += whiteC * L.z * 0.20 * tf;                                               // cellules orageuses
+
+    col = mix(col, srgb2lin(vec3(0.66, 0.74, 0.86)), 0.16 * festS * tf);           // dents bleutées
+
+    // --- petits ovales / taches des hautes latitudes (cellules 3D, sans couture) ---
+    float polar = smoothstep(27.0, 38.0, abs(lat));
+    if (polar &gt; 0.0) {
+        vec3 p3 = q * 7.0;
+        vec3 ci = floor(p3);
+        vec3 hh = hash33(ci + 11.0);
+        vec3 ctr = ci + 0.5 + 0.25 * hash33(ci + 3.0);
+        float rr = length(p3 - ctr) / (0.14 + 0.11 * abs(hh.x));
+        float pm = (hh.y &gt; 0.15 ? 1.0 : 0.0) * (1.0 - smoothstep(0.55, 1.0, rr)) * polar;
+        pm *= 0.75 + 0.25 * sin(0.4 * t + 6.0 * hh.x);                            // pulsation lente
+        vec3 sc  = (hh.z &gt; -0.2) ? srgb2lin(vec3(0.88, 0.82, 0.72)) : srgb2lin(vec3(0.60, 0.46, 0.35));
+        col = mix(col, sc * (0.9 + 0.2 * d), pm * 0.6);
+    }
+
+    // --- ovales (dérivent avec le vent de leur latitude) ----------------------
+    for (int i = 0; i &lt; NOV; i++) {
+        vec4 o = OVAL[i];
+        float lo = o.x + windAng(o.y) * t;
+        vec2 od = vec2(wrapPI(lon - lo) * cos(radians(o.y)) / o.z,
+                       (radians(lat) - radians(o.y)) / o.w);
+        float r = length(od);
+        if (r &lt; 1.8) {
+            vec3 oc = (OVAL_TYPE[i] &lt; 0.5) ? srgb2lin(vec3(0.95, 0.93, 0.88))
+                                           : srgb2lin(vec3(0.70, 0.50, 0.36));
+            float m = 1.0 - smoothstep(0.45, 1.0, r);
+            oc *= 0.85 + 0.25 * d;
+            col  = mix(col, oc, m * 0.88);
+            col *= 1.0 - 0.10 * exp(-pow((r - 1.20) / 0.28, 2.0));                 // collier sombre
+        }
+    }
+
+    // --- Grande Tache Rouge -----------------------------------------------------
+    if (rho &lt; 2.3) {
+        float gm = 1.0 - smoothstep(0.78, 1.02, rho);
+        vec3 gCore = srgb2lin(vec3(0.89, 0.57, 0.36));
+        vec3 gRim  = srgb2lin(vec3(0.76, 0.35, 0.21));
+        float rr = smoothstep(0.10, 0.95, rho);
+        vec3 gc = mix(gCore, gRim, rr * rr);
+        float ang  = atan(gd.y, gd.x);
+        // bras spiralés antihoraires, plus rapides en périphérie qu&#39;au centre
+        float spir = sin(2.0 * ang - 7.0 * rho - 1.5 * GRS_SWIRL * t * (0.4 + rho));
+        float spir2 = sin(3.0 * ang - 11.0 * rho - 2.2 * GRS_SWIRL * t * (0.4 + rho) + 1.3);
+        gc *= 1.0 + 0.20 * (spir + 0.5 * spir2) * smoothstep(0.05, 0.5, rho);
+        gc  = mix(gc, srgb2lin(vec3(0.95, 0.74, 0.55)), 0.30 * smoothstep(0.2, 0.9, spir) * (1.0 - rr));
+        gc *= 1.0 - 0.30 * exp(-pow((rho - 0.86) / 0.10, 2.0));                  // anneau rouge sombre
+        gc *= 1.0 + 0.55 * d * smoothstep(0.2, 0.8, rho);
+        gc = mix(gc, whiteC, 0.25 * smoothstep(0.0, 0.5, L.y) * rr);
+        col = mix(col, gc, gm);
+        // collier clair puis sillon sombre
+        float collar = smoothstep(0.95, 1.12, rho) * (1.0 - smoothstep(1.25, 1.75, rho));
+        col = mix(col, whiteC * 0.95, collar * 0.30);
+        float moat = smoothstep(1.55, 1.9, rho) * (1.0 - smoothstep(2.0, 2.3, rho));
+        col *= 1.0 - 0.10 * moat;
+    }
+
+    return col;
+}
+
+// ============================================================================
+//  Image
+// ============================================================================
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+    vec2 uv = (fragCoord - 0.5 * iResolution.xy) / (0.5 * iResolution.y);
+    float t = iTime;
+
+    // ---- orientation : rotation prograde autour de l&#39;axe polaire, axe incliné de 3.13° ----
+    float spin = SPIN_SPEED * t + 0.40;       // la Grande Tache démarre à gauche du centre
+    float tilt = radians(AXIAL_TILT);
+    if (iMouse.z &gt; 0.0) {
+        spin += (iMouse.x / iResolution.x - 0.5) * TAU;
+        tilt  = (iMouse.y / iResolution.y - 0.5) * 1.2;
+    }
+    mat3 M = rotX(tilt);                     // monde -&gt; repère planète (axe polaire = y)
+
+    // ---- rayon caméra -----------------------------------------------------------
+    vec3 ro = vec3(0.0, 0.0, -CAM_DIST);
+    vec3 rd = normalize(vec3(uv, CAM_FOCAL));
+
+    // passage dans le repère planète puis dans l&#39;espace &quot;sphère unité&quot; (aplatissement)
+    vec3 ros = (M * ro) * vec3(1.0, 1.0 / FLATTENING, 1.0);
+    vec3 rds = (M * rd) * vec3(1.0, 1.0 / FLATTENING, 1.0);
+
+    float A2 = dot(rds, rds);
+    float B2 = dot(ros, rds);
+    float C2 = dot(ros, ros) - 1.0;
+    float disc = B2 * B2 - A2 * C2;
+
+    float tmin  = -B2 / A2;
+    vec3  pc    = ros + tmin * rds;
+    float dmin  = length(pc);
+
+    vec3 sunW = normalize(vec3(-0.52, 0.17, -0.85));
+    vec3 col = vec3(0.0);
+
+    float pxw = 2.0 * CAM_DIST / (CAM_FOCAL * iResolution.y);   // taille d&#39;un pixel
+    float cover = clamp((1.0 - dmin) / pxw + 0.5, 0.0, 1.0);
+
+    // halo atmosphérique hors de la planète
+    {
+        vec3 nc = normalize(vec3(pc.x, pc.y / FLATTENING, pc.z));
+        vec3 ncw = nc * M;
+        float sunSide = smoothstep(-0.25, 0.6, dot(ncw, sunW));
+        float h = max(dmin - 1.0, 0.0);
+        col += vec3(0.30, 0.42, 0.65) * (0.55 * exp(-h * 38.0) + 0.12 * exp(-h * 9.0)) * sunSide * 0.35;
+    }
+
+    if (cover &gt; 0.0) {
+        vec3 ps = (disc &gt; 0.0) ? ros + (-B2 - sqrt(disc)) / A2 * rds
+                               : pc / dmin;
+        vec3 nP = normalize(vec3(ps.x, ps.y / FLATTENING, ps.z));   // normale (repère planète)
+        vec3 nW = nP * M;                                           // normale (monde)
+        float mu  = clamp(dot(nW, -rd), 0.02, 1.0);
+        float mu0 = dot(nW, sunW);
+
+        // repère de texture : la planète tourne vers l&#39;est (de gauche à droite)
+        vec3 q = rotY(ps, spin);
+        float lodPx = pxw;                                          // rad/pixel (approx.)
+        vec3 alb = jupiterAlbedo(q, t, mu, lodPx);
+
+        // éclairage : Minnaert doux + terminateur diffus
+        float mu0c = max(mu0, 0.0);
+        float I = pow(mu0c, 0.70) * (0.35 + 0.65 * pow(mu, 0.30));
+        I *= smoothstep(-0.06, 0.16, mu0);
+        I *= 1.22;
+        vec3 sunCol = vec3(1.00, 0.985, 0.95);
+        vec3 pl = alb * sunCol * I;
+
+        // brume haute bleutée au limbe (diffusion Rayleigh)
+        float rim = pow(1.0 - mu, 3.2);
+        float lit = smoothstep(-0.15, 0.5, mu0);
+        pl += vec3(0.20, 0.30, 0.50) * rim * 0.38 * lit;
+        // lueur résiduelle côté nuit
+        pl += alb * 0.004;
+
+        col = mix(col, pl, cover);
+    }
+
+    // ---- sortie ------------------------------------------------------------------
+    col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.30);          // contraste type photo
+    col += (hash33(vec3(fragCoord, float(iFrame))).x) * (1.0 / 255.0);
+    fragColor = vec4(col, 1.0);
+}</code></pre><p><a href="https://www.shadertoy.com/view/7fjyz1">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/mercury">Mercury</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Silk Fractal — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Delicate iridescent threads and fractal islands rotate through layers of soft depth.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/silk-fractal/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Silk Fractal — MetaGLSL">
+  <meta property="og:description" content="Delicate iridescent threads and fractal islands rotate through layers of soft depth.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/silk-fractal/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/1oohsmt.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Silk Fractal — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Silk Fractal — MetaGLSL">
+  <meta name="twitter:description" content="Delicate iridescent threads and fractal islands rotate through layers of soft depth.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/1oohsmt.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Silk Fractal","description":"Delicate iridescent threads and fractal islands rotate through layers of soft depth.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Fractal, Parallax, Log Polar, Iridescent, Abstract","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/1oohsmt.jpg","url":"https://metaglsl3.github.io/metaglsl/work/silk-fractal/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Silk Fractal</h1><p>Delicate iridescent threads and fractal islands rotate through layers of soft depth.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Fractal</li><li>Parallax</li><li>Log Polar</li><li>Iridescent</li><li>Abstract</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/1oohsmt.jpg" alt="Still frame of the Silk Fractal shader" width="1200" height="630">
+<h2>Source</h2><pre><code>vec3 metalP(float t)
+{
+    vec3 a = vec3(.55, .35, .16);
+    vec3 b = vec3(.45, .38, .28);
+    vec3 c = vec3(1.0, .9, .7);
+    vec3 d = vec3(.0, .08, .15);
+    return a + b * cos(6.2832 * (c * t + d));
+}
+
+const float KP = 3. / 3.14159265;
+
+mat3 rot(vec3 a)
+{
+    vec3 c = cos(a), s = sin(a);
+    mat3 X = mat3(1., 0., 0.,     0., c.x, s.x,    0., -s.x, c.x);
+    mat3 Y = mat3(c.y, 0., -s.y,  0., 1., 0.,      s.y, 0., c.y);
+    mat3 Z = mat3(c.z, s.z, 0.,   -s.z, c.z, 0.,   0., 0., 1.);
+    return Z * Y * X;
+}
+
+float hash1(float n) { return fract(sin(n) * 43758.5453123); }
+
+float noise1(float x)
+{
+    float i = floor(x), f = fract(x);
+    f = f * f * (3. - 2. * f);
+    return mix(hash1(i), hash1(i + 1.), f);
+}
+
+float driftNoise(float x, float seed)
+{
+    float n  = noise1(x * 1.0 + seed) * .6;
+    n       += noise1(x * 2.3 + seed * 1.7) * .3;
+    n       += noise1(x * 4.7 + seed * 2.9) * .1;
+    return n * 2. - 1.;
+}
+
+vec3 camPos(float T)
+{
+    float x = .5 * driftNoise(T * .04, 11.0);
+    float y = .9 * driftNoise(T * .035, 47.0);
+    float z = T * .025;
+    return vec3(x, y, z);
+}
+
+vec3 camAngles(float T)
+{
+    float pitch = .10 * driftNoise(T * .03, 5.0);
+    float yaw   = .55 * driftNoise(T * .025, 23.0);
+    float roll  = .06 * driftNoise(T * .02, 71.0);
+    return vec3(pitch, yaw, roll);
+}
+
+vec2 camProject(vec2 u, float depth, float T)
+{
+    vec3 cp = camPos(T);
+    vec3 ca = camAngles(T);
+    float invD = 1. / depth;
+
+    float cr = cos(ca.z), sr = sin(ca.z);
+    u = mat2(cr, -sr, sr, cr) * u;
+
+    vec2 parallax = cp.xy * invD * 1.6;
+    vec2 skew = vec2(ca.y, ca.x) * invD * .7;
+    float zoom = 1. + cp.z * invD * .18;
+
+    return (u - parallax + skew) * zoom;
+}
+
+float sph(vec2 u, float scale, float speed, float ph, float resY, float depth)
+{
+    u = camProject(u, depth, iTime);
+
+    float t = iTime * speed;
+    vec3 a = vec3(.31, .23, .17) * t + vec3(ph, 2. * ph, 0.);
+
+    float rho = max(length(u), 1e-4);
+
+    float spinBg  = -.22 * iTime;
+    float swirlBg = -1.1 * exp(-rho * 1.3) * sin(.2 * iTime + rho * 2.);
+    float th = atan(u.y, u.x) + spinBg + swirlBg;
+
+    vec3 q = KP * vec3(-log(rho) + .6 * t, cos(-th), sin(-th));
+
+    vec3 p = rot(a) * (q * scale) + vec3(0., 0., iTime * .05 * speed) + ph;
+
+    float s = 1., e = 1e3, r, k;
+    for (int i = 0; i &lt; 8; i++)
+    {
+        p = 2. * fract(.5 * p + .5) - 1.;
+        r = dot(p, p) + 1e-9;
+        e = min(e, abs(sqrt(r) - 1.) / s);
+        k = 1. / r;
+        p *= k;
+        s *= k;
+    }
+    return e * resY * (rho / KP) / (2. * scale);
+}
+
+vec3 bg(vec2 u, float resY, float scale, float speed, float ph, vec3 col, float amp, float depth)
+{
+    float d = sph(u, scale, speed, ph, resY, depth);
+    return amp * col * (exp(-d * .8) + .18 * exp(-d * .06));
+}
+
+vec3 fractalField(vec2 u, float a, float T)
+{
+    float w = .5 + .5 * sin(.12 * T);
+    float rho = max(length(u), 1e-4);
+
+    float spin = .22 * T;
+    float swirl = 1.1 * exp(-rho * 1.3) * sin(.2 * T + rho * 2.);
+    float th = atan(u.y, u.x) + a + spin + swirl;
+
+    vec2 p = KP * vec2(-log(rho), -th)
+           + vec2(mod(.25 * T, 2.), 0.)
+           + vec2(.95, .05) * w;
+
+    float wave1 = sin(u.x * 7.5 + u.y * 5.2 - T * 2.4);
+    float wave2 = cos(u.x * 4.3 - u.y * 8.1 + T * 1.7);
+    p.x += .06 * wave1 + .03 * wave2;
+
+    float s = KP / rho, e = 1e3, m = 1e3, l = 0., r, k;
+
+    for (int i = 0; i &lt; 11; i++)
+    {
+        p = 2. * fract(.5 * p + .5) - 1.;
+        p.x += .025 * sin(u.y * 9. + T * 2. + float(i));
+        r = dot(p, p) + 1e-9;
+
+        float rad = 1. - .03 * (.5 + .5 * sin(T * 1.3 + float(i) * .9));
+        e = min(e, abs(sqrt(r) - rad) / s);
+
+        m = min(m, r);
+        k = 1. / r;
+        p *= k;
+        s *= k;
+        l += smoothstep(1.02, .98, r);
+    }
+    return vec3(e, m, l);
+}
+
+float castShadow(vec2 u, float a, float T, vec2 lightDir2)
+{
+    vec2 dir = -normalize(lightDir2 + 1e-4);
+    float len = .20 + .05 * sin(T * .6);
+
+    vec3 s1 = fractalField(u - dir * len, a, T);
+    vec3 s2 = fractalField(u - dir * len * 1.6, a, T);
+
+    float sd = min(s1.x, s2.x * 1.3);
+    float shadow = exp(-sd * 7.5);
+    return clamp(shadow, 0., 1.);
+}
+
+void mainImage(out vec4 O, vec2 F)
+{
+    float T = iTime,
+          w = .5 + .5 * sin(.12 * T),
+          a = .05 * T + .4 * w;
+
+    vec2 R = iResolution.xy,
+         u = (2. * F - R) / R.y;
+
+    vec3 field = fractalField(u, a, T);
+    float d = field.x * R.y * .5;
+    float m = field.y;
+    float l = field.z;
+
+    float eps = 1.6 / R.y;
+    float dx = fractalField(u + vec2(eps, 0.), a, T).x - field.x;
+    float dy = fractalField(u + vec2(0., eps), a, T).x - field.x;
+    vec3 N = normalize(vec3(-dx, -dy, eps * 2.4));
+    vec3 V = vec3(0., 0., 1.);
+
+    float t = l * .06 + .58 + .02 * T;
+
+    vec3 Ldir = normalize(vec3(cos(T * .7 + 1.), sin(T * .5 + 2.), .85));
+
+    vec3 bgg = vec3(.002, .004, .014)
+            + bg(u, R.y, 1.40, .12, 0.0, vec3(.10, .30, .75), .55, 1.0)
+            + bg(u, R.y, .65,  .08, 1.7, vec3(.55, .15, .60), .30, 1.8)
+            + bg(u, R.y, 2.20, .10, 3.4, vec3(.05, .55, .50), .20, 2.6)
+            + bg(u, R.y, .95,  .06, 5.1, vec3(.80, .35, .10), .14, 3.6);
+    bgg *= .5;
+
+    float shadow = castShadow(u, a, T, Ldir.xy);
+    vec3 shadowTint = vec3(.015, .008, .02);
+    bgg = mix(bgg, bgg * .12 + shadowTint * .6, shadow * .82);
+
+    vec3 fill = metalP(t) * vec3(.55, .4, .28) * (.4 + min(m * 1.2, 1.)) * (.4 + exp(-l * .09)) * .3;
+
+    vec3 lc = metalP(t + .3);
+
+    float NdotV = clamp(dot(N, V), 0., 1.);
+    float fresnel = pow(1. - NdotV, 5.);
+    vec3 F0 = vec3(.9, .55, .25);
+    vec3 Fr = F0 + (1. - F0) * fresnel;
+
+    vec3 H = normalize(Ldir + V);
+    float aniso = .75 + .25 * sin(atan(u.y, u.x) * 40. + T * 2.);
+    float specSharp = pow(max(dot(N, H), 0.), 150.) * aniso;
+    float specBroad = pow(max(dot(N, H), 0.), 16.) * .35;
+
+    float pulse = .7 + .5 * sin(m * 7. - T * 2.2);
+    float width = 1.1 * (.85 + .25 * sin(T * .9));
+
+    vec3 env = bg(u + N.xy * .35, R.y, 1.1, .1, 2.2, vec3(.85, .5, .25), .4, 1.2)
+             + bg(u - N.xy * .25, R.y, .8, .09, 4.0, vec3(.2, .4, .8), .25, 2.0);
+
+    vec3 metalGlow = mix(lc, env, Fr) * (0.6 + 1.4 * Fr);
+    vec3 hotSpec    = vec3(1., .96, .85) * (specSharp * 4.5 + specBroad) * pulse;
+
+    vec3 sheen = metalP(fresnel * 1.5 + T * .05) * fresnel * fresnel * .5;
+
+    vec3 core = exp(-d * width) * (metalGlow * 1.15 * pulse + hotSpec + sheen);
+
+    vec3 c = bgg + fill
+           + core
+           + exp(-d * .18) * metalP(t + .2) * .04;
+
+    c *= 1. - .17 * dot(u, u);
+
+    c = clamp(c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14), 0., 1.);
+    c = pow(c, vec3(.4545));
+    c += (fract(sin(dot(F + T, vec2(12.9898, 78.233))) * 43758.5453) - .5) * .015;
+
+    O = vec4(c, 1.);
+}</code></pre><p><a href="https://www.shadertoy.com/view/7ffcW7">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/disco-funnel">Disco Funnel</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

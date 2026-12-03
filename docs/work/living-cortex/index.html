@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Living Cortex — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Soft folds and dark vessels emerge from shadow under a focused light.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/living-cortex/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Living Cortex — MetaGLSL">
+  <meta property="og:description" content="Soft folds and dark vessels emerge from shadow under a focused light.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/living-cortex/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/40yn4l6.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Living Cortex — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Living Cortex — MetaGLSL">
+  <meta name="twitter:description" content="Soft folds and dark vessels emerge from shadow under a focused light.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/40yn4l6.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Living Cortex","description":"Soft folds and dark vessels emerge from shadow under a focused light.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Biology, Organic, Brain, Medical, Raymarching","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/40yn4l6.jpg","url":"https://metaglsl3.github.io/metaglsl/work/living-cortex/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Living Cortex</h1><p>Soft folds and dark vessels emerge from shadow under a focused light.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Biology</li><li>Organic</li><li>Brain</li><li>Medical</li><li>Raymarching</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/40yn4l6.jpg" alt="Still frame of the Living Cortex shader" width="1200" height="630">
+<h2>Source</h2><pre><code>#define AA 1
+#define V vec3
+#define Z normalize
+#define S smoothstep
+#define X mix
+#define A(i, m) for (int i = 0; i &lt; m; i++)
+
+vec4 camMove(float t) {
+    float p = t / 6., i = floor(p), k = p - i;
+    vec4 r = fract(sin(i * vec4(12.9898, 78.233, 37.719, 4.581) + 1.7) * 43758.5453);
+    float w = smoothstep(0., .45, k) * smoothstep(1., .55, k) * step(.3, fract(r.x * 7.31));
+    return w * vec4((r.x &lt; .5 ? -1. : 1.) * (.4 + .45 * r.y),
+                    .15 + .3 * r.z,
+                    (r.w - .5) * .9,
+                    (fract(r.y * 13.7) - .5) * .7);
+}
+
+void mainImage(out vec4 o, vec2 F) {
+    V sum = V(0);
+    vec2 r = iResolution.xy;
+    float t = iTime;
+    vec4 cm = camMove(t);
+    mat2 Rc = mat2(cos(cm.x), -sin(cm.x), sin(cm.x), cos(cm.x));
+    float x1 = .42 * sin(t * .7) + .12 * sin(t * 1.9),
+          y1 = .22 * sin(t * 1.1 + 1.) + .08 * sin(t * 2.3),
+          bl = S(.2, .75, length((F - .5 * r) / r.y - Rc * vec2(x1, y1) * 1.4 * .75 / (.75 + cm.y))),
+          j0 = fract(sin(dot(F, vec2(12.99, 78.23))) * 43758.5) - .5;
+    j0 *= 1.6 * bl;
+    mat2 J0 = mat2(cos(j0), sin(j0), -sin(j0), cos(j0))
+              * (1. + bl * r.y * .012);
+    A(m0, AA * AA) {
+        vec2 Fs = F + J0 * ((vec2(m0 % AA, m0 / AA) + .5) / float(AA) - .5),
+             s = (Fs - .5 * r) / r.y;
+        mat2 R = mat2(.284, -.959, .959, .284);
+        float v = .25, w = .02, H = 1., D = 0., a = 0., b = 0.;
+        V c = Z(V(.22 * sin(t * .23) + .12 * sin(t * .61 + 2.),
+                    .199 + .16 * sin(t * .31 + 1.) + .08 * sin(t * .83), .98)), O = c * 3.7,
+          f = Z(Z(c + V(.08, 0, 0)) * 3. - O),
+          e = Z(cross(f, c)), u = cross(e, f),
+          l = O + e * (.3 + .07 * sin(t * .9))
+              - u * (.16 + .05 * sin(t * 1.3)),
+          z = Z(O + .75 * Z(f + e * x1 + u * y1) - l),
+          T = O + f * .75;
+        O = T + Z(e * cm.z + u * cm.w - f) * (.75 + cm.y);
+        f = Z(T - O);
+        e = Z(cross(f, u));
+        u = cross(e, f);
+        V e2 = e * cos(cm.x) + u * sin(cm.x),
+          u2c = u * cos(cm.x) - e * sin(cm.x),
+          d = Z(s.x * e2 + s.y * u2c + 1.45 * f),
+          P = O, Y = V(0), N = Y, L = Y, E, Q, ga = Y, gb = Y;
+
+        for (int i = 0, K = 0; i &lt; 190; i++) {
+            E = V(0);
+            if (K &gt; 0 &amp;&amp; K &lt; 5)
+                E = .0016 * (2. * V(ivec3((K + 2) / 2,
+                    (K - 1) / 2, K - 1) &amp; 1) - 1.);
+            Q = K == 0 ? O + d * v : K &lt; 5 ? P + E : P + N * .008 + L * w;
+            float len = length(Q), fa;
+            V x, y, q[12];
+            float g[12];
+            {
+                V c0 = Z(Q / len);
+                vec2 p = c0.xy / (1. + c0.z) * 9.5, n = vec2(0), v = n, w2;
+                float W = 5., a = 0.;
+                for (float j = 1.; j &lt; 12.; j++, W *= 1.2) {
+                    p *= R, n *= R, v *= R;
+                    w2 = p * W + j + n + t * 4. + sin(t * 4.) * .8;
+                    a += dot(cos(w2) / W, vec2(1));
+                    w2 = sin(w2), n += w2, v += w2 / W;
+                }
+                x = Z(Q / len + V(v, 0) * .018) * 3.;
+                fa = a;
+            }
+            q[0] = x * 4., q[1] = x * 4. + 5., q[2] = x * 4. + 9.;
+            A(j, 12) {
+                if (j == 3) {
+                    y = x + .16 * V(g[0], g[1], g[2]);
+                    q[3] = y * 7.5, q[4] = y * 19., q[5] = y * 6.2 + 3.;
+                    q[6] = q[5] + 19., q[7] = y * 3.4;
+                    q[8] = y * 10.5 + 41., q[9] = q[8] + 19.;
+                    q[10] = y * 4. + 7., q[11] = y * 43.;
+                }
+                V i = floor(q[j]), f = q[j] - i;
+                f *= f * (3. - 2. * f);
+                float n = dot(i, V(1, 57, 113));
+                vec4 a = fract((n + vec4(0, 1, 57, 58)) * .1031),
+                     b = fract((n + vec4(113, 114, 170, 171)) * .1031);
+                a *= a + 33.33, b *= b + 33.33;
+                a = X(fract(2. * a * a), fract(2. * b * b), f.z);
+                a.xy = X(a.xz, a.yw, f.x);
+                g[j] = X(a.x, a.y, f.y);
+            }
+            float kb = (g[5] - g[6]) / .075, kc = (g[8] - g[9]) / .07;
+            kb = max(1. - kb * kb, 0.), kc = max(1. - kc * kc, 0.);
+            vec2 u2 = (fract(t * 1.1 - dot(x, V(.6, .4, .2)) * .7)
+                       - vec2(.3, .54)) * 11.;
+            float B = kb * (1.6 - .6 * kb) * S(.32, .6, g[7]),
+                  C = kc * (1.6 - .6 * kc) * S(.38, .65, g[10]),
+                  h = len - 2.915
+                      - .095 * sqrt(S(0., .2, abs(g[3] - .5)) + .03)
+                      - .016 * g[4] - .006 * g[11] - .011 * fa
+                      - max(.011 * B
+                            * (1. + .35 * dot(exp(-u2 * u2), vec2(1, .45))),
+                            .008 * C);
+            if (K == 0) {
+                if (abs(h) &lt; .0004 * v || i &gt; 150) P = Q, K = 1;
+                else v += h * .35;
+            } else if (K &lt; 5) {
+                N += E * h, Y += .25 * x, a += .25 * B, b += .25 * C;
+                ga += E * (g[5] - g[6]), gb += E * (g[8] - g[9]);
+                if (K++ == 4) N = Z(N), L = l - P, D = length(L), L /= D;
+            } else {
+                H = min(H, clamp(.5 + 5. * h / w, 0., 1.));
+                w += .006 + w * .12;
+                if (w &gt; D) break;
+            }
+        }
+
+        V t1 = Z(cross(V(0, 1, 0), P)), t2 = Z(cross(P, t1)), h, G;
+        A(i, 3) {
+            V c0 = Z(P + (i == 1 ? t1 : i == 2 ? t2 : V(0)) * .0015);
+            vec2 p = c0.xy / (1. + c0.z) * 9.5, n = vec2(0), w2;
+            float W = 5., a = 0.;
+            for (float j = 1.; j &lt; 23.; j++, W *= 1.2) {
+                p *= R, n *= R;
+                w2 = p * W + j + n + t * 4. + sin(t * 4.) * .8;
+                a += dot(cos(w2) / W, vec2(1));
+                n += sin(w2);
+            }
+            h[i] = a;
+        }
+        G = (t1 * (h.y - h.x) + t2 * (h.z - h.x)) / .0015 * .014;
+        G /= 1. + .8 * length(G);
+        G *= 1. - .75 * bl;
+        N = Z(N - G);
+
+        V ta = Z(cross(N + G, ga) + 1e-12), tb = Z(cross(N + G, gb) + 1e-12),
+          y = Y + (t1 + t2 * .7) * h.x * .045 + G * .012, x = y * 85.,
+          p = y * 9., Ya = Y * 75., Yb = Y * 95.;
+        vec2 u2 = (fract(t * 1.1 - dot(Y, V(.6, .4, .2)) * .7)
+                   - vec2(.3, .54)) * 11.;
+        float bp = dot(exp(-u2 * u2), vec2(1, .45)),
+              tt = t * 1.4 + .1 * sin(t * 6.9),
+              f1 = fract(tt), f2 = fract(tt + .5),
+              h1 = fract(tt * .6), h2 = fract(tt * .6 + .5);
+        V q[17] = V[17](x, x + 7., x + 13., p * 4., p * 4. + 7.,
+                        p * 4. + 13., p, p * .7 + 41., x * 1.3,
+                        y * 23. + 11., y * 23. + 11. + 19.,
+                        y * 9., x * .5,
+                        Ya - ta * f1 * 5., Ya - ta * f2 * 5. + 17.,
+                        Yb + tb * h1 * 4. + 31., Yb + tb * h2 * 4. + 53.);
+        float g[17];
+        A(j, 17) {
+            V i = floor(q[j]), f = q[j] - i;
+            f *= f * (3. - 2. * f);
+            float n = dot(i, V(1, 57, 113));
+            vec4 a = fract((n + vec4(0, 1, 57, 58)) * .1031),
+                 b = fract((n + vec4(113, 114, 170, 171)) * .1031);
+            a *= a + 33.33, b *= b + 33.33;
+            a = X(fract(2. * a * a), fract(2. * b * b), f.z);
+            a.xy = X(a.xz, a.yw, f.x);
+            g[j] = X(a.x, a.y, f.y);
+        }
+        float ca = S(.3, .72, X(g[13], g[14], abs(2. * f1 - 1.))),
+              cb = S(.3, .72, X(g[15], g[16], abs(2. * h1 - 1.)));
+
+        N = Z(N + (.2 - .18 * bl) * (V(g[0], g[1], g[2])
+                + V(g[3], g[4], g[5]) - 1.));
+        N = Z(N - d * max(dot(N, d) + .15, 0.));
+        float C = dot(-L, z),
+              I = (S(.93, .985, C) + .07 * S(.8, .97, C)) / (.4 + D * D),
+              M = S(2.935, 3., length(P)),
+              B = max(dot(N, Z(L - d)), 0.);
+
+        V m = X(V(.43, .14, .13), V(.58, .31, .25), g[6]),
+          J = V(.45, .2, .14);
+        m = X(m, V(.66, .46, .2), S(.62, .85, g[7]) * .5);
+        m = X(V(.25, .05, .045), m, M) * (.8 + .4 * g[8]);
+        float kj = (g[9] - g[10]) / .085;
+        kj = max(1. - kj * kj, 0.);
+        m = X(m, V(.3, .03, .025),
+              kj * (1.6 - .6 * kj) * S(.35, .65, g[11]) * (.7 - .4 * bl));
+        m *= X(V(.7, .48, .46), V(1.12, 1.1, 1.08), S(-.35, .35, -h.x));
+        m *= 1. + bp * V(.1, -.03, -.03);
+        a = S(0., .7, a), b = S(0., .7, b);
+        m = X(m, X(V(.13, .002, .002), V(.42, .018, .008), ca)
+                 * (.85 + .45 * bp), a * .9);
+        m = X(m, X(V(.028, .002, .012), V(.13, .006, .022), cb), b * .9);
+
+        H = X(.06, 1., H * H);
+        V col = m * clamp((dot(N, L) + J) / (1. + J), 0., 1.)
+                * X(V(H), V(1), V(.12, .025, .015)) * 2.1;
+        col += H * (pow(B, X(100., 14., bl)) * X(.65, .16, bl)
+                    + pow(B, 25.) * .08) * (.4 + g[12]);
+        col += V(.22, .012, .006) * a * ca * (.35 + bp)
+               * max(dot(N, L) + .5, 0.);
+        col = col * I * (.45 + .55 * M) + m * .008
+              + V(.014, .006, .004) * S(.9, 1., C);
+        s = Fs / r - .5;
+        col *= .92 - dot(s, s) * .8;
+        col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);
+        sum += clamp(col, 0., 1.);
+    }
+    o = vec4(pow(sum / float(AA * AA), V(.4545)), 1);
+}</code></pre><p><a href="https://www.shadertoy.com/view/sfjyDw">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/gem-pyramids">Gem Pyramids</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

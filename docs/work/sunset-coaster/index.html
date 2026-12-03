@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sunset Coaster — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Climb, turn and drop along a wooden roller coaster track beneath a glowing evening sky.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/sunset-coaster/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Sunset Coaster — MetaGLSL">
+  <meta property="og:description" content="Climb, turn and drop along a wooden roller coaster track beneath a glowing evening sky.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/sunset-coaster/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/0i86pat.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Sunset Coaster — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sunset Coaster — MetaGLSL">
+  <meta name="twitter:description" content="Climb, turn and drop along a wooden roller coaster track beneath a glowing evening sky.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/0i86pat.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Sunset Coaster","description":"Climb, turn and drop along a wooden roller coaster track beneath a glowing evening sky.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"3D, Raymarching, Ride, First Person, Landscape","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/0i86pat.jpg","url":"https://metaglsl3.github.io/metaglsl/work/sunset-coaster/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Sunset Coaster</h1><p>Climb, turn and drop along a wooden roller coaster track beneath a glowing evening sky.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>3D</li><li>Raymarching</li><li>Ride</li><li>First Person</li><li>Landscape</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/0i86pat.jpg" alt="Still frame of the Sunset Coaster shader" width="1200" height="630">
+<h2>Source</h2><pre><code>#define QUALITY 0.5
+#define HUE     0.62
+#define ZERO    (min(iFrame, 0))
+
+const float TAU  = 6.28318531;
+const float ITAU = 1.0 / TAU;
+const float MAX_DIST = 260.0;
+
+const float LP  = 60.0;
+const float ILP = 1.0 / LP;
+const float LR  = 24.0;
+const float LH  = 2.6;
+const float LF1 = 3.4;
+const float LF2 = 9.0;
+const float ILF = 1.0 / (LF2 - LF1);
+const float LZ  = LP * 10.0;
+const float LA  = 6.2831853 * LR;
+const float ILA = 1.0 / LA;
+const float PER = LZ + LA;
+const float IPER = 1.0 / PER;
+const float LK  = LH * 12.0 * ITAU;
+const float LSN = 143.0 * ITAU;
+const float TW0 = 22.0;
+const float TW1 = 38.0;
+const float ITW = 1.0 / (TW1 - TW0);
+
+float ss(float x)
+{
+    x = clamp(x, 0.0, 1.0);
+    return x * x * (3.0 - 2.0 * x);
+}
+
+vec2 cm(vec2 a, vec2 b)
+{
+    return vec2(a.x * b.x - a.y * b.y, a.x * b.y + a.y * b.x);
+}
+
+vec2 csq(vec2 a)
+{
+    return vec2(a.x * a.x - a.y * a.y, 2.0 * a.x * a.y);
+}
+
+vec3 pal(float h)
+{
+    return mix(vec3(1.0), clamp(abs(fract(h + vec3(0.0, 0.6667, 0.3333)) * 6.0 - 3.0) - 1.0, 0.0, 1.0), 0.88);
+}
+
+vec3 hueCol(float off)
+{
+    return pal(HUE + off);
+}
+
+float h2(vec2 p)
+{
+    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float vnoise(vec2 p)
+{
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h2(i), h2(i + vec2(1.0, 0.0)), f.x),
+               mix(h2(i + vec2(0.0, 1.0)), h2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+float nz(vec2 p, float lod)
+{
+    float a = vnoise(p) * 0.6;
+    a += vnoise(p * 2.03 + 7.1) * 0.25 * clamp(2.0 - lod * 0.5, 0.0, 1.0);
+    a += vnoise(p * 4.11 + 3.7) * 0.15 * clamp(1.0 - lod * 0.4, 0.0, 1.0);
+    return a;
+}
+
+float fbm(vec2 p, float lod)
+{
+    float a = 0.0, amp = 0.5, norm = 0.0;
+    for (int i = ZERO; i &lt; 5; i++) {
+        float w = clamp(1.0 - (float(i) - lod * 0.6) * 0.5, 0.0, 1.0);
+        if (w &lt;= 0.0) break;
+        a += vnoise(p) * amp * w;
+        norm += amp * w;
+        p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1;
+        amp *= 0.5;
+    }
+    return a / max(norm, 1e-3);
+}
+
+vec4 pathFast(float t)
+{
+    float a = t * 0.015;
+    vec2 z1 = vec2(cos(a), sin(a));
+    vec2 z2 = csq(z1);
+    vec2 z3 = cm(z2, z1);
+    vec2 z6 = csq(z3);
+    vec2 z9 = cm(z6, z3);
+    vec2 z12 = csq(z6);
+    vec2 z21 = cm(z12, z9);
+    vec2 z17 = cm(cm(z12, z3), z2);
+    return vec4(z21.y * 22.0 + z9.x * 11.0,
+                z17.x * 14.0 + z12.y * 9.0 + 15.0,
+                6.93 * z21.x - 1.485 * z9.y,
+                -3.57 * z17.y + 1.62 * z12.x);
+}
+
+vec4 pathXYs(float t, float flip, out float xoff)
+{
+    float tc = floor(t * ILP + 0.5) * LP;
+    float u = t - tc;
+    float a = abs(u);
+    vec4 r = pathFast(t);
+    xoff = 0.0;
+    if (tc &gt; 1.0 &amp;&amp; a &lt; LF2) {
+        float q = clamp((a - LF1) * ILF, 0.0, 1.0);
+        float s = q * q * (3.0 - 2.0 * q);
+        float sg = (u &lt; 0.0 ? -1.0 : 1.0) * flip;
+        float ds = 6.0 * q * (1.0 - q) * ILF * sg;
+        vec2 c = pathFast(tc).xy;
+        vec4 f;
+        f.xy = mix(c, r.xy, s);
+        f.zw = r.zw * s + (r.xy - c) * ds;
+        xoff = sg * LH * (1.0 - s);
+        f.x += xoff;
+        f.z -= sg * LH * ds;
+        r = f;
+    }
+    return r;
+}
+
+vec4 pathXY(float t, out float xoff)
+{
+    return pathXYs(t, 1.0, xoff);
+}
+
+float bankAt(float t)
+{
+    float tc = floor(t * ILP + 0.5) * LP;
+    float q = clamp((abs(t - tc) - LF1) * ILF, 0.0, 1.0);
+    float s = tc &gt; 1.0 ? q * q * (3.0 - 2.0 * q) : 1.0;
+    return sin(t * 0.12) * 1.4 * s;
+}
+
+float twistAt(float t)
+{
+    float k = floor(t * ILP);
+    float w = (t - k * LP - TW0) * ITW;
+    if (w &lt;= 0.0 || w &gt;= 1.0) return 0.0;
+    float hs = fract(sin(k * 12.9898 + 3.1) * 43758.5453);
+    if (hs &lt; 0.45) return 0.0;
+    return (hs &gt; 0.72 ? 1.0 : -1.0) * TAU * ss(w);
+}
+
+void railFrame(float t, vec3 T, out vec3 N, out vec3 B)
+{
+    vec3 side = normalize(vec3(-T.z, 0.0, T.x));
+    vec3 up = normalize(vec3(0.0, 1.0, 0.0) + side * bankAt(t));
+    B = normalize(cross(T, up));
+    N = cross(B, T);
+    float a = twistAt(t);
+    if (a != 0.0) {
+        float c = cos(a);
+        float s = sin(a);
+        vec3 N2 = N * c + B * s;
+        B = B * c - N * s;
+        N = N2;
+    }
+}
+
+void camera(float s, out vec3 ro, out vec3 T, out vec3 N, out vec3 B)
+{
+    float m = floor(s * IPER);
+    float r = s - m * PER;
+    if (r &lt; LZ) {
+        float t = (m * LZ + r) * 0.1;
+        float xo;
+        vec4 pp = pathXY(t, xo);
+        ro = vec3(pp.xy, t * 10.0);
+        T = normalize(vec3(pp.zw, 10.0));
+        railFrame(t, T, N, B);
+    } else {
+        float sg = (r - LZ) * ILA;
+        float tc = (m + 1.0) * LP;
+        float ph = sg * TAU;
+        float sn = sin(ph);
+        float cs = cos(ph);
+        float sm = sg * sg * (3.0 - 2.0 * sg);
+        float dox = LK * sg * (1.0 - sg);
+        vec3 Tl = normalize(vec3(dox, LR * sn, LR * cs));
+        vec3 Nl = vec3(0.0, cs, -sn);
+        vec2 P = pathFast(tc).xy;
+        ro = vec3(P.x + LH * (2.0 * sm - 1.0), P.y + LR * (1.0 - cs), tc * 10.0 + LR * sn);
+        float w = ss(sg * (1.0 / 0.09)) * (1.0 - ss((sg - 0.91) * (1.0 / 0.09)));
+        T = normalize(mix(vec3(0.0, 0.0, 1.0), Tl, w));
+        B = normalize(cross(T, mix(vec3(0.0, 1.0, 0.0), Nl, w)));
+        N = cross(B, T);
+    }
+    ro += N * 1.6;
+}
+
+float sdBox(vec3 p, vec3 b)
+{
+    vec3 q = abs(p) - b;
+    return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+}
+
+float carMap(vec3 p, out float m)
+{
+    vec3 q = p - vec3(0.0, -1.1, 2.2);
+    q.y += 0.1 * q.z;
+    q.x *= 1.0 + 0.14 * q.z;
+    float hd = (sdBox(q, vec3(0.68, 0.06, 1.08)) - 0.22) * 0.85;
+    float wl = sdBox(vec3(abs(p.x) - 0.95, p.y + 0.85, p.z - 0.9), vec3(0.08, 0.27, 1.55)) - 0.03;
+    m = wl &lt; hd ? 1.0 : 0.0;
+    return min(hd, wl);
+}
+
+float carD(vec3 p)
+{
+    float m;
+    return carMap(p, m);
+}
+
+float loopRail(vec3 q, float ph, float sn, float cs, out float mat)
+{
+    float sg = ph * ITAU;
+    float sm = sg * sg * (3.0 - 2.0 * sg);
+    vec3 T = normalize(vec3(LK * sg * (1.0 - sg), LR * sn, LR * cs));
+    vec3 B = normalize(cross(T, vec3(0.0, cs, -sn)));
+    vec3 N = cross(B, T);
+    vec3 dq = q - vec3(LH * (2.0 * sm - 1.0), LR * (1.0 - cs), LR * sn);
+    vec3 pL = vec3(dot(dq, B), dot(dq, N), 0.0);
+    float rails = length(vec2(abs(pL.x) - 0.8, pL.y)) - 0.1;
+    float sl = (fract(ph * LSN) - 0.5) * 1.2;
+    float sleepers = sdBox(vec3(pL.x, pL.y + 0.2, sl), vec3(1.15, 0.06, 0.16));
+    float spine = sdBox(vec3(pL.x, pL.y + 0.62, 0.0), vec3(0.24, 0.18, 99.0)) - 0.04;
+    float d = rails;
+    mat = 1.0;
+    if (sleepers &lt; d) { d = sleepers; mat = 2.0; }
+    if (spine &lt; d) { d = spine; mat = 3.0; }
+    return d;
+}
+
+float sdLoop(vec3 p, out float mat)
+{
+    mat = 1.0;
+    float tc = floor(p.z * (0.1 * ILP) + 0.5) * LP;
+    float qz = p.z - tc * 10.0;
+    float zb = abs(qz) - (LR + 1.6);
+    if (tc &lt; 1.0) return 1000.0;
+    if (zb &gt; 4.0) return zb;
+    vec2 P = pathFast(tc).xy;
+    vec3 q = vec3(p.x - P.x, p.y - P.y, qz);
+    float cy = q.y - LR;
+    float rr = q.z * q.z + cy * cy;
+    float irho = inversesqrt(max(rr, 1e-20));
+    float rho = rr * irho;
+    float bd = length(vec2(rho - LR, max(abs(q.x) - LH, 0.0))) - 3.0;
+    float lx = 0.6875 * LH;
+    vec2 la = vec2(q.x + lx, q.z - (LR + 0.9));
+    vec2 lb = vec2(q.x - lx, q.z + (LR + 0.9));
+    float legs = sqrt(min(dot(la, la), dot(lb, lb))) - 0.45;
+    legs = max(legs, q.y - (LR + 0.3));
+    if (bd &gt; 1.5) {
+        mat = legs &lt; bd ? 4.0 : 1.0;
+        return min(bd, legs);
+    }
+    float ph = atan(q.z, -cy);
+    ph += ph &lt; 0.0 ? TAU : 0.0;
+    float sn = q.z * irho;
+    float cs = -cy * irho;
+    float d = loopRail(q, ph, sn, cs, mat);
+    if (cy &lt; 0.0 &amp;&amp; abs(q.z) &lt; 6.0) {
+        float m1;
+        float d1 = loopRail(q, ph + (ph &lt; 3.14159265 ? TAU : -TAU), sn, cs, m1);
+        d1 = max(d1, abs(q.z));
+        if (d1 &lt; d) { d = d1; mat = m1; }
+    }
+    if (legs &lt; d) { d = legs; mat = 4.0; }
+    return d;
+}
+
+float track(vec3 p, float t0, vec4 pp, out float mat)
+{
+    mat = 0.0;
+    vec2 e = p.xy - pp.xy;
+    if (dot(e, e) &gt;= 49.0) return 1000.0;
+    vec2 dd = pp.zw;
+    vec3 D = vec3(dd, 10.0);
+    float il = inversesqrt(dot(D, D));
+    float dtt = dot(e, dd) * il * il;
+    float t1 = t0 + dtt;
+    vec3 T = D * il, N, B;
+    railFrame(t1, T, N, B);
+    vec3 q = vec3(e, 0.0) - D * dtt;
+    vec3 pL = vec3(dot(q, B), dot(q, N), dot(q, T));
+    float rails = length(vec2(abs(pL.x) - 0.8, pL.y)) - 0.1;
+    float sl = (fract(t1 * 9.5) - 0.5) * 1.2;
+    float sleepers = sdBox(vec3(pL.x, pL.y + 0.2, sl), vec3(1.15, 0.06, 0.16));
+    float spine = sdBox(vec3(pL.x, pL.y + 0.62, 0.0), vec3(0.24, 0.18, 99.0)) - 0.04;
+    float d = rails;
+    mat = 1.0;
+    if (sleepers &lt; d) { d = sleepers; mat = 2.0; }
+    if (spine &lt; d) { d = spine; mat = 3.0; }
+    return d;
+}
+
+float scene(vec3 p, out float mat)
+{
+    float t0 = p.z * 0.1;
+    float xoff;
+    vec4 pp = pathXY(t0, xoff);
+    float x0 = pp.x;
+    float y0 = pp.y;
+    float xb = x0 - xoff;
+
+    float side = ss((abs(p.x - xb) - 24.0) * (1.0 / 186.0));
+    float hill = cos(p.x * 0.15) * sin(p.z * 0.12) * (3.0 + 3.5 * side);
+    float th = y0 - 18.0 + hill + side * side * 78.0;
+    float d = (p.y - th) * 0.72;
+    mat = 0.0;
+
+    vec2 e = p.xy - pp.xy;
+    if (dot(e, e) &lt; 49.0) {
+        float tm;
+        float dr = track(p, t0, pp, tm);
+        if (dr &lt; d) { d = dr; mat = tm; }
+    } else {
+        vec2 ec = p.xy - vec2(xb, y0);
+        d = min(d, 0.62 * length(ec) - 1.8);
+    }
+
+    float tcn = floor(t0 * ILP + 0.5) * LP;
+    float dzp = abs(p.z - tcn * 10.0);
+    if (tcn &gt; 1.0 &amp;&amp; dzp &lt; 8.0) {
+        float xo3;
+        vec4 pa = pathXYs(t0, -1.0, xo3);
+        float ma;
+        float da = max(track(p, t0, pa, ma), dzp);
+        if (da &lt; d) { d = da; mat = ma; }
+    }
+
+    float pitch = 56.0;
+    float zc = (floor(p.z * (1.0 / 56.0)) + 0.5) * pitch;
+    float dz = abs(p.z - zc);
+    float lat = abs(p.x - x0);
+    if (dz &lt; 3.4 &amp;&amp; (lat &gt; 8.0 || p.y &gt; y0 + 5.0)) {
+        d = min(d, max(lat - 6.5, p.y - (y0 + 4.2)));
+    } else if (dz &lt; 3.4) {
+        float tc = zc * 0.1;
+        float xo2;
+        vec4 pc4 = pathXY(tc, xo2);
+        float cx = pc4.x;
+        float cy = pc4.y;
+        float column = length(p.xz - vec2(cx, zc)) - 0.55;
+        column = max(column, p.y - (cy - 1.1));
+        float sup = column;
+        if (twistAt(tc) == 0.0) {
+            vec3 Tc = normalize(vec3(pc4.zw, 10.0)), Nc, Bc;
+            railFrame(tc, Tc, Nc, Bc);
+            vec3 qc = p - vec3(cx, cy, zc);
+            vec3 pc = vec3(dot(qc, Bc), dot(qc, Nc), dot(qc, Tc));
+            float beam = sdBox(pc - vec3(0.0, -0.95, 0.0), vec3(2.3, 0.2, 0.45));
+            sup = min(beam, column);
+        }
+        if (sup &lt; d) { d = sup; mat = 4.0; }
+    } else {
+        d = min(d, dz - 2.8);
+    }
+    float lm;
+    float dl = sdLoop(p, lm);
+    if (dl &lt; d) { d = dl; mat = lm; }
+    return d;
+}
+
+float map(vec3 p)
+{
+    float m;
+    return scene(p, m);
+}
+
+vec3 calcNormal(vec3 p, float h)
+{
+    vec3 n = vec3(0.0);
+    for (int i = ZERO; i &lt; 4; i++) {
+        vec3 e = 2.0 * vec3(float(((i + 3) &gt;&gt; 1) &amp; 1), float((i &gt;&gt; 1) &amp; 1), float(i &amp; 1)) - 1.0;
+        n += e * map(p + e * h);
+    }
+    return normalize(n);
+}
+
+float softShadow(vec3 ro, vec3 rd, int ns)
+{
+    float res = 1.0;
+    float t = 0.35;
+    for (int i = ZERO; i &lt; ns; i++) {
+        float h = map(ro + rd * t);
+        res = min(res, 7.0 * h / t);
+        t += clamp(h, 0.4, 7.0);
+        if (res &lt; 0.02 || t &gt; 70.0) break;
+    }
+    return clamp(res, 0.0, 1.0);
+}
+
+vec3 skyCol(vec3 rd, vec3 sun, float tod, vec3 tint)
+{
+    vec3 horizon = mix(vec3(0.95, 0.50, 0.26), vec3(0.85, 0.24, 0.34), tod);
+    horizon = mix(horizon, tint, 0.18);
+    vec3 zenith = mix(vec3(0.10, 0.24, 0.58), vec3(0.05, 0.04, 0.20), tod);
+    float y = max(rd.y, 0.0);
+    vec3 sky = mix(horizon, zenith, pow(y, 0.42));
+    float s = max(dot(rd, sun), 0.0);
+    float s2 = s * s, s4 = s2 * s2, s5 = s4 * s, s10 = s5 * s5, s20 = s10 * s10, s40 = s20 * s20;
+    float s8 = s4 * s4, s16 = s8 * s8, s32 = s16 * s16, s64 = s32 * s32;
+    float s128 = s64 * s64, s256 = s128 * s128, s512 = s256 * s256;
+    float s900 = s4 * s128 * s256 * s512;
+    sky += vec3(1.0, 0.50, 0.22) * s5 * 0.32;
+    sky += vec3(1.0, 0.70, 0.40) * s40 * 0.9;
+    sky += vec3(1.0, 0.85, 0.6) * s900 * 14.0;
+    sky = mix(sky, horizon * 0.35, ss(rd.y * (1.0 / -0.25)));
+    return sky;
+}
+
+float cloudLayer(vec3 ro, vec3 rd, vec3 sun, float h, float sc, vec2 wind, out float lit)
+{
+    float ik = 1.0 / (rd.y + 0.22);
+    float t = h * ik;
+    vec2 uv = (ro.xz + rd.xz * t) * sc + wind;
+    float lod = clamp(log2(t * sc * (512.0 * 0.0012) * ik), 0.0, 6.0);
+    float c  = fbm(uv, lod);
+    float c2 = fbm(uv + sun.xz * 0.012, lod);
+    lit = clamp(0.5 + (c2 - c) * 6.0, 0.0, 1.0);
+    return ss((c - 0.50) * (1.0 / 0.18)) * ss(rd.y * (1.0 / 0.22));
+}
+
+vec3 aces(vec3 x)
+{
+    return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+}
+
+vec3 postfx(vec3 hdr, vec2 screenUv, vec2 fragCoord, vec2 rres)
+{
+    float t = iTime;
+
+    vec3 col = aces(min(hdr, vec3(60.0)));
+
+    vec2 q = (screenUv - 0.5) * vec2(iResolution.x * rres.y, 1.0);
+    col *= ss((length(q) - 1.35) * (1.0 / -1.05));
+
+    float g = fract(sin(dot(fragCoord + fract(t) * 17.0, vec2(12.9898, 78.233))) * 43758.5453);
+    col += (g - 0.5) * 0.02;
+
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.4);
+
+    float l = dot(col, vec3(0.299, 0.587, 0.114));
+    col = mix(vec3(l), col, 1.2);
+
+    return pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord)
+{
+    vec2 rres = 1.0 / iResolution.xy;
+    vec2 screenUv = fragCoord * rres;
+    vec2 uv = (fragCoord - 0.5 * iResolution.xy) * rres.y;
+    float tod = ss(iTime * (1.0 / 118.0));
+
+    vec3 ro, T, N, B;
+    camera(iTime * 40.0 + 300.0, ro, T, N, B);
+
+    float az = 0.14;
+    vec3 sun = normalize(vec3(sin(az), mix(0.24, 0.035, tod), cos(az)));
+    vec3 tint = hueCol(0.0);
+    vec3 sunCol = mix(vec3(1.0, 0.60, 0.28), vec3(1.0, 0.34, 0.22), tod) * 2.5;
+
+    vec3 rd = normalize(T * 1.2 + uv.x * B + uv.y * N);
+
+    float pxa = rres.y * (1.0 / 1.2);
+    float epsK = mix(0.66, 0.36, QUALITY) * pxa;
+    int maxSteps = int(mix(75.0, 220.0, QUALITY));
+    float d = 0.05;
+    float h = 1.0;
+    float omega = 1.45;
+    float rPrev = 0.0;
+    float sPrev = 0.0;
+    for (int i = ZERO; i &lt; maxSteps; i++) {
+        h = map(ro + rd * d);
+        if (omega &gt; 1.0 &amp;&amp; h + rPrev &lt; sPrev) {
+            d += rPrev - sPrev;
+            omega = 1.0;
+            rPrev = 0.0;
+            sPrev = 0.0;
+            continue;
+        }
+        if (h &lt; epsK * d + 0.0005 || d &gt; MAX_DIST) break;
+        rPrev = h;
+        sPrev = h * omega;
+        d += sPrev;
+    }
+
+    bool hit = d &lt; MAX_DIST;
+    bool needSky = !hit;
+    vec3 col = vec3(0.0);
+    vec3 kR = vec3(0.0);
+    vec3 fogC = vec3(0.0);
+    vec3 sd = rd;
+    float fogA = 0.0;
+
+    if (hit) {
+        vec3 p = ro + rd * d;
+        float mat;
+        scene(p, mat);
+        vec3 n = calcNormal(p, max(0.004, d * 0.7 * pxa));
+        float ld = log2(d * 0.02);
+        if (mat &lt; 0.5 &amp;&amp; QUALITY &gt; 0.3) {
+            float lb = clamp(ld, 0.0, 3.0);
+            vec2 bp = p.xz * 0.19;
+            float b0 = nz(bp, lb);
+            float bx = nz(bp + vec2(0.01, 0.0), lb);
+            float bz = nz(bp + vec2(0.0, 0.01), lb);
+            n = normalize(n - vec3(bx - b0, 0.0, bz - b0) * (7.0 * QUALITY * (1.0 - ss((d - 30.0) * (1.0 / 100.0)))));
+        }
+        float occ = clamp(map(p + n * 0.7) * (1.0 / 0.7), 0.0, 1.0);
+        occ = occ * occ * (3.0 - 2.0 * occ);
+        if (QUALITY &gt; 0.5) {
+            float o2 = clamp(map(p + n * 2.0) * 0.5, 0.0, 1.0);
+            occ *= 0.55 + 0.45 * o2;
+        }
+        float dif = clamp(dot(n, sun), 0.0, 1.0);
+        float sh = 0.0;
+        if (dif &gt; 0.01) {
+            sh = QUALITY &lt; 0.12 ? 1.0 : softShadow(p + n * 0.05, sun, int(mix(0.0, 24.0, ss((QUALITY - 0.12) * (1.0 / 0.68)))));
+        }
+        vec3 albedo;
+        float gloss = 0.0;
+        if (mat &lt; 0.5) {
+            float lod = clamp(ld, 0.0, 5.0);
+            float n1 = nz(p.xz * 0.011, lod);
+            float n2 = nz(p.xz * 0.047, lod);
+            float n3 = nz(p.xz * 0.19, lod);
+            vec3 meadow = mix(vec3(0.040, 0.115, 0.028), vec3(0.17, 0.15, 0.04), ss((n1 - 0.32) * (1.0 / 0.38)));
+            meadow *= 0.65 + 0.7 * n3;
+            float strata = 0.5 + 0.5 * sin(p.y * 0.85 + n2 * 7.0);
+            vec3 rock = mix(vec3(0.15, 0.10, 0.10), vec3(0.36, 0.22, 0.16), strata) * (0.65 + 0.7 * n3);
+            float rk = ss((n.y - 0.84) * (1.0 / -0.26));
+            albedo = mix(meadow, rock, rk);
+            albedo = mix(albedo, vec3(0.85, 0.84, 0.90), ss((p.y + (n2 - 0.5) * 14.0 - 46.0) * (1.0 / 16.0)) * ss((n.y - 0.3) * (1.0 / 0.45)));
+        } else if (mat &lt; 1.5) {
+            albedo = vec3(0.62, 0.64, 0.68);
+            gloss = 1.0;
+        } else if (mat &lt; 2.5) {
+            albedo = vec3(0.17, 0.10, 0.06);
+        } else if (mat &lt; 3.5) {
+            albedo = vec3(0.60, 0.07, 0.05);
+            gloss = 0.6;
+        } else {
+            albedo = vec3(0.55, 0.56, 0.60);
+            gloss = 0.25;
+        }
+        vec3 skyAmb = mix(vec3(0.26, 0.30, 0.50), vec3(0.10, 0.10, 0.26), tod);
+        vec3 gndAmb = vec3(0.22, 0.12, 0.07);
+        vec3 amb = mix(gndAmb, skyAmb, 0.5 + 0.5 * n.y) * 1.2;
+        vec3 lin = sunCol * dif * sh + amb * occ;
+        col = albedo * lin;
+        if (gloss &gt; 0.0) {
+            float f1 = 1.0 - clamp(dot(n, -rd), 0.0, 1.0);
+            float f2 = f1 * f1;
+            float fr = f2 * f2;
+            vec3 rf = reflect(rd, n);
+            float sp = clamp(dot(rf, sun), 0.0, 1.0);
+            float sp2 = sp * sp, sp4 = sp2 * sp2, sp5 = sp4 * sp, sp10 = sp5 * sp5, sp20 = sp10 * sp10;
+            float spec = sp20 * sp20 * sh;
+            col += gloss * sunCol * spec * 0.5;
+            kR = gloss * (0.18 + 0.7 * fr) * occ * albedo;
+            sd = rf;
+            needSky = true;
+        }
+        fogA = 1.0 - exp2(-d * (0.0038 * 1.4426950408889634) - max(0.0, 12.0 - p.y) * (0.0012 * 1.4426950408889634));
+        float sunDot = max(dot(rd, sun), 0.0);
+        vec3 fogB = mix(vec3(0.42, 0.34, 0.58), vec3(0.20, 0.14, 0.34), tod);
+        vec3 fogS = mix(vec3(1.0, 0.58, 0.32), vec3(0.95, 0.32, 0.38), tod);
+        fogC = mix(fogB, fogS, sunDot * sunDot * sunDot * 0.9 + 0.1);
+    }
+
+    vec3 skc = vec3(0.0);
+    if (needSky) skc = skyCol(sd, sun, tod, tint);
+
+    if (hit) {
+        col += skc * kR;
+        col = mix(col, fogC, clamp(fogA, 0.0, 1.0));
+    } else {
+        col = skc;
+        if (rd.y &gt; 0.0) {
+            vec3 under = mix(vec3(0.24, 0.15, 0.30), vec3(0.10, 0.06, 0.20), tod);
+            for (int i = ZERO; i &lt; 2; i++) {
+                float f = float(i);
+                float lit;
+                float c = cloudLayer(ro, rd, sun, 140.0 - 70.0 * f, 0.0022 + 0.0012 * f,
+                                     vec2(iTime * (0.001 + 0.0006 * f), 0.31 * (1.0 - f)), lit);
+                col = mix(col, mix(under, sunCol * 0.36, lit), c * (0.8 + 0.1 * f));
+            }
+        }
+    }
+
+    vec3 rdl = normalize(vec3(uv, 1.2));
+    if (rdl.y &lt; 0.0) {
+        float ct = 0.05;
+        float cmat = 0.0;
+        bool chit = false;
+        for (int i = ZERO; i &lt; 40; i++) {
+            float dm = carMap(rdl * ct, cmat);
+            if (dm &lt; 0.002) { chit = true; break; }
+            ct += dm;
+            if (ct &gt; 6.0) break;
+        }
+        if (chit) {
+            vec3 pl = rdl * ct;
+            vec3 nl = vec3(0.0);
+            for (int i = ZERO; i &lt; 4; i++) {
+                vec3 e = 2.0 * vec3(float(((i + 3) &gt;&gt; 1) &amp; 1), float((i &gt;&gt; 1) &amp; 1), float(i &amp; 1)) - 1.0;
+                nl += e * carD(pl + e * 0.002);
+            }
+            nl = normalize(nl);
+            vec3 nw = B * nl.x + N * nl.y + T * nl.z;
+            float ao = 0.4 + 0.6 * clamp(carD(pl + nl * 0.25) * 4.0, 0.0, 1.0);
+            vec3 alb;
+            float gl;
+            if (cmat &lt; 0.5) {
+                alb = vec3(0.60, 0.07, 0.05);
+                gl = 0.6;
+                if (abs(pl.x) &lt; 0.1 &amp;&amp; nl.y &gt; 0.5) alb = vec3(0.85, 0.84, 0.82);
+            } else {
+                alb = vec3(0.08, 0.08, 0.09);
+                gl = 0.3;
+            }
+            float cdif = clamp(dot(nw, sun), 0.0, 1.0);
+            vec3 skyAmb = mix(vec3(0.26, 0.30, 0.50), vec3(0.10, 0.10, 0.26), tod);
+            vec3 amb = mix(vec3(0.22, 0.12, 0.07), skyAmb, 0.5 + 0.5 * nw.y) * 1.2;
+            vec3 cc = alb * (sunCol * cdif + amb * ao);
+            float f1 = 1.0 - clamp(dot(nw, -rd), 0.0, 1.0);
+            float f2 = f1 * f1;
+            float fr = f2 * f2;
+            vec3 rf = reflect(rd, nw);
+            float sp = clamp(dot(rf, sun), 0.0, 1.0);
+            float sp2 = sp * sp, sp4 = sp2 * sp2, sp5 = sp4 * sp, sp10 = sp5 * sp5, sp20 = sp10 * sp10;
+            cc += gl * (skyCol(rf, sun, tod, tint) * (0.18 + 0.7 * fr) * ao * alb + sunCol * sp20 * sp20 * 0.5);
+            col = cc;
+        }
+    }
+
+    fragColor = vec4(postfx(col, screenUv, fragCoord, rres), 1.0);
+}</code></pre><p><a href="https://www.shadertoy.com/view/fXySzV">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/diamond-tunnel">Diamond Tunnel</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

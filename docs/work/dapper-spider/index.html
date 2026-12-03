@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dapper Spider — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="A cheerful little spider, built entirely from distance fields, performs on a clean white stage.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/dapper-spider/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Dapper Spider — MetaGLSL">
+  <meta property="og:description" content="A cheerful little spider, built entirely from distance fields, performs on a clean white stage.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/dapper-spider/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/eh2v7v0.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Dapper Spider — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Dapper Spider — MetaGLSL">
+  <meta name="twitter:description" content="A cheerful little spider, built entirely from distance fields, performs on a clean white stage.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/eh2v7v0.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Dapper Spider","description":"A cheerful little spider, built entirely from distance fields, performs on a clean white stage.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"3D, Raymarching, Character, Cartoon, Animation","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/eh2v7v0.jpg","url":"https://metaglsl3.github.io/metaglsl/work/dapper-spider/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Dapper Spider</h1><p>A cheerful little spider, built entirely from distance fields, performs on a clean white stage.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>3D</li><li>Raymarching</li><li>Character</li><li>Cartoon</li><li>Animation</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/eh2v7v0.jpg" alt="Still frame of the Dapper Spider shader" width="1200" height="630">
+<h2>Source</h2><pre><code>#define AA 1
+#define SHADOW 1
+#define BPM 117.0
+#define LOOP 40.0
+
+const float PI     = 3.14159265;
+const float GY     = -1.60;         
+const float Y0     = 1.25;            
+const float STRIDE = 3.8/18.0;        
+const vec3  NK     = vec3(0.0,-0.10,0.0);   
+const vec3  HPV    = vec3(0.0, 0.98,0.0);   
+const vec3  BC     = vec3(0.0, 0.15,0.0);
+const vec3  BH     = vec3(3.6, 2.10,2.8);
+
+float T, B, BLINK, BOBY;
+float WMOON, WSPIN, WFRZ, WHAT, WPNT, WLEAN;     
+vec3  R0;  mat3 RY;                             
+vec3  BP;  mat3 BR, HM, HATM;                   
+vec3  LH[4], LK[4], LF[4];  vec4 FS[4];  vec2 FA[4];   
+vec3  AS[4], AE[4], AW[4], HC[4];  mat3 HB[4];          
+
+mat2 rot(float a){ float c=cos(a), s=sin(a); return mat2(c,s,-s,c); }
+mat3 rx(float a){ float c=cos(a), s=sin(a); return mat3(1.0,0.0,0.0, 0.0,c,s, 0.0,-s,c); }
+mat3 ry(float a){ float c=cos(a), s=sin(a); return mat3(c,0.0,-s, 0.0,1.0,0.0, s,0.0,c); }
+mat3 rz(float a){ float c=cos(a), s=sin(a); return mat3(c,s,0.0, -s,c,0.0, 0.0,0.0,1.0); }
+
+float sdSphere(vec3 p, float r){ return length(p)-r; }
+float sdEll(vec3 p, vec3 r){
+    float k0 = length(p/r);
+    float k1 = length(p/(r*r));
+    return k0*(k0-1.0)/max(k1,1e-5);
+}
+float sdCap(vec3 p, vec3 a, vec3 b, float r){
+    vec3 pa=p-a, ba=b-a;
+    float h=clamp(dot(pa,ba)/dot(ba,ba),0.0,1.0);
+    return length(pa-ba*h)-r;
+}
+float smin(float a, float b, float k){
+    float h=max(k-abs(a-b),0.0)/k;
+    return min(a,b)-h*h*k*0.25;
+}
+vec2 U(vec2 a, vec2 b){ return a.x&lt;b.x ? a : b; }
+
+mat3 basis(vec3 u){
+    vec3 a = abs(u.z)&lt;0.9 ? vec3(0.0,0.0,1.0) : vec3(1.0,0.0,0.0);
+    vec3 r = normalize(cross(a,u));
+    vec3 f = cross(u,r);
+    return mat3(r,u,f);
+}
+
+vec3 ik(vec3 h, vec3 t, float l1, float l2, vec3 pole, out vec3 te){
+    vec3 d  = t-h;
+    float L0 = max(length(d),1e-3);
+    vec3 dir = d/L0;
+    float L = clamp(L0, abs(l1-l2)+0.02, l1+l2-0.005);
+    te = h + dir*L;
+    float a  = (L*L + l1*l1 - l2*l2)/(2.0*L);
+    float hh = sqrt(max(l1*l1-a*a,0.0));
+    vec3 pp = pole - dir*dot(pole,dir);
+    pp /= max(length(pp),1e-3);
+    return h + dir*a + pp*hh;
+}
+
+float win(float c, float a, float b){
+    const float f = 0.5;
+    return smoothstep(a-f,a+f,c)*(1.0-smoothstep(b-f,b+f,c));
+}
+float wr(float c, float a, float b){
+    return win(c,a,b)+win(c,a-LOOP,b-LOOP)+win(c,a+LOOP,b+LOOP);
+}
+
+vec3 B2R(vec3 v){ return BP + BR*v; }
+vec3 R2B(vec3 v){ return (v-BP)*BR; }
+vec3 B2H(vec3 v){ return (v-NK)*HM + NK; }
+vec3 H2B(vec3 v){ return HM*(v-NK) + NK; }
+vec3 toHat(vec3 ph){ return (ph-HPV)*HATM; }
+
+vec3 hipLoc(int i){
+    float s = (i==1||i==3) ? 1.0 : -1.0;
+    return (i&lt;2) ? vec3(s*0.58,-0.30,0.15) : vec3(s*0.55,-0.62,-0.25);
+}
+vec3 shLoc(int i){
+    float s = (i==1||i==3) ? 1.0 : -1.0;
+    return (i&lt;2) ? vec3(s*0.50,-0.12,0.12) : vec3(s*0.62,-0.60,0.22);
+}
+
+float walkDist(float b){
+    return 2.4*smoothstep(0.0,10.0,b) + 1.4*smoothstep(23.0,30.0,b);
+}
+
+void setup(){
+    float b = B;
+
+    WMOON = wr(b, 0.0,10.0) + wr(b,22.0,30.0);
+    WSPIN = wr(b,10.0,14.0) + wr(b,30.0,34.0);
+    WFRZ  = wr(b,14.0,16.0);
+    WHAT  = wr(b,16.0,19.0);
+    WPNT  = wr(b,19.0,22.0);
+    WLEAN = wr(b,34.0,40.0);
+    float act = WHAT+WPNT;
+
+    float u1 = smoothstep(0.0,10.0,b);
+    float u2 = smoothstep(10.0,14.0,b);
+    float u4 = smoothstep(23.0,30.0,b);
+    R0 = vec3(1.4-2.4*u1+u2+1.4*u4, 0.0, 0.0);
+    float yaw = Y0 - (Y0+4.0*PI)*smoothstep(10.0,14.0,b)
+                    - Y0*smoothstep(22.0,23.0,b)
+                    + (2.0*Y0+2.0*PI)*smoothstep(30.0,34.0,b);
+    RY = ry(yaw);
+
+    float phi  = PI*walkDist(b)/STRIDE;
+    float sp   = clamp((walkDist(b+0.1)-walkDist(b-0.1))/0.2/0.12, 0.0, 1.0);
+    float pop  = exp(-7.0*fract(b));
+    float tip  = sin(PI*clamp((b-16.0)/3.0,0.0,1.0));
+    float lean = 0.62*smoothstep(34.0,35.5,b)*(1.0-smoothstep(39.0,40.0,b));
+
+    BOBY = WMOON*0.045*sp*abs(sin(phi)) + WSPIN*0.14 + WFRZ*0.22
+         - WHAT*0.10*pop - WPNT*0.12*pop;
+    float sx    = act*0.10*sin(PI*b);
+    float twist = act*0.20*sin(PI*b+1.0) + WMOON*0.06*sp*sin(phi);
+    float roll  = act*0.06*sin(PI*b)     + WMOON*0.05*sp*sin(phi);
+    float pitch = lean - 0.06*WMOON*sp;
+    vec3 pv = vec3(0.0,GY,0.0);
+    BP = pv + rx(lean)*(vec3(sx,BOBY,0.0)-pv);      
+    BR = rx(pitch)*rz(roll)*ry(twist);
+
+    float thw = mod(yaw+PI, 2.0*PI) - PI;
+    float hy  = -clamp(thw,-1.0,1.0)*0.75*(1.0-smoothstep(2.0,3.0,abs(thw)));
+    float nod = -0.8*lean + WHAT*0.30*tip + WPNT*(-0.10+0.10*pop)
+              + WMOON*0.05*sp*sin(2.0*phi);
+    float hro = act*0.08*sin(PI*b) + WMOON*0.06*sin(phi);
+    HM   = rx(nod)*rz(hro)*ry(hy);
+    HATM = rx(0.10+0.18*tip*WHAT);
+
+    float bk = abs(fract(T/3.1)-0.5);
+    BLINK = 1.0-0.9*(1.0-smoothstep(0.0,0.02,bk));
+
+    for(int i=0;i&lt;4;i++){
+        float s  = (i==1||i==3) ? 1.0 : -1.0;
+        bool  fr = (i&lt;2);
+        float pr = (i==0||i==3) ? 1.0 : -1.0;        
+        float fz = fr ? 0.35 : -0.45;
+        float fx = fr ? 1.15 : 1.00;
+
+        float mh = smoothstep(0.0,0.5,-pr*sin(phi)); 
+        vec4 p1 = vec4(s*fx, fz+0.22*pr*cos(phi), 0.95*mh, 0.03*mh);          
+        vec4 p2 = vec4(s*0.55, (fr?0.18:-0.18), 1.00, 0.0);                    
+        vec4 p3 = vec4(s*0.85, (fr?0.35:-0.35), 1.15, 0.0);                    
+        float tap = (i==3) ? pop : 0.0;
+        vec4 p4 = vec4(s*(fx-0.10), fz+0.05, 0.9*tap, 0.0);                    
+        float fl = (i==0) ? pop : 0.0;
+        vec4 p5 = vec4(s*(fx-0.10), fz+0.05+0.30*fl, 0.3*fl, 0.16*fl);          
+        vec4 p6 = vec4(s*(fx-0.10), (fr?0.45:0.05), 0.0, 0.0);                  
+        vec4 f  = WMOON*p1+WSPIN*p2+WFRZ*p3+WHAT*p4+WPNT*p5+WLEAN*p6;
+
+        float al = f.z, ca = cos(al), sa = sin(al);
+        vec3 toeC = vec3(f.x, GY+f.w, f.y+0.33);
+        vec3 ank  = toeC + vec3(0.0, 0.09*ca+0.33*sa, 0.09*sa-0.33*ca);
+
+        vec3 hip  = B2R(hipLoc(i));
+        vec3 pole = normalize(vec3(s*0.9,1.0,0.0));      
+        vec3 te;
+        LK[i] = ik(hip, ank, 0.90, 1.00, pole, te);
+        LH[i] = hip;
+        LF[i] = te;
+        FS[i] = vec4(toeC + (te-ank), al);
+        FA[i] = vec2(ca,sa);
+    }
+
+    vec3 hatPt = H2B(HPV + HATM*vec3(0.70,-0.05,0.55));   
+    float sw = sin(phi)*sp;
+    for(int i=0;i&lt;4;i++){
+        float s   = (i==1||i==3) ? 1.0 : -1.0;
+        bool  top = (i&lt;2);
+        AS[i] = B2R(shLoc(i));
+
+        vec3 tM, tS, tF, tH, tP;
+        if(top){
+            if(i==1){                                   
+                tM = hatPt;
+                tH = hatPt + vec3(0.0,0.05*tip,0.0);
+                tP = vec3(1.10+0.05*sin(PI*b),0.85,0.25);
+            }else{
+                tM = vec3(-1.10,-0.55,0.15+0.35*sw);
+                tH = vec3(-1.25, 0.10,0.30);
+                tP = vec3(-1.25,-0.55,0.35);
+            }
+            tS = vec3(s*0.30,-0.15,0.92);
+            tF = vec3(s*1.35, 0.30,0.20);
+        }else{
+            tM = vec3(s*1.00,-1.30,0.10+0.35*s*sw);
+            tS = vec3(s*0.45,-0.80,0.88);
+            tF = vec3(s*1.25,-0.90,0.10);
+            tH = vec3(s*1.05,-0.85,-0.05);
+            tP = tH;
+        }
+        vec3 tb = (WMOON*tM+WSPIN*tS+WFRZ*tF+WHAT*tH+WPNT*tP)/max(1.0-WLEAN,0.001);
+        vec3 tL = AS[i] + (top ? vec3(s*0.40,-1.00,-0.15) : vec3(s*0.45,-1.00,0.0));
+        vec3 tg = mix(B2R(tb), tL, WLEAN);
+
+        vec3 dh   = normalize(tg-AS[i]);
+        vec3 wt   = tg - dh*0.12;
+        vec3 pole = normalize(top ? vec3(s,-0.35,-0.35) : vec3(s,-0.30,-0.50));
+        AE[i] = ik(AS[i], wt, 0.58, 0.60, pole, AW[i]);
+        vec3 hd = normalize(AW[i]-AE[i]);
+        HC[i] = AW[i] + hd*0.12;
+        HB[i] = basis(hd);
+    }
+}
+
+const vec3 BC_ = BC;
+
+vec2 boxI(vec3 ro, vec3 rd){
+    vec3 m = 1.0/rd;
+    vec3 n = m*(ro-BC);
+    vec3 k = abs(m)*BH;
+    vec3 t1 = -n-k, t2 = -n+k;
+    float tN = max(max(t1.x,t1.y),t1.z);
+    float tF = min(min(t2.x,t2.y),t2.z);
+    if(tN&gt;tF || tF&lt;0.0) return vec2(-1.0);
+    return vec2(max(tN,0.0), tF);
+}
+
+vec2 map(vec3 pw){
+    vec3 bq = abs(pw-BC)-BH;
+    float bb = length(max(bq,0.0)) + min(max(bq.x,max(bq.y,bq.z)),0.0);
+    if(bb&gt;0.2) return vec2(bb,-1.0);
+
+    vec3 pr = (pw-R0)*RY;       
+    vec3 pb = R2B(pr);          
+    vec3 ph = B2H(pb);          
+    vec2 r;
+
+    float head = sdEll(ph-vec3(0.0,0.40,0.0), vec3(0.76,0.72,0.72));
+    float abd  = sdEll(pb-vec3(0.0,-0.58,-0.08), vec3(0.78,0.55,0.74));
+    r = vec2(smin(head,abd,0.10), 1.0);
+
+    float ey = 0.29*BLINK;
+    r = U(r, vec2(sdEll(ph-vec3(-0.23,0.42,0.55), vec3(0.27,ey,0.20)), 2.0));
+    r = U(r, vec2(sdEll(ph-vec3( 0.23,0.42,0.55), vec3(0.27,ey,0.20)), 2.0));
+    float pu = 0.05*smoothstep(0.2,0.6,BLINK);
+    r = U(r, vec2(sdSphere(ph-vec3(-0.16,0.44,0.73), pu), 3.0));
+    r = U(r, vec2(sdSphere(ph-vec3( 0.13,0.44,0.73), pu), 3.0));
+    r = U(r, vec2(sdSphere(ph-vec3(-0.14,0.80,0.585), 0.034), 3.0));
+    r = U(r, vec2(sdSphere(ph-vec3( 0.14,0.80,0.585), 0.034), 3.0));
+    r = U(r, vec2(sdSphere(ph-vec3(-0.36,0.78,0.51), 0.034), 3.0));
+    r = U(r, vec2(sdSphere(ph-vec3( 0.36,0.78,0.51), 0.034), 3.0));
+
+    float ht   = mix(0.25,0.90,smoothstep(0.0,0.5,ph.z)) + 0.04*sin(ph.x*26.0);
+    float hair = sdEll(ph-vec3(0.0,0.42,-0.03), vec3(0.83,0.79,0.79));
+    hair = max(hair, ht-ph.y);
+    hair = max(hair, ph.y-0.96);
+    float hn = sin(ph.x*17.0+ph.z*5.0)*sin(ph.y*13.0+ph.x*3.0);
+    hair -= 0.03*hn*hn;
+    r = U(r, vec2(hair*0.8, 4.0));
+
+    vec3 hq = toHat(ph);
+    vec3 bq2 = hq; bq2.y += 0.10*bq2.z;             
+    float brim  = sdEll(bq2, vec3(0.90,0.05,0.96));
+    float crown = sdEll(hq-vec3(0.0,0.34,-0.02), vec3(0.46,0.40,0.50));
+    crown += 0.06*(1.0-smoothstep(0.0,0.14,abs(hq.x)))*smoothstep(0.35,0.70,hq.y);
+    r = U(r, vec2(brim, 5.0));
+    r = U(r, vec2(crown,5.0));
+
+    float pants=1e5, sock=1e5, shoes=1e5;
+    for(int i=0;i&lt;4;i++){
+        vec3 hp=LH[i], kn=LK[i], an=LF[i];
+        float bd = sdCap(pr,hp,an,0.80);
+        if(bd&gt;0.15){ pants=min(pants,bd); shoes=min(shoes,bd); continue; }
+        vec3 mid = mix(kn,an,0.72);
+        pants = min(pants, sdCap(pr,hp,kn,0.060));
+        pants = min(pants, sdCap(pr,kn,mid,0.055));
+        pants = min(pants, sdSphere(pr-kn,0.075));
+        pants = min(pants, sdSphere(pr-hp,0.085));
+        sock  = min(sock,  sdCap(pr,mid,an,0.058));
+        vec3 q = pr-FS[i].xyz;
+        q.yz = vec2(q.y*FA[i].x+q.z*FA[i].y, -q.y*FA[i].y+q.z*FA[i].x);
+        shoes = min(shoes, sdEll(q-vec3(0.0,0.085,-0.22), vec3(0.125,0.085,0.24)));
+    }
+    r = U(r, vec2(pants,9.0));
+    r = U(r, vec2(sock,14.0));
+    r = U(r, vec2(shoes,8.0));
+
+    float sl=1e5;
+    for(int i=0;i&lt;4;i++){
+        float s = (i==1||i==3) ? 1.0 : -1.0;
+        float bd = sdCap(pr,AS[i],HC[i],0.70);
+        if(bd&gt;0.15){ sl=min(sl,bd); continue; }
+        sl = min(sl, sdCap(pr,AS[i],AE[i],0.055));
+        sl = min(sl, sdCap(pr,AE[i],AW[i],0.050));
+        sl = min(sl, sdSphere(pr-AS[i],0.085));
+        sl = min(sl, sdSphere(pr-AE[i],0.065));
+        vec3 q = (pr-HC[i])*HB[i];
+        float h  = sdEll(q, vec3(0.11,0.17,0.085));
+        float th = sdEll(q-vec3(-s*0.03,0.03,0.095), vec3(0.055,0.085,0.055));
+        float m  = smin(h,th,0.04);
+        float cf = sdEll(q-vec3(0.0,-0.15,0.0), vec3(0.10,0.04,0.09));
+        r = U(r, vec2(m, i==1 ? 13.0 : 7.0));
+        r = U(r, vec2(cf,12.0));
+    }
+    r = U(r, vec2(sl,9.0));
+    return r;
+}
+
+vec2 march(vec3 ro, vec3 rd){
+    vec2 bi = boxI(ro, rd);
+    if(bi.x&lt;0.0) return vec2(0.0,-1.0);
+    float t = bi.x, id = -1.0;
+    for(int i=0;i&lt;96;i++){
+        vec2 h = map(ro+rd*t);
+        if(h.x&lt;0.001){ id=h.y; break; }
+        t += h.x*0.85;
+        if(t&gt;bi.y) break;
+    }
+    return vec2(t,id);
+}
+
+vec3 calcN(vec3 p){
+    vec2 e = vec2(1.0,-1.0)*0.0015;
+    return normalize(e.xyy*map(p+e.xyy).x +
+                     e.yyx*map(p+e.yyx).x +
+                     e.yxy*map(p+e.yxy).x +
+                     e.xxx*map(p+e.xxx).x);
+}
+
+vec3 albedo(vec3 pb, vec3 ph, vec3 hq, float id){
+    int i = int(id+0.5);
+    if(i==1){
+        vec3 c = vec3(0.17,0.17,0.20);
+        if(ph.z&gt;0.3 &amp;&amp; ph.y&lt;0.07 &amp;&amp; ph.y&gt;-0.16 &amp;&amp; abs(ph.x)&lt;(ph.y+0.16)*0.95){
+            c = vec3(0.04);
+            if(ph.y&gt;-0.01){
+                c = vec3(0.97);
+                if(abs(fract(ph.x*5.0+0.5)-0.5)&lt;0.035) c = vec3(0.10);
+            }
+        }
+        if(pb.z&gt;0.2 &amp;&amp; abs(pb.x)&lt;0.45 &amp;&amp; abs(pb.y-(-0.68+0.15*pb.x*pb.x))&lt;0.012) c = vec3(0.07);
+        float by = pb.y+0.58;
+        if(pb.z&lt;-0.30 &amp;&amp; abs(by)&lt;0.30 &amp;&amp; abs(pb.x)&lt;0.03+0.32*abs(by)) c = vec3(0.85,0.06,0.08);
+        return c;
+    }
+    if(i==2)  return vec3(0.98);
+    if(i==3)  return vec3(0.03);
+    if(i==4)  return vec3(0.04,0.04,0.06);
+    if(i==5){                        
+        if(length(hq.xz)&lt;0.55 &amp;&amp; hq.y&gt;0.04 &amp;&amp; hq.y&lt;0.17) return vec3(0.42,0.42,0.47);
+        return vec3(0.05,0.05,0.07);
+    }
+    if(i==7)  return vec3(0.78,0.10,0.14);
+    if(i==8)  return vec3(0.04,0.04,0.05);
+    if(i==9)  return vec3(0.08,0.08,0.10);
+    if(i==13) return vec3(0.96,0.96,1.00);             
+    if(i==14) return vec3(0.97);                      
+    return vec3(0.90);
+}
+
+vec3 shade(vec3 ro, vec3 rd, float t, float id){
+    vec3 p = ro+rd*t;
+    vec3 n = calcN(p);
+    vec3 pr = (p-R0)*RY;
+    vec3 pb = R2B(pr);
+    vec3 ph = B2H(pb);
+    vec3 hq = toHat(ph);
+    vec3 col = albedo(pb,ph,hq,id);
+    int i = int(id+0.5);
+
+    vec3 l = normalize(vec3(0.5,0.8,0.7));
+    float d = dot(n,l);
+    float toon = 0.62 + 0.20*smoothstep(-0.12,-0.05,d) + 0.18*smoothstep(0.42,0.50,d);
+    col *= toon;
+
+    if(i==4||i==5||i==8||i==9){
+        float sp = pow(max(dot(n,normalize(l-rd)),0.0),40.0);
+        col += 0.45*smoothstep(0.55,0.70,sp);
+    }
+    if(i==13) col += 0.35*pow(0.5+0.5*sin(70.0*dot(n,vec3(0.37,0.71,0.59))+13.0*T),24.0);
+
+    float fr = dot(n,-rd);
+    col *= mix(0.10,1.0,smoothstep(0.18,0.30,fr));
+    return col;
+}
+
+vec3 background(vec3 ro, vec3 rd){
+    vec3 bg = vec3(1.0);
+#if SHADOW
+    if(rd.y&lt;0.0){
+        float tt = (GY-ro.y)/rd.y;
+        vec3 g = ro+rd*tt;
+        float s = length(vec2((g.x-R0.x)/1.9, (g.z-R0.z)/1.0));
+        bg = mix(bg, vec3(0.70), (0.38-0.8*BOBY)*(1.0-smoothstep(0.5,1.0,s)));
+    }
+#endif
+    return bg;
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord){
+    T = iTime;
+    B = mod(T*BPM/60.0, LOOP);
+    setup();
+
+    vec3 tot = vec3(0.0);
+    for(int m=0;m&lt;AA;m++)
+    for(int n=0;n&lt;AA;n++){
+        vec2 o  = vec2(float(m),float(n));
+        o = (o+0.5)/float(AA)-0.5;
+        vec2 uv = (2.0*(fragCoord+o)-iResolution.xy)/iResolution.y;
+
+        float a = iMouse.z&gt;0.0 ? (iMouse.x/iResolution.x-0.5)*6.2832 : 0.45*sin(T*0.35);
+        float e = iMouse.z&gt;0.0 ? (iMouse.y/iResolution.y-0.35)*1.6    : 0.10;
+
+        vec3 ta = vec3(0.3*R0.x,-0.05,0.0);
+        vec3 ro = ta + 7.0*vec3(sin(a)*cos(e), sin(e), cos(a)*cos(e));
+        vec3 cw = normalize(ta-ro);
+        vec3 cu = normalize(cross(cw,vec3(0,1,0)));
+        vec3 cv = cross(cu,cw);
+        vec3 rd = normalize(uv.x*cu + uv.y*cv + 3.0*cw);
+
+        vec2 h = march(ro,rd);
+        vec3 col = (h.y&gt;0.0) ? shade(ro,rd,h.x,h.y) : background(ro,rd);
+        tot += col;
+    }
+    tot /= float(AA*AA);
+    fragColor = vec4(tot,1.0);
+}</code></pre><p><a href="https://www.shadertoy.com/view/NXGSzG">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/sunset-coaster">Sunset Coaster</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

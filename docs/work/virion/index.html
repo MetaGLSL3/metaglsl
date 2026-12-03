@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Virion — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="A rotating virus particle with a glossy blue shell and rows of protruding spikes.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/virion/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Virion — MetaGLSL">
+  <meta property="og:description" content="A rotating virus particle with a glossy blue shell and rows of protruding spikes.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/virion/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/3qh38u5.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Virion — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Virion — MetaGLSL">
+  <meta name="twitter:description" content="A rotating virus particle with a glossy blue shell and rows of protruding spikes.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/3qh38u5.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Virion","description":"A rotating virus particle with a glossy blue shell and rows of protruding spikes.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"3D, Raymarching, Biology, Science, Object","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/3qh38u5.jpg","url":"https://metaglsl3.github.io/metaglsl/work/virion/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Virion</h1><p>A rotating virus particle with a glossy blue shell and rows of protruding spikes.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>3D</li><li>Raymarching</li><li>Biology</li><li>Science</li><li>Object</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/3qh38u5.jpg" alt="Still frame of the Virion shader" width="1200" height="630">
+<h2>Source</h2><pre><code>void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+    vec2 u = (2. * fragCoord - iResolution.xy) / iResolution.y;
+    float t = iTime,
+          a = t * .4,
+          e = .3 + .35 * sin(t * .21),
+          z = 5. + .8 * sin(t * .33);
+    vec3 ro = z * vec3(cos(e) * sin(a), sin(e), cos(e) * cos(a));
+    vec3 w = -normalize(ro),
+         x = normalize(cross(w, vec3(0, 1, 0))),
+         y = cross(x, w);
+    vec3 rd = normalize(u.x * x + u.y * y + 2. * w);
+
+    float b = dot(ro, rd),
+          disc = b * b - (dot(ro, ro) - 4.84);
+    fragColor = vec4(0);
+    if (disc &lt; 0.) return;
+
+    vec3 l = normalize(vec3(.5, .8, -.4));
+    vec2 e2 = vec2(1, -1) * .0015;
+    vec3 o = ro, dr = rd;
+    vec3 n = vec3(0), n0 = vec3(0), gs = vec3(0), col = vec3(0), sc = vec3(0);
+    float tt = max(-b - sqrt(disc), 0.);
+    float ao = 1., ao_s = 1., ao_o = 0., hy0 = 0.;
+    vec2 hv = vec2(1, 0);
+    int ph = 0, ps = 0, cnt = 0;
+    bool hit2 = false;
+
+    for (int it = 0; it &lt; 170; it++) {
+        vec3 p = o + dr * tt;
+
+        vec3 off = ph == 1 ? e2.xyy : ph == 2 ? e2.yyx : ph == 3 ? e2.yxy : e2.xxx;
+        float ah = .02 + .08 * float(ph - 5);
+
+        vec3 qp = p;
+        if (ph &gt;= 1 &amp;&amp; ph &lt;= 4) qp = p + off;
+        else if (ph &gt;= 5 &amp;&amp; ph &lt;= 9) qp = p + n * ah;
+        else if (ph == 10) qp = p + l * .15;
+
+        vec2 mr;
+        float mrr = length(qp);
+        if (mrr &gt; 2.3) {
+            mr = vec2(mrr - 2.1, 0);
+        } else {
+            vec3 d = qp / max(mrr, 1e-3);
+
+            float km = 0.;
+            vec3 kd = d;
+            for (int i = 0; i &lt; 3; i++) {
+                for (int j = 0; j &lt; 4; j++) {
+                    vec3 ke = kd * vec3(1, 1. - 2. * float(j &amp; 1), 1. - 2. * float(j &gt;&gt; 1));
+                    km = max(km, max(
+                        max(abs(dot(ke, vec3(0, .5257, .8507))), abs(dot(ke, vec3(.3568, 0, .9342)))),
+                        max(abs(dot(ke, vec3(.309, .809, .5))), abs(dot(ke, vec3(.57735))))
+                    ));
+                }
+                km = max(km, abs(kd.x));
+                kd = kd.zxy;
+            }
+
+            float k = km,
+                  mh = mrr * k,
+                  mw = mrr * sqrt(max(1. - k * k, 0.)),
+                  L = 1.5 + .07 * sin(iTime * 2. + d.y * 3.);
+            float st = length(vec2(mw, mh - clamp(mh, .9, L))) - mix(.05, .032, smoothstep(.9, L, mh));
+            float hd = length(vec2(mw, (mh - L) * 1.3)) - .115;
+            float s1 = max(.06 - abs(st - hd), 0.) / .06;
+            float sp = min(st, hd) - s1 * s1 * .06 * .25;
+            float c = mrr - 1. + .018 * sin(d.x * 16. + iTime) * sin(d.y * 16. - iTime) * sin(d.z * 16.) - .05 * pow(k, 30.);
+            float s2 = max(.05 - abs(c - sp), 0.) / .05;
+            mr = vec2((min(c, sp) - s2 * s2 * .05 * .25) * .7, step(c, sp));
+        }
+
+        if (ph == 0) {
+            hv = mr;
+            cnt++;
+            float ce = ps == 0 ? .0006 * tt : .0015;
+            float lm = ps == 0 ? z + 2.4 : 4.;
+            bool done = mr.x &lt; ce || tt &gt; lm;
+            if (!done) {
+                tt += mr.x;
+                done = cnt == (ps == 0 ? 100 : 48);
+            }
+            if (done) {
+                if (ps == 0) {
+                    if (hv.x &gt; .002 * tt) return;
+                } else {
+                    if (hv.x &lt; .003) hit2 = true;
+                    else break;
+                }
+                gs = vec3(0);
+                ph = 1;
+            }
+        } else if (ph &lt;= 4) {
+            gs += off * mr.x;
+            if (ph == 4) {
+                n = normalize(gs);
+                ph = ps == 0 ? 5 : 10;
+                ao_o = 0.;
+                ao_s = 1.;
+            } else ph++;
+        } else if (ph &lt;= 9) {
+            ao_o += (ah - mr.x) * ao_s;
+            ao_s *= .8;
+            if (ph == 9) {
+                ao = clamp(1. - 2.2 * ao_o, 0., 1.);
+                ph = 10;
+            } else ph++;
+        } else {
+            float sss = clamp(mr.x * 5. + .3, 0., 1.);
+            float m = hv.y;
+            float tp = m &gt; .5
+                ? .52 + .1 * sin(p.x * 3. + p.y * 2. + iTime * .5)
+                : .02 + .18 * smoothstep(.95, 1.65, length(p));
+            vec3 bc = (.5 + .5 * cos(6.2832 * (tp + vec3(0, .1, .2)))) * (m &gt; .5 ? .8 : 1.);
+            float dif = clamp(dot(n, l), 0., 1.);
+            float fre = pow(1. - clamp(dot(n, -dr), 0., 1.), 3.);
+            float spe = pow(clamp(dot(reflect(dr, n), l), 0., 1.), 32.);
+            vec3 c = bc * (dif * sss * vec3(1., .85, .7) * 1.2
+                         + (.15 + .25 * (.5 + .5 * n.y)) * vec3(.4, .6, 1.) * ao);
+            c += bc * fre * vec3(.3, .6, 1.) * 1.5 * ao;
+            sc = c + spe * sss * (.5 + .5 * m);
+
+            if (ps == 0) {
+                col = sc;
+                n0 = n;
+                hy0 = hv.y;
+                o = p + n * .02;
+                dr = reflect(rd, n);
+                tt = 0.;
+                hv = vec2(1, 0);
+                cnt = 0;
+                ph = 0;
+                ps = 1;
+                ao = 1.;
+            } else break;
+        }
+    }
+
+    vec3 er = hit2 ? reflect(dr, n) : dr;
+    vec3 ev = vec3(.2, .4, .9) * (.15 + .5 * smoothstep(-.6, 1., er.y))
+            + vec3(1., .8, .6) * pow(max(dot(er, l), 0.), 24.) * 2.5
+            + vec3(.5, .75, 1.) * pow(max(dot(er, normalize(vec3(-.7, .2, .6))), 0.), 14.) * 1.6
+            + vec3(1., .4, .7) * pow(max(dot(er, normalize(vec3(.2, -.8, .5))), 0.), 10.) * .8;
+    vec3 rc = hit2 ? sc * .8 + ev * .15 : ev;
+
+    float F = .06 + .94 * pow(1. - clamp(dot(n0, -rd), 0., 1.), 4.);
+    col = mix(col, rc, clamp(F * (.7 + .6 * hy0), 0., 1.));
+
+    col = clamp((col * (2.51 * col + .03)) / (col * (2.43 * col + .59) + .14), 0., 1.);
+    fragColor = vec4(pow(col, vec3(.4545)), 1);
+}</code></pre><p><a href="https://www.shadertoy.com/view/sfscDB">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/coronary-journey">Coronary Journey</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

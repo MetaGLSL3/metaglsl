@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bubble Shaft — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Iridescent bubbles float through a bright corridor of stacked blocks.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/bubble-shaft/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Bubble Shaft — MetaGLSL">
+  <meta property="og:description" content="Iridescent bubbles float through a bright corridor of stacked blocks.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/bubble-shaft/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/24w2o9h.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Bubble Shaft — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bubble Shaft — MetaGLSL">
+  <meta name="twitter:description" content="Iridescent bubbles float through a bright corridor of stacked blocks.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/24w2o9h.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Bubble Shaft","description":"Iridescent bubbles float through a bright corridor of stacked blocks.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Tunnel, Bubbles, Iridescent, Minimal, Raymarching","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/24w2o9h.jpg","url":"https://metaglsl3.github.io/metaglsl/work/bubble-shaft/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Bubble Shaft</h1><p>Iridescent bubbles float through a bright corridor of stacked blocks.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Tunnel</li><li>Bubbles</li><li>Iridescent</li><li>Minimal</li><li>Raymarching</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/24w2o9h.jpg" alt="Still frame of the Bubble Shaft shader" width="1200" height="630">
+<h2>Source</h2><pre><code>#define I float
+#define V vec3
+#define W vec2
+#define Z normalize
+#define SS smoothstep
+#define Z0 min(iFrame, 0)
+#define K(x) clamp(x, 0., 1.)
+#define D(a, b) max(dot(a, b), 0.)
+#define J(u, v) fract(a * u + b * v)
+#define G(t) (1. + .15 * exp(-4. * (t)) * sin(25. * (t)))
+#define RT(a) mat2(cos(a + vec4(0, 11, 33, 0)))
+#define TW(z) (.45 * S(z * .045) * K(S(z * .012) * 2.))
+#define T(u) (1. - 4. * abs(fract(u) - .5))
+
+const V L = Z(V(.55, .75, -.35)), F = V(.5, .52, .57);
+
+I H(W p){
+    V q = fract(p.xyx * .1031);
+    q += dot(q, q.yzx + 33.33);
+    return fract((q.x + q.y) * q.z);
+}
+
+I B(V p, V b){
+    p = abs(p) - b;
+    return min(max(p.x, max(p.y, p.z)), 0.) + length(max(p, 0.));
+}
+
+I S(I x){
+    x = fract(x * .15915494 + .5) - .5;
+    return 16. * x * (.5 - abs(x));
+}
+
+W Q(I z){
+    return W(2.6 * S(z * .1) + 1.2 * S(z * .043 + 2.),
+             1.3 * S(z * .075 + 1.));
+}
+
+I M(V p){
+    p.xy = RT(TW(p.z)) * (p.xy - Q(p.z));
+    I c = floor(p.z * .1666667), z = p.z - c * 6. - 3.,
+      w = 3.2 - abs(z),
+      d = 2.6 - max(abs(p.x), abs(p.y)), x, y, a, b, g, e, j;
+    W q = p.xy, s;
+    for (int k = Z0; k &lt; 4; k++){
+        y = q.y + 2.6;
+        if (y &gt; 1.7) d = min(d, y - 1.65);
+        else {
+            j = I(k);
+            x = floor(q.x * .7692308);
+            s = W(x * 7.13 + j * 31.7, c * 3.91 + j * 5.3);
+            x = q.x - x * 1.3 - .65;
+            a = H(s);
+            b = H(s + 11.1);
+            g = max((.35 + 1.3 * b) * step(.2, a), .02) * .5;
+            e = .9 + 1.9 * J(3.1, 29.3);
+            d = min(d, min(B(V(x, y - g,
+                               z - (J(53.1, 17.7) - .5) * (5.6 - 2. * e)),
+                             V(.3 + .17 * J(37.7, 5.3), g, e)),
+                           min(.83 - abs(x), w)));
+        }
+        q = W(-q.y, q.x);
+    }
+    return d;
+}
+
+V E(I i, out V R, out I q){
+    I T = iTime, p = H(W(i, 5.7)), v = .3 + .4 * H(W(i, 3.3)),
+      u = T * v + p,
+      c = 0., t, g = 1.;
+    q = 0.;
+    if (H(W(i, 9.1)) &lt; .45){
+        c = floor(u / 1.5);
+        t = (u - c * 1.5) / v;
+        if (t &lt; .2) q = t * 5., u = c * 1.5, T = (u - p) / v, c--;
+        else g = SS(.15, .8, t);
+    }
+    W s = W(i, c);
+    I a = H(s), b = H(s + 1.7), e = H(s + 3.1), r = .12 + .5 * a * a,
+      A = 1.4 - .65 * r, w = .3 + .4 * e, y = T * w + b,
+      k = .5 + .65 * r,
+      z = 2. + 10. * H(s + 5.3)
+        + 3.5 * S(T * (.3 + .4 * b) + 6.28 * e) - k,
+      X = min(1., (1.4 - abs(A * T(u))) / r)
+        * G(fract(2. * u) * .5 / v),
+      Y = min(1., (1.4 - abs(A * T(y))) / r)
+        * G(fract(2. * y) * .5 / w);
+    z = abs(z) + k;
+    k = min(1., (z - .5) / r);
+    R = r * g * V(X, Y, k) * inversesqrt(V(Y * k, X * k, X * Y));
+    q *= sign(T(u));
+    z += T * 2.35;
+    return V(Q(z) + A * W(T(u), T(y)) * RT(TW(z)), z);
+}
+
+void mainImage(out vec4 O, W U){
+    W u = (U - .5 * iResolution.xy) / iResolution.y;
+    I z = iTime * 2.35, l = 0., s = 0., t, h, v, a, A, g, q, w;
+    mat2 m = RT(iTime * .2);
+    V o = V(Q(z) + m * W(.3, -.3), z),
+      f = Z(V(Q(z + 2.5) + m * W(-.15, -.18), z + 2.5) - o),
+      r = Z(cross(V(m * W(.218, .976), 0), f)),
+      d = Z(u.x * r + u.y * cross(f, r) + 1.15 * f),
+      c = F, e = F, n, p;
+    f = o;
+    r = d;
+    z = 1e3;
+    for (int b = Z0; b &lt; 2; b++){
+        g = b &gt; 0 ? 25. : 50.;
+        t = .02;
+        for (int i = Z0; i &lt; (b &gt; 0 ? 24 : 200); i++){
+            h = M(o + d * t);
+            if (h &lt; .001 * t || t &gt; g) break;
+            t += h * .8;
+        }
+        if (h &gt; .04 * t || t &gt; g) break;
+        o += d * t;
+        n = V(0);
+        for (int i = Z0; i &lt; 4; i++)
+            p = V((i + 3) &gt;&gt; 1 &amp; 1, i &gt;&gt; 1 &amp; 1, i &amp; 1) * 2. - 1.,
+            n += p * M(o + p * .001);
+        n = Z(n);
+        A = .85;
+        v = 1.;
+        if (b &lt; 1){
+            A = .475;
+            for (int i = Z0; i &lt; 2; i++)
+                h = I(i),
+                A += 1.4 / (h + 1.) * M(o + n * (.15 + .3 * h));
+            A = K(A);
+            a = .06;
+            for (int i = Z0; i &lt; 60 &amp;&amp; v &gt; .02 &amp;&amp; a &lt; 9.; i++)
+                h = M(o + n * .03 + L * a),
+                v = min(v, 8. * h / a),
+                a += clamp(h, .08, .9);
+            v = SS(0., 1., v);
+        }
+        h = D(n, Z(L - d));
+        h *= h; h *= h; h *= h; h *= h; h *= h; h *= h;
+        p = (max(dot(n, L) * .9 + .1, 0.) * v * V(.95, .931, .9025)
+             + (.55 + .2 * n.y) * A * V(.95, .97, 1)
+             + D(-n, L) * .15 * A)
+          + .5 * v * h;
+        h = .022 * (t + l);
+        e = mix(p, F, h / (1. + h));
+        if (b &gt; 0) break;
+        c = e;
+        s = 1. - D(n, -d);
+        s *= s;
+        s = .03 + .27 * s * s;
+        l = z = t;
+        d = reflect(d, n);
+        h = D(d, L);
+        h *= h;
+        e = (mix(V(.38, .4, .45), V(.82, .86, .92), d.y * .5 + .5)
+             + .25 * h * h * h) * (.55 + .45 * A);
+        o += n * .01;
+    }
+    c = mix(c, e, s);
+    for (int i = Z0; i &lt; 14; i++){
+        p = E(I(i), n, q);
+        m = RT(TW(p.z));
+        o = f - p;
+        d = r;
+        o.xy = m * o.xy;
+        d.xy = m * d.xy;
+        o /= n;
+        d /= n;
+        a = dot(d, d);
+        h = dot(o, d);
+        g = h * h - a * (dot(o, o) - 1.);
+        if (g &lt; 0.) continue;
+        g = sqrt(g);
+        for (int j = Z0; j &lt; 2; j++){
+            t = (j &gt; 0 ? -g - h : g - h) / a;
+            if (t &lt; 0. || t &gt; z) continue;
+            e = (o + d * t) / n;
+            e.xy *= m;
+            e = Z(e);
+            v = .5 - .5 * e.x * sign(q)
+              + .12 * sin(9. * e.y + 7. * e.z + I(i));
+            l = abs(q) * 1.3;
+            v = q == 0. ? 1. : SS(l - .1, l - .04, v);
+            w = .3 + .3 * (1. - e.y)
+              + .12 * sin(6. * e.x + 4. * e.z + iTime * 2. + I(i));
+            if (dot(e, r) &gt; 0.) e = -e;
+            A = -dot(e, r);
+            s = 1. - A;
+            s *= s;
+            s = (.05 + .8 * s * s) * v / (1. + .022 * t);
+            e = reflect(r, e);
+            l = D(e, L);
+            l *= l; l *= l; l *= l; l *= l; l *= l; l *= l;
+            w *= 16.7 * sqrt(1. - (1. - A * A) * .565);
+            c = c * (1. - s)
+              + s * mix(V(.55, .57, .62), V(1.1), e.y * .5 + .5)
+                  * (1. - .8 * cos(w * V(1.54, 1.89, 2.22)))
+              + .8 * v * l / (1. + .022 * t);
+        }
+    }
+    O = vec4(sqrt(K(c * 1.18)) * (1. - .18 * dot(u, u)), 1);
+}</code></pre><p><a href="https://www.shadertoy.com/view/sflyDB">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/virion">Virion</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

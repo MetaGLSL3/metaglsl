@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Checkered Singularity — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="A checkerboard bends into a swirling well that pulls the eye inward.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/checkered-singularity/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Checkered Singularity — MetaGLSL">
+  <meta property="og:description" content="A checkerboard bends into a swirling well that pulls the eye inward.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/checkered-singularity/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/zyq3elo.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Checkered Singularity — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Checkered Singularity — MetaGLSL">
+  <meta name="twitter:description" content="A checkerboard bends into a swirling well that pulls the eye inward.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/zyq3elo.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Checkered Singularity","description":"A checkerboard bends into a swirling well that pulls the eye inward.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"2D, Optical Illusion, Monochrome, Tunnel, Code Golf","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/zyq3elo.jpg","url":"https://metaglsl3.github.io/metaglsl/work/checkered-singularity/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Checkered Singularity</h1><p>A checkerboard bends into a swirling well that pulls the eye inward.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>2D</li><li>Optical Illusion</li><li>Monochrome</li><li>Tunnel</li><li>Code Golf</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/zyq3elo.jpg" alt="Still frame of the Checkered Singularity shader" width="1200" height="630">
+<h2>Source</h2><pre><code>#define S smoothstep(
+
+void mainImage( out vec4 O, vec2 u )
+{
+    u = (u + u - iResolution.xy) / iResolution.y;
+
+    float T = iTime,
+          k = S .12, .88, .5 - .5 * cos(T * .157) ),
+          e = mix( .52 + .07 * sin(T * .31), 1.5, k ),
+          a = T * .22;
+
+    vec3 x = vec3( sin(a), 0, -cos(a) ),
+         V = vec3( -x.z, tan(e), x.x ) * cos(e),
+         o = V * mix( 4.6 + .35 * sin(T * .17), 3.4, k ),
+         v = normalize( cross(V, x) * u.y + x * u.x - V * 2.5 );
+
+    float A = 1. - v.y * v.y,
+          Y = (dot(o.xz, o.xz) + .45) / A,
+          X = dot(o.xz, v.xz) * 2. / A,
+          y = (o.y - .55) / v.y,
+          s = (X + y) / 3.,
+          p = (Y + y * X) / 3. - s * s,
+          q = (y - s) * (s * s - X * s + Y) / 2. + .7 / v.y / A,
+          m = p * p * p + q * q,
+          w = sqrt(-p),
+          b = -sign(q) * pow( abs(q) + sqrt(m), 1. / 3. );
+
+    u = m &gt; 0. ? vec2(b - p / b - s)
+               : 2. * w * cos( acos(q / p / w) / 3. - vec2(0, 4.1888) ) - s;
+
+    a = v.y &lt; 0. ? u.y &gt; 0. ? u.y : u.x : 60.;
+
+    A = length( (o += v * a).xz );
+    A = sin( 28. * atan(o.z, o.x) ) * sin( 28. * log(A + .04) - 11.76 / (A * A + .45) + 8.164 * T );
+
+    O = vec4( S .02, .98, mix( S 1., -1., A / fwidth(A) ), .5, S 20., 55., a ) ) ) );
+}</code></pre><p><a href="https://www.shadertoy.com/view/fflyDn">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/concrete-bunker">Concrete Bunker</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

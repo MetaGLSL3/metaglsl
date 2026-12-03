@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Creepy Basement — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="A damp brick labyrinth where scattered lights shimmer across a flooded floor.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/creepy-basement/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Creepy Basement — MetaGLSL">
+  <meta property="og:description" content="A damp brick labyrinth where scattered lights shimmer across a flooded floor.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/creepy-basement/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/dg4cgzr.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Creepy Basement — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Creepy Basement — MetaGLSL">
+  <meta name="twitter:description" content="A damp brick labyrinth where scattered lights shimmer across a flooded floor.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/dg4cgzr.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Creepy Basement","description":"A damp brick labyrinth where scattered lights shimmer across a flooded floor.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"3D, Raymarching, Interior, Atmosphere, Dark","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/dg4cgzr.jpg","url":"https://metaglsl3.github.io/metaglsl/work/creepy-basement/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Creepy Basement</h1><p>A damp brick labyrinth where scattered lights shimmer across a flooded floor.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>3D</li><li>Raymarching</li><li>Interior</li><li>Atmosphere</li><li>Dark</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/dg4cgzr.jpg" alt="Still frame of the Creepy Basement shader" width="1200" height="630">
+<h2>Source</h2><pre><code>float gT;
+int gZ;
+vec3 gLp[4];
+float gLw[4];
+float gLs[4];
+
+mat2 rotation2d(float a) {
+    vec2 v = sin(vec2(1.570796, 0.0) + a);
+    return mat2(v.x, -v.y, v.y, v.x);
+}
+
+float hash11(float n) {
+    n = fract(n * .1031);
+    n *= n + 33.33;
+    n *= n + n;
+    return fract(n);
+}
+
+float hash12(vec2 p) {
+    vec3 p3 = fract(p.xyx * .1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+}
+
+float hash31(vec3 p) {
+    p = fract(p * vec3(.1031, .1030, .0973));
+    p += dot(p, p.yxz + 33.33);
+    return fract((p.x + p.y) * p.z);
+}
+
+float noise(vec3 x) {
+    vec3 p = floor(x);
+    vec3 f = fract(x);
+    f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+    return mix(
+        mix(mix(hash31(p), hash31(p + vec3(1, 0, 0)), f.x),
+            mix(hash31(p + vec3(0, 1, 0)), hash31(p + vec3(1, 1, 0)), f.x), f.y),
+        mix(mix(hash31(p + vec3(0, 0, 1)), hash31(p + vec3(1, 0, 1)), f.x),
+            mix(hash31(p + vec3(0, 1, 1)), hash31(p + vec3(1, 1, 1)), f.x), f.y),
+        f.z);
+}
+
+float fbm(vec3 p) {
+    mat3 fbmMat = mat3(0.00, 1.60, 1.20, -1.60, 0.72, -0.96, -1.20, -0.96, 1.28);
+    float f = 0.5000 * noise(p);
+    p = fbmMat * p;
+    f += 0.2500 * noise(p);
+    p = fbmMat * p;
+    f += 0.1666 * noise(p);
+    return f / 0.9166;
+}
+
+float walk(float t) {
+    return t * 1.1 + 1.6 * sin(t * .37) + .3 * sin(t * .91);
+}
+
+vec2 gaze(float t) {
+    float period = 5.5;
+    float k = floor(t / period);
+    float f = fract(t / period);
+    float a = smoothstep(.06, .16, f) * (1. - smoothstep(.5, .72, f));
+    float b = smoothstep(.78, .84, f) * (1. - smoothstep(.9, .96, f));
+    vec2 c1 = vec2(hash11(k) - .5, hash11(k + 7.3) - .5) * vec2(1.6, .5);
+    vec2 c2 = vec2(hash11(k + 3.1) - .5, hash11(k + 11.7) - .5) * vec2(.6, .25);
+    vec2 base = vec2(sin(t * .23) * .2 + sin(t * .57) * .07, sin(t * .19) * .06 - .05);
+    vec2 tremor = vec2(sin(t * 7.3) + sin(t * 11.7) * .6, sin(t * 8.9) + sin(t * 13.1) * .5) * .0035;
+    return base + c1 * a + c2 * b + tremor;
+}
+
+vec2 path(float z) {
+    float a = sin(z * 0.11);
+    float b = cos(z * 0.14);
+    return vec2(a * 4.0 - b * 1.5, b * 1.7 + a * 1.5);
+}
+
+float geometry(vec3 p) {
+    p.xy -= path(p.z);
+    float n = 5.0 - length(p.xy * vec2(1.0, 0.8));
+    return min(p.y + 3.0, n);
+}
+
+float lampZ(int i) {
+    return 3.0 + 16.0 * float(i);
+}
+
+float lampSide(int i) {
+    return mod(float(i), 2.0) &lt; 0.5 ? 1.0 : -1.0;
+}
+
+vec3 lampPos(int i) {
+    float zl = lampZ(i);
+    vec2 c = path(zl);
+    float side = lampSide(i);
+    float cy = floor(c.y + 1.2) + 0.5;
+    float cz = floor(zl) + 0.5;
+    float wx = c.x + side * 7.0;
+    for (int k = 0; k &lt; 10; k++) {
+        if (geometry(vec3(floor(wx) + 0.5, cy, cz)) &gt;= 0.0) break;
+        wx -= side;
+    }
+    float face = floor(wx) + 0.5 + side * 0.5;
+    return vec3(face - side * 0.3, cy + 0.35, cz);
+}
+
+float lampWeight(int i, float z) {
+    return 1.0 - smoothstep(18.0, 30.0, abs(lampZ(i) - z));
+}
+
+float stepLevel(float i) {
+    return ceil(path(i + 0.5).y - 3.5);
+}
+
+float smoothGround(float z) {
+    float i = floor(z);
+    float cur = stepLevel(i);
+    float prev = stepLevel(i - 1.0);
+    float next = stepLevel(i + 1.0);
+    float sL = smoothstep(-0.9, 0.9, z - i);
+    float sR = smoothstep(-0.9, 0.9, z - (i + 1.0));
+    return cur + (prev - cur) * (1.0 - sL) + (next - cur) * sR;
+}
+
+vec3 traceVoxel(vec3 origin, vec3 direction, int steps, out vec3 mask, out float t) {
+    vec3 p = floor(origin);
+    vec3 safeDir = direction + step(abs(direction), vec3(1e-8)) * 1e-8;
+    vec3 invDir = 1.0 / safeDir;
+    vec3 stepDir = sign(safeDir);
+    vec3 deltaT = invDir * stepDir;
+    vec3 maxT = (p - origin + 0.5 + 0.5 * stepDir) * invDir;
+
+    vec3 m = vec3(0.0);
+    bool hit = false;
+    for (int i = 0; i &lt; 112 + gZ; i++) {
+        if (i &gt;= steps) break;
+        if (geometry(p + 0.5) &lt; 0.0) {
+            hit = true;
+            break;
+        }
+        if (min(maxT.x, min(maxT.y, maxT.z)) &gt; 64.0) break;
+        m = step(maxT.xyz, maxT.yzx) * step(maxT.xyz, maxT.zxy);
+        maxT += m * deltaT;
+        p += m * stepDir;
+    }
+    mask = m;
+    t = hit ? dot(m, (p - origin + 0.5 - 0.5 * stepDir) * invDir) : 64.0 * 2.0;
+    return p + 0.5;
+}
+
+float shadowVoxel(vec3 origin, vec3 direction, float endT) {
+    vec3 p = floor(origin);
+    vec3 safeDir = direction + step(abs(direction), vec3(1e-8)) * 1e-8;
+    vec3 invDir = 1.0 / safeDir;
+    vec3 stepDir = sign(safeDir);
+    vec3 deltaT = invDir * stepDir;
+    vec3 maxT = (p - origin + 0.5 + 0.5 * stepDir) * invDir;
+
+    for (int i = 0; i &lt; 32 + gZ; i++) {
+        if (geometry(p + 0.5) &lt; 0.0) return 0.0;
+        if (min(maxT.x, min(maxT.y, maxT.z)) &gt; endT) return 1.0;
+        vec3 mask = step(maxT.xyz, maxT.yzx) * step(maxT.xyz, maxT.zxy);
+        maxT += mask * deltaT;
+        p += mask * stepDir;
+    }
+    return 1.0;
+}
+
+vec4 aoVoxel(vec3 p, vec3 d1, vec3 d2) {
+    vec4 side = vec4(geometry(p + d1), geometry(p + d2), geometry(p - d1), geometry(p - d2));
+    vec4 corner = vec4(geometry(p + d1 + d2), geometry(p - d1 + d2), geometry(p - d1 - d2), geometry(p + d1 - d2));
+    side = step(side, vec4(0.0));
+    corner = step(corner, vec4(0.0));
+    return 1.0 - (side + side.yzwx + max(corner, side * side.yzwx)) / 3.0;
+}
+
+float computeVoxelAO(vec3 voxelPos, vec2 uv, vec3 direction, vec3 mask) {
+    vec4 ao = aoVoxel(voxelPos - sign(direction + 1e-8) * mask, mask.zxy, mask.yzx);
+    return mix(mix(ao.z, ao.w, uv.x), mix(ao.y, ao.x, uv.x), uv.y);
+}
+
+vec3 brdf(vec3 n, vec3 v, vec3 l, vec3 alb, float rough) {
+    vec3 h = normalize(v + l);
+    float NdL = max(dot(n, l), 0.0);
+    float NdV = max(dot(n, v), 0.0001);
+    float NdH = max(dot(n, h), 0.0);
+    float VdH = max(dot(v, h), 0.0);
+    float a = rough * rough;
+    float a2 = a * a;
+    float dn = NdH * NdH * (a2 - 1.0) + 1.0;
+    float D = a2 / (3.14159265 * dn * dn + 1e-5);
+    float k = (rough + 1.0) * (rough + 1.0) / 8.0;
+    float G = (NdV / (NdV * (1.0 - k) + k)) * (NdL / (NdL * (1.0 - k) + k));
+    float x = 1.0 - VdH;
+    float x2 = x * x;
+    float F = 0.04 + 0.96 * x2 * x2 * x;
+    float spec = D * G * F / (4.0 * NdV * NdL + 1e-4);
+    return (alb * (1.0 - F) / 3.14159265 + spec) * NdL;
+}
+
+float phaseHG(float c, float g) {
+    float g2 = g * g;
+    float d = 1.0 + g2 - 2.0 * g * c;
+    return (1.0 - g2) / (4.0 * 3.14159265 * d * sqrt(d));
+}
+
+float density(vec3 p, float T) {
+    float h = p.y - path(p.z).y + 3.0;
+    float cloud = smoothstep(.45, .9, fbm(p * .13 + vec3(0., T * .03, T * .06)));
+    float ground = exp(-max(h, 0.0) * .7) * .15;
+    return .003 + cloud * .02 + ground * .4;
+}
+
+void brick(vec2 q, out float id, out float mortar) {
+    vec2 s = vec2(q.x * 2.0, q.y * 4.0);
+    s.x += 0.5 * mod(floor(s.y), 2.0);
+    vec2 c = floor(s);
+    vec2 f = fract(s);
+    vec2 e = min(f, 1.0 - f) * vec2(0.5, 0.25);
+    mortar = smoothstep(0.008, 0.035, min(e.x, e.y));
+    id = hash12(c * 1.37 + 11.0);
+}
+
+float height(vec2 q, float seed) {
+    float id, m;
+    brick(q, id, m);
+    float g = noise(vec3(q * 14.0, seed));
+    return m * (0.55 + 0.3 * id) + 0.12 * g + 0.05 * noise(vec3(q * 40.0, seed + 3.0));
+}
+
+vec3 shade(vec3 ps, vec3 n0, vec3 mask, vec3 voxelPos, vec3 rd, float t, vec3 ro, float dither, bool full,
+           out float wet, out vec3 nf, out float rough) {
+    vec3 f = fract(ps);
+    vec2 uvf = f.yz * mask.x + f.zx * mask.y + f.xy * mask.z;
+    vec2 q = ps.zy * mask.x + ps.xz * mask.y + ps.xy * mask.z;
+    vec3 t1 = mask.x * vec3(0, 0, 1) + mask.y * vec3(1, 0, 0) + mask.z * vec3(1, 0, 0);
+    vec3 t2 = mask.x * vec3(0, 1, 0) + mask.y * vec3(0, 0, 1) + mask.z * vec3(0, 1, 0);
+    float fade = exp(-t * 0.07);
+    float seed = dot(mask, vec3(1.7, 3.1, 5.3));
+    float hr = ps.y - path(ps.z).y;
+
+    float a = 1.0 - smoothstep(0.0, .14, uvf.x);
+    float b = 1.0 - smoothstep(0.0, .14, 1.0 - uvf.x);
+    float c = 1.0 - smoothstep(0.0, .14, uvf.y);
+    float d = 1.0 - smoothstep(0.0, .14, 1.0 - uvf.y);
+    vec3 bevel = mask.zxy * (b - a) + mask.yzx * (d - c);
+    float edge = min(min(uvf.x, 1.0 - uvf.x), min(uvf.y, 1.0 - uvf.y));
+    float edgeDark = mix(.8, 1.0, smoothstep(0.0, .06, edge));
+
+    float id, mRaw;
+    brick(q, id, mRaw);
+    float m = mix(.85, mRaw, fade);
+
+    vec2 gr = vec2(0.0);
+    if (fade &gt; 0.06) {
+        float h0 = mRaw * (0.55 + 0.3 * id) + 0.12 * noise(vec3(q * 14.0, seed))
+                 + 0.05 * noise(vec3(q * 40.0, seed + 3.0));
+        float hx = height(q + vec2(.012, 0.0), seed);
+        float hy = height(q + vec2(0.0, .012), seed);
+        gr = vec2(hx - h0, hy - h0) * (1.0 / .012);
+    }
+
+    float ground = smoothstep(.5, .9, n0.y);
+    float puddle = 0.0;
+    if (ground &gt; 0.001) {
+        puddle = ground * smoothstep(.45, .58, fbm(vec3(ps.x * .3 + 3.0, 7.0, ps.z * .3)));
+    }
+    float drip = 0.0;
+    if (ground &lt; 0.999) {
+        drip = (1.0 - ground) * smoothstep(.55, .8, noise(vec3(q.x * 2.5, q.y * .3, seed))) * smoothstep(-3.0, 3.0, hr);
+    }
+    wet = max(puddle, drip * .7);
+
+    float coarse = fbm(ps * .35);
+    vec3 alb = mix(vec3(.16, .14, .14), vec3(.30, .27, .24), id * .7 + coarse * .3);
+    vec3 mortarColor = vec3(.09, .085, .08) * (.6 + .8 * noise(ps * 30.0));
+    alb = mix(mortarColor, alb, m);
+    alb *= .75 + .5 * noise(ps * 18.0);
+    float crack = 1.0 - smoothstep(0.0, .025, abs(fbm(vec3(q * 2.2, seed + 9.0)) - .5));
+    alb *= 1.0 - .7 * crack * m;
+    float low = 1.0 - smoothstep(-3.0, -.5, hr);
+    float moss = smoothstep(.5, .75, fbm(ps * 1.1)) * (.3 + .7 * low) * (1.0 - ground * .5);
+    alb = mix(alb, vec3(.06, .12, .04) * (.6 + .8 * noise(ps * 25.0)), moss * .7 * m);
+    alb *= mix(1.0, .45, wet);
+    alb *= mix(1.0, .6, puddle);
+
+    rough = mix(.35 + .35 * noise(ps * 5.0), .06, wet);
+    rough = mix(.85, rough, m);
+    rough = clamp(mix(rough, .05 + .1 * (1.0 - puddle), wet), .04, 1.0);
+
+    vec3 nn = n0 - 0.03 * (gr.x * t1 + gr.y * t2) * fade * (1.0 - puddle);
+    nn += bevel * .5 * fade;
+    nf = normalize(nn);
+    vec3 v = -rd;
+
+    float ao = computeVoxelAO(voxelPos, uvf, rd, mask);
+    ao = ao * ao * (3.0 - 2.0 * ao) * edgeDark;
+
+    vec3 jit = vec3(dither, fract(dither * 17.17 + .3), fract(dither * 31.7 + .7)) - .5;
+    float jf = full ? .8 : 0.0;
+    float roughB = max(rough, .22);
+
+    vec3 direct = vec3(0.0);
+    vec3 ambLight = vec3(0.0);
+    for (int k = 0; k &lt; 4 + gZ; k++) {
+        if (gLw[k] &lt; 0.02) continue;
+        vec3 dL = gLp[k] + jit * jf * vec3(0.3, 0.25, 0.4) - ps;
+        float dist = length(dL);
+        dL /= dist;
+        float e = gLw[k];
+        ambLight += vec3(1.0, 0.72, 0.42) * .5 * e / (1.0 + dist * dist * .05);
+        float intensity = 16.0 * e / (1.0 + dist * dist * .12);
+        if (intensity &lt; 0.02) continue;
+        if (dot(n0, dL) &lt;= 0.0) continue;
+        float vis = shadowVoxel(ps + n0 * .02, dL, dist);
+        if (vis &gt; 0.0) {
+            direct += brdf(nf, v, dL, alb, roughB) * (vec3(1.0, 0.72, 0.42) * intensity) * vis;
+        }
+    }
+
+    vec3 fill = vec3(0.0);
+    if (full) {
+        vec3 pf = ro + vec3(0., .3, 0.);
+        vec3 dF = pf - ps;
+        float distF = length(dF);
+        dF /= distF;
+        vec3 radF = vec3(0.35, 0.55, 0.95) * 3.0 / (1.0 + distF * distF * .6);
+        fill = brdf(nf, v, dF, alb, roughB) * radF;
+    }
+
+    vec3 amb = (vec3(0.35, 0.55, 0.95) * .12 + ambLight * .3) * alb;
+
+    return direct * mix(1.0, ao, .6) + (fill + amb) * ao;
+}
+
+vec4 renderVolume(vec3 origin, vec3 direction, float maxDistance, float dither, float T) {
+    float dt = maxDistance / float(28);
+    float t = dt * dither;
+    vec3 diff = vec3(0.0);
+    float trans = 1.0;
+
+    for (int i = 0; i &lt; 28 + gZ; i++) {
+        if (trans &lt; 0.01) break;
+        vec3 p = origin + direction * t;
+        float dens = density(p, T);
+
+        vec3 lum = vec3(0.0);
+        for (int k = 0; k &lt; 4 + gZ; k++) {
+            if (gLw[k] &lt; 0.02) continue;
+            vec3 toLamp = gLp[k] - p;
+            float dl2 = dot(toLamp, toLamp);
+            float att = 1.0 / (1.0 + dl2 * .04);
+            float e = gLw[k];
+            if (e * att &lt; 0.004) continue;
+            float dl = sqrt(dl2);
+            vec3 dirL = toLamp / dl;
+            float vis = step(0.0, geometry(floor(mix(p, gLp[k], .33)) + .5))
+                      * step(0.0, geometry(floor(mix(p, gLp[k], .66)) + .5));
+            float c = dot(direction, dirL);
+            float phase = mix(phaseHG(c, .6), phaseHG(c, -.2), .25);
+            lum += vec3(1.0, 0.72, 0.42) * (e * 2.0 * att * phase * vis);
+        }
+
+        vec3 toCam = origin - p;
+        vec3 amb = vec3(0.012, 0.016, 0.028) * 3.0 + vec3(0.35, 0.55, 0.95) * .02 / (1.0 + dot(toCam, toCam) * .08);
+
+        float ext = exp(-dens * dt);
+        diff += trans * (1.0 - ext) * (lum + amb);
+        trans *= ext;
+        t += dt;
+    }
+    return vec4(diff, trans);
+}
+
+float cylV(vec3 ro, vec3 rd, vec3 c, float r, float y0, float y1, out vec3 n) {
+    float best = -1.0;
+    n = vec3(0.0);
+    vec2 oc = ro.xz - c.xz;
+    float a = dot(rd.xz, rd.xz);
+    float b = dot(oc, rd.xz);
+    float cc = dot(oc, oc) - r * r;
+    float disc = b * b - a * cc;
+    if (disc &gt; 0.0 &amp;&amp; a &gt; 1e-8) {
+        float t = (-b - sqrt(disc)) / a;
+        if (t &gt; 0.0) {
+            vec3 p = ro + rd * t;
+            if (p.y &gt; y0 &amp;&amp; p.y &lt; y1) {
+                best = t;
+                n = vec3(p.x - c.x, 0.0, p.z - c.z) / r;
+            }
+        }
+    }
+    if (abs(rd.y) &gt; 1e-6) {
+        float tt = (y1 - ro.y) / rd.y;
+        if (tt &gt; 0.0 &amp;&amp; (best &lt; 0.0 || tt &lt; best)) {
+            vec3 p = ro + rd * tt;
+            vec2 d = p.xz - c.xz;
+            if (dot(d, d) &lt; r * r) {
+                best = tt;
+                n = vec3(0.0, 1.0, 0.0);
+            }
+        }
+        float tb = (y0 - ro.y) / rd.y;
+        if (tb &gt; 0.0 &amp;&amp; (best &lt; 0.0 || tb &lt; best)) {
+            vec3 p = ro + rd * tb;
+            vec2 d = p.xz - c.xz;
+            if (dot(d, d) &lt; r * r) {
+                best = tb;
+                n = vec3(0.0, -1.0, 0.0);
+            }
+        }
+    }
+    return best;
+}
+
+bool torchHit(vec3 ro, vec3 rd, float tMax, float T, out float tOut, out vec3 cOut) {
+    float best = tMax;
+    int bk = -1;
+    int bm = 0;
+    vec3 bn = vec3(0.0);
+    for (int k = 0; k &lt; 4 + gZ; k++) {
+        if (gLw[k] &lt; 0.02) continue;
+        vec3 lp = gLp[k];
+        float y0 = lp.y - 0.35;
+        float faceX = lp.x + gLs[k] * 0.3;
+        vec3 n;
+        float t = cylV(ro, rd, vec3(lp.x, 0.0, lp.z), 0.07, y0 - 0.55, y0 - 0.1, n);
+        if (t &gt; 0.0 &amp;&amp; t &lt; best) {
+            best = t;
+            bk = k;
+            bm = 0;
+            bn = n;
+        }
+        t = cylV(ro, rd, vec3(lp.x, 0.0, lp.z), 0.14, y0 - 0.12, y0 + 0.03, n);
+        if (t &gt; 0.0 &amp;&amp; t &lt; best) {
+            best = t;
+            bk = k;
+            bm = 1;
+            bn = n;
+        }
+        t = cylV(ro.yxz, rd.yxz, vec3(y0 - 0.3, 0.0, lp.z), 0.035, min(lp.x, faceX), max(lp.x, faceX), n);
+        if (t &gt; 0.0 &amp;&amp; t &lt; best) {
+            best = t;
+            bk = k;
+            bm = 2;
+            bn = n.yxz;
+        }
+    }
+    if (bk &lt; 0) return false;
+    vec3 p = ro + rd * best;
+    vec3 alb = bm == 0 ? vec3(.09, .055, .03) : vec3(.06, .06, .065);
+    alb *= .75 + .5 * noise(p * 25.0);
+    vec3 toL = gLp[bk] - p;
+    float d = length(toL);
+    float lamb = max(dot(bn, toL / d), 0.0);
+    vec3 c = alb * (vec3(1.0, 0.72, 0.42) * (5.0 * lamb / (1.0 + d * d * 2.0)) + vec3(0.35, 0.55, 0.95) * .12);
+    if (bm == 1 &amp;&amp; bn.y &gt; .9) {
+        c += vec3(1.0, .3, .06) * (.6 + 2.0 * smoothstep(.3, .8, noise(vec3(p.xz * 25.0, T * 1.5))));
+    }
+    tOut = best;
+    cOut = c;
+    return true;
+}
+
+float flameDensity(vec3 p, vec3 base, float T, out float hot) {
+    vec3 q = p - base;
+    float h = q.y / 0.85;
+    hot = 0.0;
+    if (h &lt; 0.0 || h &gt; 1.0) return 0.0;
+    float ph = base.z * 1.7 + base.x * 0.9;
+    vec2 sway = vec2(sin(T * 2.3 + ph + h * 3.0) * .05 + sin(T * 5.1 + ph * 1.3 + h * 5.0) * .025,
+                     cos(T * 1.9 + ph * .7 + h * 2.5) * .04) * h;
+    vec2 turb = (vec2(noise(vec3(p.x * 7.0, p.y * 4.0 - T * 3.5, p.z * 7.0 + ph)),
+                      noise(vec3(p.z * 7.0 + 9.0, p.y * 4.0 - T * 3.1, p.x * 7.0 - ph))) - .5) * .22 * (.3 + h);
+    float d = length(q.xz - sway - turb);
+    float r = max(.17 * (1.0 - h) * (.55 + .45 * smoothstep(0.0, .3, h)), .002);
+    float core = 1.0 - smoothstep(r * .15, r, d);
+    float n = noise(vec3(q.x * 10.0 + ph, q.y * 6.0 - T * 4.5, q.z * 10.0));
+    hot = clamp((1.0 - d / r) * (1.4 - h * 1.3), 0.0, 1.0);
+    return core * clamp(.35 + 1.1 * n - h * .55, 0.0, 1.0);
+}
+
+vec4 renderFlames(vec3 ro, vec3 rd, float tMax, float dither, float T) {
+    vec3 acc = vec3(0.0);
+    float trans = 1.0;
+    for (int k = 0; k &lt; 4 + gZ; k++) {
+        if (gLw[k] &lt; 0.02) continue;
+        vec3 base = vec3(gLp[k].x, gLp[k].y - 0.35, gLp[k].z);
+        vec2 oc = ro.xz - base.xz;
+        float a = dot(rd.xz, rd.xz);
+        if (a &lt; 1e-8) continue;
+        float b = dot(oc, rd.xz);
+        float disc = b * b - a * (dot(oc, oc) - 0.2025);
+        if (disc &lt;= 0.0) continue;
+        float s = sqrt(disc);
+        float t0 = (-b - s) / a;
+        float t1 = (-b + s) / a;
+        float dy = abs(rd.y) &lt; 1e-6 ? 1e-6 : rd.y;
+        float tA = (base.y - ro.y) / dy;
+        float tB = (base.y + 0.95 - ro.y) / dy;
+        t0 = max(max(t0, min(tA, tB)), 0.0);
+        t1 = min(min(t1, max(tA, tB)), tMax);
+        if (t1 &lt;= t0) continue;
+        float dt = (t1 - t0) / 14.0;
+        float t = t0 + dt * dither;
+        vec3 ak = vec3(0.0);
+        float tr = 1.0;
+        for (int i = 0; i &lt; 14 + gZ; i++) {
+            float hot;
+            float dens = flameDensity(ro + rd * t, base, T, hot);
+            float al = 1.0 - exp(-dens * dt * 28.0);
+            vec3 fc = mix(vec3(1.0, .22, .04), vec3(1.0, .78, .36), hot) * (3.0 + 3.0 * hot);
+            ak += tr * al * fc;
+            tr *= 1.0 - al;
+            t += dt;
+        }
+        acc += trans * ak;
+        trans *= tr;
+    }
+    return vec4(acc, trans);
+}
+
+vec3 sampleColor(vec3 ro, vec3 cu, vec3 cv, vec3 cw, float roll, vec2 uv, float dither, float T) {
+    uv = rotation2d(roll) * uv;
+    vec3 rd = normalize(uv.x * cu + uv.y * cv + cw * 0.95);
+
+    vec3 surf = vec3(0.012, 0.016, 0.028);
+    vec3 cr = vec3(0.012, 0.016, 0.028);
+    float tHit = 64.0 * 2.0;
+    float tRefl = 64.0 * 2.0;
+    float refW = 0.0;
+
+    vec3 po = ro;
+    vec3 pd = rd;
+    float tAcc = 0.0;
+    int numBounces = 2 + min(gZ, 0);
+
+    for (int b = 0; b &lt; numBounces; b++) {
+        vec3 mk;
+        float t;
+        vec3 pv = traceVoxel(po, pd, b == 0 ? 112 : 48, mk, t);
+        if (b == 0) tHit = t; else tRefl = t;
+        if (t &gt;= 64.0) break;
+
+        vec3 ps = po + pd * t;
+        vec3 n0 = -(mk * sign(pd + 1e-8));
+        float wet, rough;
+        vec3 nf;
+        vec3 c = shade(ps, n0, mk, pv, pd, tAcc + t, ro, dither, b == 0, wet, nf, rough);
+
+        if (b == 0) {
+            surf = c;
+            float x = 1.0 - max(dot(nf, -rd), 0.0);
+            float x2 = x * x;
+            float fres = .04 + .96 * x2 * x2 * x;
+            refW = clamp(wet * (.3 + .7 * fres) * 1.3, 0.0, .92);
+            if (refW &lt;= .02) break;
+
+            vec3 jit = vec3(dither, fract(dither * 17.17 + .3), fract(dither * 31.7 + .7)) - .5;
+            vec3 rr = normalize(reflect(rd, nf) + jit * rough * .5);
+            if (dot(rr, n0) &lt; 0.0) rr = reflect(rr, n0);
+            po = ps + n0 * .02;
+            pd = rr;
+            tAcc = t;
+        } else {
+            cr = c;
+        }
+    }
+
+    if (refW &gt; .02) {
+        cr = mix(cr, vec3(0.012, 0.016, 0.028) * 2.0, smoothstep(12.0, 50.0, tRefl));
+        surf = mix(surf, cr, refW);
+    }
+
+    float tT;
+    vec3 cT;
+    if (torchHit(ro, rd, tHit, T, tT, cT)) {
+        surf = cT;
+        tHit = tT;
+    }
+
+    float dv = min(tHit, 48.0);
+    vec4 vol = renderVolume(ro, rd, dv, dither, T);
+    vec3 col = surf * vol.w + vol.rgb;
+    col = mix(col, vec3(0.012, 0.016, 0.028) * 2.0, smoothstep(40.0, 64.0, tHit));
+
+    vec4 fl = renderFlames(ro, rd, tHit, dither, T);
+    col = col * fl.w + fl.rgb;
+
+    return min(col, vec3(30.0));
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+    float T = iTime;
+    gT = T;
+    gZ = min(iFrame, 0);
+
+    float z = walk(T) * 1.4 + 6.0;
+    float sp = z * 4.2;
+
+    int kb = int(floor((z - 3.0) / 16.0));
+    for (int i = 0; i &lt; 4; i++) {
+        int id = kb - 1 + i;
+        gLp[i] = lampPos(id);
+        gLw[i] = lampWeight(id, z);
+        gLs[i] = lampSide(id);
+    }
+
+    vec3 center = vec3(path(z), z);
+    vec3 fw = normalize(vec3(path(z + 4.0), z + 4.0) - center);
+    vec3 ri = normalize(cross(fw, vec3(0.0, 1.0, 0.0)));
+    vec3 up = cross(ri, fw);
+
+    float ground0 = smoothGround(z);
+    float slope = (smoothGround(z + .35) - smoothGround(z - .35)) / .7;
+    float effort = clamp(abs(slope), 0.0, 1.0);
+    float climb = clamp(slope, 0.0, 1.0);
+    float descend = clamp(-slope, 0.0, 1.0);
+
+    float dBump = smoothGround(z - .5) - smoothGround(z - 1.0);
+    float spring = dBump * (dBump &lt; 0.0 ? .14 : .05);
+
+    float mp = abs(sin(sp));
+    float bobV = mp * .045 * (1.0 + .9 * effort);
+    float breathe = sin(T * 1.5) * .004 + sin(T * 0.9) * .002;
+    float eyeHeight = 1.65;
+    float hy = ground0 + eyeHeight - .04 * climb - .06 * descend + bobV + spring + breathe;
+
+    float lat = sin(sp) * .035 * (1.0 + .5 * effort);
+    float sway = cos(2.0 * sp) * .012;
+    vec3 fwH = normalize(vec3(fw.x, 0.0, fw.z));
+    vec3 ro = vec3(center.x, hy, center.z) + ri * lat + fwH * sway;
+
+    vec2 hl = gaze(T);
+    hl.x += sin(sp) * .006;
+    float impact = exp(-mp * 16.0) * .007;
+    float pitch = -impact + sin(2.0 * sp + .6) * .004 - .08 * climb - .10 * descend;
+    vec3 cw = normalize(fw + ri * hl.x + up * (hl.y + pitch));
+    vec3 cu = normalize(cross(cw, vec3(0.0, 1.0, 0.0)));
+    vec3 cv = cross(cu, cw);
+    float roll = -hl.x * .07 + sin(sp) * .012 * (1.0 + .6 * effort) + sin(T * .9) * .004;
+
+    vec3 acc = vec3(0.0);
+    for (int j = 0; j &lt; 1; j++) {
+        for (int i = 0; i &lt; 1; i++) {
+            vec2 off = (vec2(float(i), float(j)) + .5) / float(1) - .5;
+            vec2 fc = fragCoord + off;
+            vec2 uv = (fc - .5 * iResolution.xy) / iResolution.y;
+            float dith = hash12(fc + vec2(T * 123.45) + float(i + j * 1) * 7.7);
+            acc += sampleColor(ro, cu, cv, cw, roll, uv, dith, T);
+        }
+    }
+    vec3 col = acc / float(1 * 1);
+
+    col *= 0.7;
+    col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+
+    float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col = mix(vec3(luma), col, 1.1);
+    col *= mix(vec3(0.94, 1.0, 1.08), vec3(1.06, 1.0, 0.92), smoothstep(0.1, 0.6, luma));
+
+    vec3 finalCol = pow(max(col, 0.0), vec3(1.0 / 2.2));
+
+    float grain = hash12(fragCoord + fract(T) * 91.7) - 0.5;
+    finalCol += grain * (1.8 / 255.0) * (1.5 - luma);
+    finalCol += (hash12(fragCoord + T * 57.3) - 0.5) / 255.0;
+
+    fragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0);
+}</code></pre><p><a href="https://www.shadertoy.com/view/sfXyWS">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/bubble-shaft">Bubble Shaft</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

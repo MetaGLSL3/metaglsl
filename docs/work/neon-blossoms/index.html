@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Neon Blossoms — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Colourful flowers open along a branching structure that glows against black.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/neon-blossoms/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Neon Blossoms — MetaGLSL">
+  <meta property="og:description" content="Colourful flowers open along a branching structure that glows against black.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/neon-blossoms/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/wvj60lv.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Neon Blossoms — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Neon Blossoms — MetaGLSL">
+  <meta name="twitter:description" content="Colourful flowers open along a branching structure that glows against black.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/wvj60lv.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Neon Blossoms","description":"Colourful flowers open along a branching structure that glows against black.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Flowers, Fractal, Nature, Colorful, L-System","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/wvj60lv.jpg","url":"https://metaglsl3.github.io/metaglsl/work/neon-blossoms/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Neon Blossoms</h1><p>Colourful flowers open along a branching structure that glows against black.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Flowers</li><li>Fractal</li><li>Nature</li><li>Colorful</li><li>L-System</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/wvj60lv.jpg" alt="Still frame of the Neon Blossoms shader" width="1200" height="630">
+<h2>Source</h2><pre><code>#define R(a) mat2(cos(a + vec4(0, 11, 33, 0)))
+#define P(c) (.55 + .45 * cos(vec3(4, 6.2, 8.1) + mod(c, 7.) * .9))
+#define M(x, K, H) c = (x) / s; if (c &lt; d) d = c, k = K, h = H;
+
+mat2 A, B;
+float k, h, l;
+
+float f(vec3 p) {
+    float s = 1., d = 9., n = 0., i = 0., y, c;
+    for (; i &lt; 8.; i++) {
+        if (i &gt; 0.) p.y--, p.xz *= A, n += n + step(0., p.x),
+                    p.x = abs(p.x), p.xy *= B, p *= 1.31, s *= 1.31;
+        y = clamp(p.y, 0., 1.);
+        M(.9 * (length(p - vec3(.09 * sin(y * 3.14), y, 0)) - .07 + .025 * y), 0., (i + y) / 8.)
+        if (i &gt; 2. &amp;&amp; i &lt; 7.) {
+            vec3 q = p - vec3(0, .5, 0);
+            q.xy *= R(.9);
+            q.x -= .3;
+            M(length(q * vec3(.2, 1, .4)) - .06, 1., q.z * 9.)
+        }
+    }
+    p.y--;
+    y = length(p.xz);
+    M((length(vec3(p.x, 3. * p.y - 1.8 * min(y * y, .42), p.z))
+        - .39 - .26 * abs(cos(2.5 * atan(p.z, p.x)))) / 3.4, 2., n)
+    l = y;
+    return d;
+}
+
+void mainImage(out vec4 O, vec2 F) {
+    float T = iTime * .15708, i = 0., x, b, H, d;
+    A = R(1.9 + .05 * sin(T * 4.));
+    B = R(-.62 - .03 * sin(T * 6.));
+    vec2 U = (F - .5 * iResolution.xy) / iResolution.x;
+    vec3 o = vec3(3.4 * sin(T), 4.1, 3.4 * cos(T)),
+         Y = vec3(0, 2.4, 0),
+         w = normalize(Y - o),
+         u = normalize(cross(w, vec3(0, 1, 0))),
+         v = normalize(mat3(u, cross(u, w), w) * vec3(R(.2) * U, .92)),
+         q = o - vec3(0, 1.7, 0), p, m, C = q - q;
+    b = dot(q, v);
+    H = b * b - dot(q, q) + 7.3;
+    if (abs(U.y) &lt; .209 &amp;&amp; H &gt; 0.)
+        for (H = sqrt(H), x = max(0., -b - H); i++ &lt; 70. &amp;&amp; x &lt; H - b; x += .9 * d) {
+            d = f(p = o + v * x);
+            if (k &gt; 1.) C += .012 * P(h) * exp(-60. * d);
+            if (d &lt; 8e-4 * x) {
+                m = k &lt; 1. ? mix(vec3(.012, .07, .025), vec3(.05, .24, .07), h)
+                  : k &lt; 2. ? vec3(.02, .22, .06) + vec3(.04, .12, .02) * exp(-h * h * 8.)
+                  : 1.4 * mix(vec3(1, .75, .1), P(h), smoothstep(.12, .34, l));
+                p += .02 * normalize(vec3(.4, .8, .2) - .5 * w);
+                C += m * (.3 + clamp((f(p) - d) / .02, 0., 1.)) * (1.2 - i / 90.)
+                       * (1. - .6 * smoothstep(-1.5, 3., x - length(Y - o)));
+                break;
+            }
+        }
+    O = vec4(pow(C * (1. - .9 * dot(U, U)), vec3(.65)), 1);
+}
+</code></pre><p><a href="https://www.shadertoy.com/view/NcjcRz">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/circuit-sphere">Circuit Sphere</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

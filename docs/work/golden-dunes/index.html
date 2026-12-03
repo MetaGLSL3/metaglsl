@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Golden Dunes — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Soft sand ridges and drifting dust glow beneath a pale sun.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/golden-dunes/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Golden Dunes — MetaGLSL">
+  <meta property="og:description" content="Soft sand ridges and drifting dust glow beneath a pale sun.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/golden-dunes/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/h6lw4qr.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Golden Dunes — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Golden Dunes — MetaGLSL">
+  <meta name="twitter:description" content="Soft sand ridges and drifting dust glow beneath a pale sun.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/h6lw4qr.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Golden Dunes","description":"Soft sand ridges and drifting dust glow beneath a pale sun.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Desert, Landscape, Sand, Atmosphere, Raymarching","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/h6lw4qr.jpg","url":"https://metaglsl3.github.io/metaglsl/work/golden-dunes/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Golden Dunes</h1><p>Soft sand ridges and drifting dust glow beneath a pale sun.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Desert</li><li>Landscape</li><li>Sand</li><li>Atmosphere</li><li>Raymarching</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/h6lw4qr.jpg" alt="Still frame of the Golden Dunes shader" width="1200" height="630">
+<h2>Source</h2><pre><code>void mainImage(out vec4 O, in vec2 F) {
+    #define A(p) dot(p, vec2(.94, .34))
+    #define C(p) dot(p, vec2(-.34, .94))
+    #define S(p) ((A(p) + 5. * sin(C(p) * .06 + 1.) + 2. * sin(C(p) * .17)) * .12)
+    #define H(p) (3.4 * (1. - sqrt(pow(sin(S(p) + .6 * sin(S(p))), 2.) + .012)) * (.75 + .25 * sin(C(p) * .04)) + 1.3 * sin(A(p) * .045 + C(p) * .08) + .5 * sin(A(p) * .13 + 2. * sin(C(p) * .05)))
+    int P[20] = int[](336861110, 552127844, 522993674, 243562013, 222299410, 833201331, 140473247, 410222130, 311465576, 740042156, 531212327, 3510123, 223322333, 752033232, 224323336, 211017984, 1246632, 113466430, 420299434, 1985101);
+    float T = iTime, t2 = mod(T, 89.43) * 2., ad = 0., to = 0., g0 = 0., g1 = 0., k, e, g, h, d, t, tp, dt, Tr = 1., n, a, hit = 0.;
+    for (int i = 0; i &lt; 20; i++) {
+        int v = P[i];
+        for (int j = 0; j &lt; 9; j++) {
+            g = float(v % 10) / 9.;
+            k = float(i * 9 + j);
+            e = 3. + 9. * g;
+            ad += e * clamp(t2 - k, 0., 1.);
+            to += e;
+            g0 += g * step(abs(k - floor(t2)), .5);
+            g1 += g * step(abs(k - floor(t2) - 1.), .5);
+            v /= 10;
+        }
+    }
+    ad = (ad + floor(T / 89.43) * to) * .5;
+    float gu = mix(g0, g1, smoothstep(0., 1., fract(t2)));
+    vec2 u = (F - .5 * iResolution.xy) / iResolution.y;
+    vec3 ro = vec3(0, 0, T * 1.6 + 40.), L = normalize(vec3(.62, .15, .76)), col = vec3(0), p, q, f, r, w, rd;
+    ro.y = max((H(ro.xz) + H(ro.xz + vec2(5, 0)) + H(ro.xz - vec2(5, 0)) + H(ro.xz + vec2(0, 5)) + H(ro.xz - vec2(0, 5))) / 5. + 5.5, H(ro.xz) + 3.);
+    f = normalize(vec3(.3 + .08 * sin(T * .05), -.19, 1));
+    r = normalize(cross(vec3(0, 1, 0), f));
+    u += .003 * gu * vec2(sin(T * 17.), cos(T * 23.));
+    rd = normalize(f * 1.25 + r * u.x + cross(f, r) * u.y);
+    float cs = dot(rd, L), ph = .12 + (1. - .36) / pow(1.36 - 1.2 * cs, 1.5) * .3, th = .35 + .9 * gu, am = .3 + 2.2 * gu * gu;
+    vec3 sun = vec3(1, .6, .3) * 3.2;
+    t = .3 + .3 * fract(sin(dot(F, vec2(12.9898, 78.233))) * 43758.5453);
+    tp = t;
+    for (int i = 0; i &lt; 110; i++) {
+        p = ro + rd * t;
+        h = p.y - H(p.xz);
+        if (h &lt; .004 * t + .002) { hit = 1.; break; }
+        if (t &gt; 170. || Tr &lt; .02) break;
+        dt = max(h * .55, .06 + .012 * t);
+        if (h &lt; 8.) {
+            q = vec3(A(p.xz) - ad, p.y, C(p.xz));
+            n = 0.;
+            a = .5;
+            vec3 qq = q * vec3(.025, .7, .9);
+            for (int o = 0; o &lt; 3; o++) {
+                vec3 ii = floor(qq), ff = fract(qq);
+                ff = ff * ff * (3. - 2. * ff);
+                float vn = 0.;
+                for (int c = 0; c &lt; 8; c++) {
+                    vec3 cc = vec3(c &amp; 1, c &gt;&gt; 1 &amp; 1, c &gt;&gt; 2);
+                    vec3 ww = mix(1. - ff, ff, cc);
+                    vn += ww.x * ww.y * ww.z * fract(sin(dot(ii + cc, vec3(127.1, 311.7, 74.7))) * 43758.5453);
+                }
+                n += a * vn;
+                a *= .5;
+                qq = qq * vec3(2.6, 2., 1.9) + 7.1;
+            }
+            d = exp(-max(h, 0.) / th) * smoothstep(.45, .75, n) * am * (.3 + .2 * max(H(p.xz), 0.));
+            if (d &gt; .003) {
+                float sh = 1.;
+                for (int l = 1; l &lt; 4; l++) {
+                    vec3 s = p + L * float(l * l) * 1.6;
+                    sh = min(sh, clamp((s.y - H(s.xz)) / (float(l * l) * .5), 0., 1.));
+                }
+                float sc = d * dt;
+                vec3 li = (sun * sh * ph + vec3(.5, .4, .35)) * vec3(.9, .72, .5);
+                col += Tr * sc * li;
+                Tr *= exp(-sc * 1.2);
+            }
+        }
+        tp = t;
+        t += dt;
+    }
+    vec3 bg;
+    float fk = .0035 + .003 * gu;
+    if (hit &gt; .5) {
+        float lo = tp, hi = t, m;
+        for (int i = 0; i &lt; 6; i++) {
+            m = .5 * (lo + hi);
+            vec3 pm = ro + rd * m;
+            if (pm.y &gt; H(pm.xz)) lo = m; else hi = m;
+        }
+        t = hi;
+        p = ro + rd * t;
+        vec2 gr = vec2(H((p.xz + vec2(.1, 0))) - H((p.xz - vec2(.1, 0))), H((p.xz + vec2(0, .1))) - H((p.xz - vec2(0, .1)))) * 5.;
+        float rp = A(p.xz) * 5. + 1.5 * sin(C(p.xz) * .8) + 2. * sin(A(p.xz) * .3 + C(p.xz) * .1);
+        gr += vec2(.94, .34) * .12 * cos(rp) * exp(-t * .03);
+        vec3 N = normalize(vec3(-gr.x, 1, -gr.y));
+        float sh = 1., s;
+        for (int i = 1; i &lt; 24; i++) {
+            s = float(i) * float(i) * .06 + .25;
+            vec3 pp = p + L * s;
+            sh = min(sh, clamp(3. * (pp.y - H(pp.xz)) / s, 0., 1.));
+        }
+        float df = max(dot(N, L), 0.) * sh;
+        vec3 alb = mix(vec3(.8, .45, .22), vec3(.95, .72, .45), clamp(.5 + .5 * sin(p.x * .2 + p.z * .13) + .2 * N.y, 0., 1.));
+        bg = alb * (sun * df + (vec3(.5, .36, .32) + vec3(.1, .25, .5) * N.y) * (.3 + .7 * N.y) * .5 + vec3(1, .5, .25) * .15 * pow(max(dot(N, -vec3(L.x, 0, L.z)), 0.), 1.) * .3);
+        bg += sun * .15 * pow(max(dot(reflect(rd, N), L), 0.), 30.) * sh;
+    } else {
+        t = 170.;
+        bg = mix(vec3(.9, .52, .34), vec3(.05, .17, .5), pow(clamp(rd.y * 3.5, 0., 1.), .5)) + vec3(1, .6, .3) * pow(max(cs, 0.), 12.) * .5 + sun * smoothstep(.9994, .9997, cs) * 3.;
+    }
+    vec3 fc = mix(vec3(.7, .42, .3), sun * .22, pow(max(cs, 0.), 5.));
+    bg = mix(fc, bg, exp(-t * fk));
+    col += Tr * bg;
+    col *= 1. - .25 * dot(u, u) * 1.2;
+    col = col * (2.51 * col + .03) / (col * (2.43 * col + .59) + .14);
+    col = pow(clamp(col, 0., 1.), vec3(.4545));
+    col += (fract(sin(dot(F, vec2(41.3, 17.9)) + T) * 9341.7) - .5) / 255.;
+    O = vec4(col, 1);
+}</code></pre><p><a href="https://www.shadertoy.com/view/NffyRN">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/porcelain-vortex">Porcelain Vortex</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

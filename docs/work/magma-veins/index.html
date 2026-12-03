@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Magma Veins — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="Rounded volcanic clusters are traced by incandescent seams of red and white.">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/magma-veins/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Magma Veins — MetaGLSL">
+  <meta property="og:description" content="Rounded volcanic clusters are traced by incandescent seams of red and white.">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/magma-veins/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/gmdvcil.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Magma Veins — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Magma Veins — MetaGLSL">
+  <meta name="twitter:description" content="Rounded volcanic clusters are traced by incandescent seams of red and white.">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/gmdvcil.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Magma Veins","description":"Rounded volcanic clusters are traced by incandescent seams of red and white.","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"Fractal, Lava, Texture, Warm, Raymarching","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/gmdvcil.jpg","url":"https://metaglsl3.github.io/metaglsl/work/magma-veins/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Magma Veins</h1><p>Rounded volcanic clusters are traced by incandescent seams of red and white.</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>Fractal</li><li>Lava</li><li>Texture</li><li>Warm</li><li>Raymarching</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/gmdvcil.jpg" alt="Still frame of the Magma Veins shader" width="1200" height="630">
+<h2>Source</h2><pre><code>// ---------- Matière organique 3D : évaluée sur la SURFACE du fractal ----------
+vec3 oH3(vec3 p) {
+    p = fract(p * vec3(.1031, .1030, .0973));
+    p += dot(p, p.yxz + 33.33);
+    return fract((p.xxy + p.yxx) * p.zyx);
+}
+
+float oNz(vec3 x) {
+    vec3 i = floor(x), f = fract(x);
+    f = f * f * f * (f * (f * 6. - 15.) + 10.);
+    return mix(mix(mix(oH3(i).x,                 oH3(i + vec3(1, 0, 0)).x, f.x),
+                   mix(oH3(i + vec3(0, 1, 0)).x, oH3(i + vec3(1, 1, 0)).x, f.x), f.y),
+               mix(mix(oH3(i + vec3(0, 0, 1)).x, oH3(i + vec3(1, 0, 1)).x, f.x),
+                   mix(oH3(i + vec3(0, 1, 1)).x, oH3(i + vec3(1, 1, 1)).x, f.x), f.y), f.z);
+}
+
+float oFb(vec3 p) {
+    // rotation entre octaves : évite l&#39;effet de grille du bruit de valeur
+    const mat3 R3 = mat3(.00, .80, .60, -.80, .36, -.48, -.60, -.48, .64);
+    float s = 0., a = .5;
+    for (int i = 0; i &lt; 4; i++) {
+        s += a * oNz(p);
+        p = R3 * p * 2.03 + vec3(1.7, 9.2, 3.1);
+        a *= .5;
+    }
+    return s / .9375;
+}
+
+// même distance que le fractal, pour l&#39;occlusion ambiante
+float oDE(vec3 q) {
+    float s = 1.4, e;
+    for (int M = 0; M &lt; 8; M++)
+        s *= e = 13.026 / max(dot(q, q), 1e-3),
+        q = vec3(1, 4, 1) - abs(abs(q) * e - vec3(1, 4, 2));
+    return max(min(length(q), q.y) / max(s, 1e-3), 0.);
+}
+
+
+// ---------- Lampe torche : position / direction (posées dans mainImage) ----------
+vec3 gL, gLd;
+
+float oSpot(vec3 p) {
+    return smoothstep(.945, .992, dot(normalize(p - gL), gLd));   // cône resserré, bord doux
+}
+
+// éclairage direct : diffus + brillance + ombres douces
+vec3 oTorch(vec3 p, vec3 N, vec3 V, vec3 alb) {
+    vec3 Lv = gL - p;
+    float dist = length(Lv);
+    vec3 toL = Lv / dist;
+    float sp = oSpot(p);
+    if (sp &lt;= 0.) return vec3(0);
+
+    float sh = 1., tt = .03;
+    for (int i = 0; i &lt; 24; i++) {
+        float dd = oDE(p + toL * tt + N * .03);
+        sh = min(sh, 8. * dd / tt);
+        tt += clamp(dd, .02, .4);
+        if (sh &lt; .02 || tt &gt; dist) break;
+    }
+    sh = clamp(sh, 0., 1.);
+
+    float att = 1. / (1. + .015 * dist * dist);
+    float dif = max(dot(N, toL), 0.);
+    float nh  = max(dot(N, normalize(toL - V)), 0.);
+    float spec  = pow(nh, 48.);          // reflet net de la lampe
+    float gloss = pow(nh, 6.) * .12;     // reflet large, humide
+    vec3 lc = vec3(1., .93, .8) * 2.6 * att * sp * sh;
+    return lc * (alb * (dif + gloss) + spec * .9);
+}
+
+// poussière dans le faisceau (diffusion le long du rayon de vue)
+vec3 oHaze(vec3 P0, vec3 dir, float dist, float jit) {
+    const int NS = 16;
+    float st = min(dist, 26.) / float(NS), acc = 0.;
+    for (int i = 0; i &lt; NS; i++) {
+        float tt = (float(i) + jit) * st;
+        vec3 pp = P0 + dir * tt;
+        float sp = smoothstep(.965, .995, dot(normalize(pp - gL), gLd));
+        float dust = .6 + .8 * oNz(pp * 1.4 + vec3(0, iTime * .05, 0));
+        acc += sp * dust * exp(-length(pp - gL) * .12);
+    }
+    return vec3(1., .9, .7) * acc * st * .035;
+}
+
+// p : point sur la surface, N : normale, fr : liseré de Fresnel, V : direction de vue
+vec3 oEm(vec3 p, vec3 N, float fr, vec3 V) {
+    float tm = iTime;
+    vec3 q = p * 1.5;
+
+    // champ organique déformé, fixé dans le repère de l&#39;objet
+    vec3 w = vec3(oFb(q + vec3(0, 0, tm * .03)),
+                  oFb(q + vec3(5.2, 1.3, 2.8)),
+                  oFb(q + vec3(8.3, 2.8, 4.1))) - .5;
+    float n  = clamp((oFb(q * 1.2 + 2.4 * w) - .5) * 2.4 + .5, 0., 1.);
+    float n2 = clamp((oFb(q * 1.9 + 2. * w + 7.) - .5) * 2.4 + .5, 0., 1.);
+
+    // veines (iso-contours du champ) + capillaires plus fins
+    float vein   = pow(1. - abs(2. * n  - 1.), 24.);
+    float cap    = pow(1. - abs(2. * n2 - 1.), 22.);
+    float pulse  = .55 + .45 * sin(n * 30. - tm * 1.8 + n2 * 9.);
+    float tissue = smoothstep(.35, .85, n);
+
+    // creux : la lumière s&#39;y accumule
+    float ao = 0.;
+    for (int i = 1; i &lt;= 4; i++) {
+        float hh = .012 * float(i * i);
+        ao += (hh - oDE(p + N * hh)) / hh * exp2(-float(i));
+    }
+    ao = clamp(ao * 1.2, 0., 1.);
+
+    vec3 ember = vec3(.55, .06, .01),
+         amber = vec3(1., .42, .05),
+         hot   = vec3(1., .88, .5);
+
+    vec3 c = ember * tissue * .3;                 // chair sous la surface
+    c += vec3(1.) * vein * (.7 + 1.5 * pulse);      // veines blanches qui pulsent
+    c += vec3(1.) * vein * vein * pulse * 1.6;      // coeur des veines
+    c += vec3(1.) * cap * .8;                      // capillaires
+    c *= .3 + 1.5 * ao;                           // plus lumineux dans les creux
+    c += ember * pow(fr, 3.) * 1.2;                // liseré
+
+    // matière éclairée par la lampe
+    vec3 alb = vec3(.55, .3, .18) * (.35 + .9 * tissue);
+    c += oTorch(p, N, V, alb);
+    return c;
+}
+
+// ---------- Shader original + émission attachée à la surface ----------
+void mainImage(out vec4 o, vec2 F) {
+    vec2 R = iResolution.xy,
+         u = (F - .5 * R) / R.y,
+         K = vec2(1, -1) * .02;
+    float t = iTime / 9.5492966,
+          w = smoothstep(.3, .7, .5 + .25 * (sin(t * 3.) + sin(t * 5. + 2.))),
+          v = smoothstep(.35, .65, .5 + .25 * (sin(t + 1.) + sin(t * 4. + 4.))),
+          a = smoothstep(.4, 1., length(u)),
+          W = 0., b, g, l, e, m, s, x;
+    a *= a;
+    vec3 B = vec3(0, 1, 0),
+         A = vec3(cos(t * 2.) * cos(1.2), .5 + (.35 - .5) * w,
+                  sin(t * 2.) * cos(7.7)),
+         P = B + (8.8 + (7. - 8.8) * w) * A;
+    P += (vec3(2. * cos(t * 5.), 1.75 + .25 * sin(t * 3.),
+               2. * sin(t * 5.)) - P) * v;
+    vec3 f = normalize(B - P),
+         r = normalize(cross(f, B)),
+         U = cross(r, f),
+         c = vec3(0), d, p, q, N, D, k, Q,
+         em = vec3(0);
+    vec4 h;
+    // lampe torche tenue à la main, qui cherche dans le fractal
+    gL = P + r * .9 - U * .6;
+    gLd = normalize(B + r * .8 * sin(iTime * .7) + U * .5 * sin(iTime * 1.1 + 2.) - gL);
+    float z = .75,   // rayon d&#39;anti-aliasing en pixels (plus de flou de bord)
+          y = 0.;    // pas de bruit aléatoire par pixel
+    int n = 3;
+    for (int i = 0; i &lt; 3; i++) {
+        if (i &gt;= n) break;
+        g = float(i) * 2.39996 + y;
+        u = (F + vec2(cos(g), sin(g))
+                 * (sqrt((float(i) + .5) / float(n)) * z) - .5 * R) / R.y;
+        d = normalize(f * 2.8 + r * u.x + U * u.y);
+        p = P;
+        for (int j = 0; j &lt; 2; j++) {
+            int J = j &lt; 1 ? 109 : 70;
+            if (j &gt; 0) {
+                p = h.xyz;
+                N = vec3(0);
+                for (int T = 0; T &lt; 4; T++) {
+                    q = p + (D = T &lt; 1 ? K.xyy : T &lt; 2 ? K.yyx
+                               : T &lt; 3 ? K.yxy : K.xxx);
+                    s = 1.4;
+                    for (int M = 0; M &lt; 8; M++)
+                        s *= e = 13.026 / max(dot(q, q), 1e-3),
+                        q = vec3(1, 4, 1) - abs(abs(q) * e - vec3(1, 4, 2));
+                    N += D * max(min(length(q), q.y) / max(s, 1e-3), 0.);
+                }
+                N /= max(length(N), 1e-9);
+                N *= -sign(dot(N, d));
+                b = max(1. + dot(N, d), 0.);
+                m = (.2 + 1.2 * min(b * b * b, .3)) * h.w;
+                if (h.w &gt; 0.) em += oEm(p, N, b, d);   // matière collée à la surface
+                em += oHaze(P, d, h.w &gt; 0. ? length(p - P) : 26., .5);
+                p += N * .03;
+                d = reflect(d, N);
+            }
+            h = vec4(p, 0);
+            l = 0.;
+            for (int I = 0; I &lt; 109; I++) {
+                if (I &gt;= J) break;
+                q = p;
+                s = 1.4;
+                for (int M = 0; M &lt; 8; M++)
+                    s *= e = 13.026 / max(dot(q, q), 1e-3),
+                    q = vec3(1, 4, 1) - abs(abs(q) * e - vec3(1, 4, 2));
+                e = max(min(length(q), q.y) / max(s, 1e-3), 0.);
+                h = h.w &lt; 1. &amp;&amp; e &lt; .004 ? vec4(p, 1) : h;
+                p += d * max(e, .03) * .1;
+                l += exp(-e * e * 1e4);
+            }
+            x = pow(clamp(l / float(J) * 1.36, 0., 1.), j &lt; 1 ? .9 : 1.2);
+            Q = vec3(.02, 0, 0);
+            Q += (vec3(.55, .07, .01) - Q) * smoothstep(0., .4, x);
+            Q += (vec3(1, .45, .04) - Q) * smoothstep(.3, .7, x);
+            Q += (vec3(1, .9, .5) - Q) * smoothstep(.65, 1., x);
+            k = j &lt; 1 ? Q : k * (1. - .35 * m) + Q * m * .9;
+        }
+        b = 1. + 2. * dot(k, vec3(.3, .5, .2));
+        c += k * b;
+        W += b;
+    }
+    em /= float(n);
+
+    l = dot(c / W, vec3(.3, .5, .2));
+    a = max(1.018 - .38 * l, 0.);
+
+    vec4 O = vec4(0);   // bloom radial supprimé
+
+    vec4 oBase = clamp(O + pow(a + a * vec4(8, 4, 1, 0) / 200., O + 40.), 0., 1.);
+
+    // l&#39;émission ne s&#39;ajoute que sur le noir
+    float oMk = 1. - smoothstep(0., .5, dot(oBase.rgb, vec3(.3, .5, .2)));
+    o = clamp(vec4(oBase.rgb + (1. - exp(-em * 1.4)) * oMk, oBase.a), 0., 1.);
+}</code></pre><p><a href="https://www.shadertoy.com/view/7fSyWW">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/lone-torus">Lone Torus</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

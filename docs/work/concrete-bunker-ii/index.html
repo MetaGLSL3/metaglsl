@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Concrete Bunker II — MetaGLSL</title>
+  
+  <meta name="theme-color" content="#0b0b0c">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d4ff3a'/%3E%3Cstop offset='1' stop-color='%23b48cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3C/svg%3E">
+  <link rel="preload" href="/metaglsl/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/metaglsl/fonts/instrument-serif-i400.woff2" as="font" type="font/woff2" crossorigin>
+  <script>window.METAGLSL = {"base":"/metaglsl","static":true};</script>
+  <link rel="stylesheet" href="/metaglsl/assets/style.c0ac3825b7.css">
+  <noscript><style>#preloader, #stage, .cursor, #curtain { display: none } body.is-loading { overflow: auto } #scroll { position: relative }</style></noscript>
+  <meta name="description" content="The bunker returns with a grim atmosphere of stained concrete and wet red pools. Mature horror imagery. Previous version: https://www.shadertoy.com/view/fcsyDn">
+  <link rel="canonical" href="https://metaglsl3.github.io/metaglsl/work/concrete-bunker-ii/">
+  <meta property="og:site_name" content="MetaGLSL">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Concrete Bunker II — MetaGLSL">
+  <meta property="og:description" content="The bunker returns with a grim atmosphere of stained concrete and wet red pools. Mature horror imagery. Previous version: https://www.shadertoy.com/view/fcsyDn">
+  <meta property="og:url" content="https://metaglsl3.github.io/metaglsl/work/concrete-bunker-ii/">
+  <meta property="og:image" content="https://metaglsl3.github.io/metaglsl/thumbs/atuizrj.jpg">
+  <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Concrete Bunker II — MetaGLSL">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Concrete Bunker II — MetaGLSL">
+  <meta name="twitter:description" content="The bunker returns with a grim atmosphere of stained concrete and wet red pools. Mature horror imagery. Previous version: https://www.shadertoy.com/view/fcsyDn">
+  <meta name="twitter:image" content="https://metaglsl3.github.io/metaglsl/thumbs/atuizrj.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Concrete Bunker II","description":"The bunker returns with a grim atmosphere of stained concrete and wet red pools. Mature horror imagery. Previous version: https://www.shadertoy.com/view/fcsyDn","author":{"@type":"Person","name":"metaglsl"},"dateCreated":"2026","keywords":"3D, Raymarching, Bunker, Horror, Military","genre":"Real-time GLSL shader","image":"https://metaglsl3.github.io/metaglsl/thumbs/atuizrj.jpg","url":"https://metaglsl3.github.io/metaglsl/work/concrete-bunker-ii/"}</script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#page">Skip to content</a>
+
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div id="preloader" aria-hidden="true">
+    <div class="pre__top">
+      <span class="pre__logo" data-logo></span>
+      <span class="pre__label mono">Compiling shaders</span>
+    </div>
+    <div class="pre__count"><span id="preCount">0</span><sup>%</sup></div>
+    <div class="pre__bar"><span id="preBar"></span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true">
+    <div class="cursor__ring"><span class="cursor__label"></span></div>
+    <div class="cursor__dot"></div>
+  </div>
+
+  <header class="nav">
+    <a class="nav__logo" href="/metaglsl/" data-logo data-magnetic aria-label="MetaGLSL — home"></a>
+    <nav class="nav__links" aria-label="Main"></nav>
+    <div class="nav__right">
+      <button class="nav__sound" type="button" aria-pressed="false" aria-label="Sound effects: off" data-magnetic></button>
+      <button class="nav__burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu" data-magnetic><span></span><span></span></button>
+    </div>
+  </header>
+
+  <div id="menu" aria-hidden="true">
+    <nav class="menu__inner" aria-label="Menu">
+      <ul class="menu__links"></ul>
+      <div class="menu__foot mono"></div>
+    </nav>
+  </div>
+
+  <div id="curtain" aria-hidden="true">
+    <canvas class="curtain__gl"></canvas>
+    <div class="curtain__panel"></div>
+    <div class="curtain__label"></div>
+  </div>
+
+  <div id="scroll">
+    <main id="page" class="prerender"><nav aria-label="Main"><a href="/metaglsl/">MetaGLSL</a> · <a href="/metaglsl/work">Work</a> · <a href="/metaglsl/about">About</a> · <a href="/metaglsl/explore">Explore</a></nav><article><h1>Concrete Bunker II</h1><p>The bunker returns with a grim atmosphere of stained concrete and wet red pools. Mature horror imagery. Previous version: https://www.shadertoy.com/view/fcsyDn</p>
+<dl><dt>Year</dt><dd>2026</dd><dt>Techniques</dt><dd><ul><li>3D</li><li>Raymarching</li><li>Bunker</li><li>Horror</li><li>Military</li></ul></dd><dt>Author</dt><dd>metaglsl</dd></dl>
+<img src="/metaglsl/thumbs/atuizrj.jpg" alt="Still frame of the Concrete Bunker II shader" width="1200" height="630">
+<h2>Source</h2><pre><code>const float PI  = 3.1415927;
+const float TAU = 6.2831853;
+
+const float SEG  = 7.;
+const float NSEG = max(1., floor(TAU / (SEG * .1) + .5));
+const float CURV = TAU / (SEG * NSEG);
+const float R    = 1. / CURV;
+
+const float HW  = 3.5;
+const float HH  = 1.3;
+const float AMB = 1.4;
+
+const vec3 FOGC = vec3(.04);
+const vec3 K    = vec3(1.7, 9.2, 3.1);
+
+float camA;
+
+float hash(vec3 p) {
+    p = fract(p * .1031);
+    p += dot(p, p.zyx + 31.32);
+    return fract((p.x + p.y) * p.z);
+}
+
+vec3 hash33(vec3 p) {
+    p = fract(p * vec3(.1031, .1030, .0973));
+    p += dot(p, p.yxz + 33.33);
+    return fract((p.xxy + p.yxx) * p.zyx);
+}
+
+float noise(vec3 x) {
+    vec3 i = floor(x), f = fract(x);
+    f = f * f * (3. - 2. * f);
+
+    return mix(
+        mix(
+            mix(hash(i),                 hash(i + vec3(1, 0, 0)), f.x),
+            mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x),
+            f.y
+        ),
+        mix(
+            mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
+            mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x),
+            f.y
+        ),
+        f.z
+    );
+}
+
+vec3 noise3(vec3 x) {
+    vec3 i = floor(x), f = fract(x);
+    f = f * f * (3. - 2. * f);
+
+    return mix(
+        mix(
+            mix(hash33(i),                 hash33(i + vec3(1, 0, 0)), f.x),
+            mix(hash33(i + vec3(0, 1, 0)), hash33(i + vec3(1, 1, 0)), f.x),
+            f.y
+        ),
+        mix(
+            mix(hash33(i + vec3(0, 0, 1)), hash33(i + vec3(1, 0, 1)), f.x),
+            mix(hash33(i + vec3(0, 1, 1)), hash33(i + vec3(1, 1, 1)), f.x),
+            f.y
+        ),
+        f.z
+    );
+}
+
+float fbm(vec3 p) {
+    float s = .5 * noise(p);
+    p = p * 2.03 + K;
+    s += .25 * noise(p);
+    p = p * 2.03 + K;
+    s += .125 * noise(p);
+    p = p * 2.03 + K;
+    s += .0625 * noise(p);
+    p = p * 2.03 + K;
+    s += .03125 * noise(p);
+    return s;
+}
+
+float fbm3(vec3 p) {
+    float s = .5 * noise(p);
+    p = p * 2.03 + K;
+    s += .25 * noise(p);
+    p = p * 2.03 + K;
+    s += .125 * noise(p);
+    return s;
+}
+
+float box(vec3 p, vec3 b) {
+    vec3 q = abs(p) - b;
+    return length(max(q, 0.)) + min(max(q.x, max(q.y, q.z)), 0.);
+}
+
+vec3 unbend(vec3 p) {
+    float a = atan(p.z, R - p.x);
+    a = camA + mod(a - camA + PI, TAU) - PI;
+
+    return vec3(R - length(vec2(R - p.x, p.z)), p.y, a * R);
+}
+
+vec3 path(float s, float side, float y) {
+    float c = cos(CURV * s), sn = sin(CURV * s);
+    return vec3((1. - c) / CURV + side * c,
+                y,
+                sn / CURV - side * sn);
+}
+
+float map(vec3 p) {
+    p = unbend(p);
+
+    float d = min(min(p.y + HH, HH - p.y), HW - abs(p.x));
+
+    vec3 q = vec3(abs(p.x) - 2.6, p.y, mod(p.z + 3.5, SEG) - 3.5);
+
+    return min(d, box(q, vec3(.9, 1.4, .62)));
+}
+
+vec3 normal(vec3 p) {
+    vec2 e = vec2(1, -1) * .0015;
+
+    return normalize(
+        e.xyy * map(p + e.xyy) +
+        e.yyx * map(p + e.yyx) +
+        e.yxy * map(p + e.yxy) +
+        e.xxx * map(p + e.xxx)
+    );
+}
+
+float ao(vec3 p, vec3 n) {
+    float occ = 0., w = 1.;
+
+    for (int i = 0; i &lt; 5; i++) {
+        float h = .02 + .16 * float(i);
+        occ += (h - map(p + n * h)) * w;
+        w *= .72;
+    }
+
+    return clamp(1. - .8 * occ, 0., 1.);
+}
+
+vec3 stone(vec3 p, vec3 n, out vec3 bn, out float blood) {
+    vec3 q = unbend(p);
+
+    float a = mix(.2, .52, fbm(q * .9));
+    a *= .72 + .55 * fbm(q * 3.7 + 3.);
+    a *= .88 + .2 * noise(q * 34.);
+    a *= 1. - .45 * smoothstep(.8, .86, noise(q * 21. + 5.));
+    a *= 1. - .35 * smoothstep(.45, .85, fbm3(q * vec3(.7, .18, .7) + 9.))
+                  * smoothstep(-.2, .6, 1. - abs(n.y));
+    a *= .85 + .3 * fbm3(vec3(q.x * .5 + q.z * .5, q.y * .12, q.z * .5) * vec3(1.5, 1., 1.5));
+
+    vec3 alb = a * vec3(.95, 1., .72);
+
+    float rust = smoothstep(.5, .8, fbm(q * vec3(1.2, .3, 1.2) + 20.));
+    alb = mix(alb, a * vec3(1.5, .72, .35), rust * .55);
+
+    float wall = 1. - smoothstep(.3, .6, abs(n.y));
+
+    float splat = smoothstep(.56, .62, fbm(q * vec3(1.1, .6, 1.1) + 40.) + .2 * fbm3(q * 5.));
+
+    float drip = 0.;
+    if (abs(n.y) &lt; .6) {
+        drip = smoothstep(.52, .72, fbm(vec3(q.z * 7., q.y * .45, q.x * 7.) + 70.))
+             * smoothstep(1.2, -.8, q.y) * wall;
+    }
+
+    float pool = 0.;
+    if (n.y &gt; .6 &amp;&amp; q.y &lt; 0.) {
+        pool = smoothstep(.5, .58, fbm(q * .8 + 60.)) * smoothstep(.6, .9, n.y);
+    }
+
+    blood = clamp(max(splat * .75 * (.4 + .6 * wall), max(drip, pool)), 0., 1.);
+
+    if (blood &gt; .001) {
+        float clot = fbm3(q * 9. + 5.);
+        vec3 bcol = mix(vec3(.55, .015, .01), vec3(.12, .0, .0), clot);
+        alb = mix(alb, bcol, blood);
+    }
+
+    vec3 g = noise3(q * 13. + 1.) - .5;
+    g += .6 * (noise3(q * 40. + 2.) - .5);
+
+    bn = normalize(n + g * .18 * (1. - .92 * blood));
+
+    return alb;
+}
+
+float march(vec3 ro, vec3 rd, float maxd, int steps, out bool hit) {
+    float t = 0.;
+    hit = false;
+
+    for (int i = 0; i &lt; steps; i++) {
+        float d = map(ro + rd * t);
+
+        if (d &lt; .0008 * t) {
+            hit = true;
+            break;
+        }
+
+        t += d * .55;
+
+        if (t &gt; maxd) break;
+    }
+
+    return t;
+}
+
+float fogAmt(vec3 p, float t) {
+    return 1. - exp(-t * (.03 + .02 * fbm3(p * .25 + vec3(0., iTime * .15, 0.))));
+}
+
+vec3 shade(vec3 ro, vec3 rd, float t, bool hit, out float blood, out vec3 bn, out vec3 p) {
+    vec3 col = FOGC;
+
+    p = ro + rd * t;
+    blood = 0.;
+    bn = vec3(0, 1, 0);
+
+    if (hit) {
+        vec3 n = normal(p);
+        vec3 alb = stone(p, n, bn, blood);
+        col = ao(p, n) * alb * AMB * (.8 + .4 * (.5 + .5 * n.y));
+    }
+
+    return mix(col, FOGC * 1.6, fogAmt(p, t));
+}
+
+vec3 shadeLite(vec3 ro, vec3 rd, float t, bool hit) {
+    vec3 col = FOGC;
+    vec3 p = ro + rd * t;
+
+    if (hit) {
+        vec3 n = normal(p);
+        float a = mix(.2, .52, fbm3(unbend(p) * .9));
+        col = ao(p, n) * a * vec3(.95, 1., .72) * AMB * (.8 + .4 * (.5 + .5 * n.y));
+    }
+
+    return mix(col, FOGC * 1.6, fogAmt(p, t));
+}
+
+void mainImage(out vec4 fragColor, in vec2 fragCoord) {
+    vec2 uv = (fragCoord - .5 * iResolution.xy) / iResolution.y;
+    float T = iTime;
+    float camS = T * 1.5;
+
+    camA = CURV * camS;
+
+    vec3 ro = path(camS, sin(T * .37) * .06, -.2 + sin(T * 1.9) * .012);
+    vec3 target = path(camS + 4., sin(T * .21) * .5, ro.y + sin(T * .17) * .08);
+
+    vec3 fw = normalize(target - ro);
+    vec3 rt = normalize(cross(fw, vec3(0, 1, 0)));
+    vec3 up = cross(rt, fw);
+
+    float roll = sin(T * .23) * .015;
+    float cr = cos(roll), sr = sin(roll);
+    vec2 ruv = vec2(cr * uv.x + sr * uv.y, -sr * uv.x + cr * uv.y);
+    vec3 rd = normalize(fw * 1.15 + rt * ruv.x + up * ruv.y);
+
+    bool hit;
+    float t = march(ro, rd, 70., 140, hit);
+
+    float blood;
+    vec3 bn, p;
+    vec3 col = shade(ro, rd, t, hit, blood, bn, p);
+
+    if (hit &amp;&amp; blood &gt; .02) {
+        float f = 1. - max(dot(-rd, bn), 0.);
+        float f2 = f * f;
+        float fr = .04 + .96 * f2 * f2 * f;
+
+        vec3 rr = reflect(rd, bn);
+        vec3 ro2 = p + bn * .02;
+
+        bool rh;
+        float rt2 = march(ro2, rr, 40., 64, rh);
+        vec3 rc = shadeLite(ro2, rr, rt2, rh);
+
+        col = mix(col, rc, blood * (.3 + .7 * fr));
+    }
+
+    col = 1. - exp(-col * 1.5);
+    col = pow(col, vec3(1.05));
+    float lum = dot(col, vec3(.333));
+    col = mix(vec3(lum), col, .9);
+
+    float s = .5 + .5 * sin(T * 2.4);
+    float s3 = s * s * s;
+    float pulse = s3 * s3;
+    col *= clamp(1. - (.77 + .12 * pulse) * dot(uv, uv), 0., 1.);
+
+    col += (hash(vec3(fragCoord, T * 60.)) - .5) * .035;
+
+    fragColor = vec4(clamp(col, 0., 1.), 1.);
+}
+</code></pre><p><a href="https://www.shadertoy.com/view/sffyR2">View on Shadertoy</a></p>
+<p>Next: <a href="/metaglsl/work/parallax-cloud-sea">Parallax Cloud Sea</a></p></article><footer><p><a href="mailto:metaglsl@proton.me">metaglsl@proton.me</a></p><p>© 2026 Asger Andersen — MetaGLSL</p></footer></main>
+  </div>
+  <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript><p class="noscript">This site uses JavaScript and WebGL to render the shaders live. The text content is still readable above.</p></noscript>
+
+  <script src="/metaglsl/assets/engine.b920df8b22.js"></script>
+  <script src="/metaglsl/assets/shadertoy.665e8137af.js" defer></script>
+  <script type="module" src="/metaglsl/assets/app.20400f3d02.js"></script>
+</body>
+</html>

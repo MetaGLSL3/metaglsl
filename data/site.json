@@ -872,6 +872,40 @@
       "thumb": "/thumbs/atuizrj.jpg?v=mx7n3rjm"
     },
     {
+      "id": "3zjw4p5",
+      "slug": "parallax-cloud-sea",
+      "title": "Parallax Cloud Sea",
+      "subtitle": "",
+      "description": "A bright carpet of *billowing* clouds scrolls by with layered depth.",
+      "tags": [
+        "Clouds",
+        "Sky",
+        "Parallax",
+        "Volumetric",
+        "Bright"
+      ],
+      "author": "metaglsl",
+      "shadertoyUrl": "https://www.shadertoy.com/view/7cXyzl",
+      "code": "vec3 hash33(ivec3 c) {\n    uvec3 v = uvec3(c) * 1664525u + 1013904223u;\n    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;\n    v ^= v >> 16u;\n    v.x += v.y * v.z; v.y += v.z * v.x; v.z += v.x * v.y;\n    return vec3(v >> 8u) / 16777215.0;\n}\n\nfloat gnoise(vec3 p) {\n    ivec3 i = ivec3(floor(p));\n    vec3 f = fract(p);\n    vec3 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);\n\n    float g[8];\n    for (int k = 0; k < 8; k++) {\n        ivec3 o = ivec3(k & 1, (k >> 1) & 1, k >> 2);\n        g[k] = dot(hash33(i + o) * 2.0 - 1.0, f - vec3(o));\n    }\n    return mix(mix(mix(g[0], g[1], u.x), mix(g[2], g[3], u.x), u.y),\n               mix(mix(g[4], g[5], u.x), mix(g[6], g[7], u.x), u.y), u.z);\n}\n\nfloat worley2(vec3 p) {\n    ivec3 i = ivec3(floor(p));\n    vec3 f = fract(p);\n    ivec3 n = ivec3(step(0.5, f)) * 2 - 1;\n    float m = 9.0;\n    for (int k = 0; k < 8; k++) {\n        ivec3 o = ivec3(k & 1, (k >> 1) & 1, k >> 2) * n;\n        vec3 r = vec3(o) + 0.15 + 0.7 * hash33(i + o) - f;\n        m = min(m, dot(r, r));\n    }\n    return m;\n}\n\nvec2 getPM() {\n    return vec2(sin(iTime * 0.21), 0.6 * sin(iTime * 0.17 + 1.3));\n}\n\nfloat lobesRange(vec3 p, float d, float lod, int o0, int o1, inout vec3 q, inout float fr) {\n    mat3 ROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);\n    float fine = 0.35 + 0.65 * smoothstep(-5.0, 3.0, p.y);\n    for (int o = o0; o < o1; o++) {\n        float wgt = clamp(lod - float(o), 0.0, 1.0);\n        if (wgt <= 0.0) break;\n        float x = max(1.0 - worley2(q * fr) * (1.0 / 0.36), 0.0);\n        float h = 0.6 / fr * (o == 0 ? 1.0 : o == 1 ? 1.3 : o == 2 ? 1.0 : 0.75) * (o == 0 ? 1.0 : fine) * wgt;\n        d -= h * x * inversesqrt(x + 0.04) * clamp(1.0 - d / (1.5 * h), 0.0, 1.0);\n        q = ROT * q + 3.1;\n        fr *= 2.1;\n    }\n    return d;\n}\n\nfloat lobes(vec3 p, float d, float lod) {\n    vec3 q = p;\n    float fr = 0.5;\n    return lobesRange(p, d, lod, 0, 4, q, fr);\n}\n\nfloat puff(float d)           { return smoothstep(0.0, 0.18, -d); }\nfloat puffL(float d, float w) { return smoothstep(-0.3 * w, w, -d); }\n\nfloat bumps(vec3 p, float oct) {\n    mat3 ROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);\n    p = p * 3.0 + vec3(-0.3 * iTime, -0.15 * iTime, 0.0);\n    float n = 0.0, a = 1.0;\n    for (int o = 0; o < 4; o++) {\n        float w = clamp(oct - float(o), 0.0, 1.0);\n        if (w <= 0.0) break;\n        n += a * w * abs(gnoise(p));\n        p = ROT * p * 2.03;\n        a *= 0.5;\n    }\n    return n - 0.28;\n}\n\nfloat hg(float c, float g) {\n    float b = 1.0 + g * g - 2.0 * g * c;\n    return (1.0 - g * g) / (b * sqrt(b));\n}\n\nvec3 linearToSrgb(vec3 c) {\n    c = clamp(c, 0.0, 1.0);\n    return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));\n}\n\nint gBX, gBZ;\n\nvoid heapSetup() {\n    vec2 pm = getPM();\n    float camX = -iTime * 0.7 + pm.x * 6.0;\n    float camZ = -pm.x * 4.0;\n    gBX = int(floor(camX * 0.25)) - 64;\n    gBZ = int(floor(camZ * 0.25)) - 16;\n}\n\nfloat heaps(vec3 p) {\n    ivec2 cell = ivec2(floor(p.xz * 0.25));\n    float d = 1e3;\n\n    for (int n = 0; n < 9; n++) {\n        ivec2 c = cell + ivec2(n % 3 - 1, n / 3 - 1);\n\n        ivec3 cc = ivec3(gBX + ((c.x - gBX) & 127), 0, gBZ + ((c.y - gBZ) & 63));\n\n        float life = fract(iTime * 0.03 + hash33(cc + ivec3(0, 2, 0)).x);\n        float gr = smoothstep(0.0, 0.75, life) * (1.0 - smoothstep(0.9, 1.0, life));\n        if (gr < 0.02) continue;\n\n        vec3 h = hash33(cc);\n        vec3 g = hash33(cc + ivec3(0, 1, 0));\n\n        float r = 4.0 * (0.34 + 0.18 * g.x) * (0.6 + 0.4 * gr);\n        float topMax = cc.z < 5 ? 2.5 + 2.5 * g.y : cc.z < 11 ? 5.5 + 3.5 * g.y : 2.5 + 4.0 * g.y;\n        float top = -8.0 + (topMax + 8.0) * gr;\n        vec2 ctr = (vec2(cc.xz) + 0.3 + 0.4 * h.xy) * 4.0;\n        vec4 b = vec4(ctr, g.z, h.x);\n\n        vec3 q = p - vec3(b.x, 0.0, b.y);\n        float y = clamp(q.y, -8.0, top);\n        float rad = r * (0.65 + 1.2 * smoothstep(top, top - 6.0, y));\n\n        float lb = (length(vec2(max(length(q.xz) - 0.5 * r, 0.0), q.y - y)) - rad) * 0.7;\n        if (lb > d + 1.0) continue;\n\n        vec2 wob = vec2(sin(y * 0.7 + 6.28 * b.z), cos(y * 0.6 + 6.28 * b.w)) * 0.35 * r;\n        float tower = (length(q - vec3(wob.x, y, wob.y)) - rad) * 0.7;\n\n        float k = max(1.0 - abs(d - tower), 0.0);\n        d = min(d, tower) - k * k * 0.25;\n    }\n    return d;\n}\n\nfloat cloud(vec3 p, float lod) {\n    float d = heaps(p);\n    return d > 2.0 ? d : lobes(p, d, lod);\n}\n\nfloat sunDepth(vec3 p, vec3 L, float lod) {\n    float od = 0.0, s = 0.1;\n    for (int k = 0; k < 5; k++) {\n        float kk = float(k) * (8.0 / float(5));\n        p += L * s;\n        float l = k == 0 ? min(lod, 4.0) : kk < 3.0 ? 3.0 : kk < 5.0 ? 2.0 : 1.0;\n        float d = cloud(p, l);\n        if (kk < 3.0 && d < 0.45) d -= bumps(p, 2.0);\n        od += puffL(d, 0.18 * (1.0 + 1.5 * kk)) * s;\n        s *= 2.0;\n    }\n    return od;\n}\n\nfloat skyLayer(vec3 p, float dy, float lod, float w, float k) {\n    return puffL(cloud(p + vec3(0.0, dy, 0.0), lod), w) * k;\n}\n\nfloat skyDepth(vec3 p) {\n    return skyLayer(p, 1.5, 2.0, 1.0, 2.2);\n}\n\nvec3 render(vec2 fragCoord, float jit)\n{\n    vec3 HAZE = vec3(0.66, 0.68, 0.76);\n    vec3 SUN_COL = 2.2 * exp(-vec3(0.04, 0.10, 0.23) * 3.5);\n    vec3 SKY_AMB = vec3(0.35, 0.50, 0.90);\n    vec3 ABSORB = vec3(0.0, 0.005, 0.01);\n    vec3 SIG_T = 18.0 * (1.0 + ABSORB);\n    vec3 ALBEDO = 1.0 / (1.0 + ABSORB);\n\n    vec2 uv = (fragCoord - 0.5 * iResolution.xy) / iResolution.y;\n    vec3 L = normalize(vec3(-0.45, 0.55, 0.7));\n    vec2 pm = getPM();\n    vec3 ro = vec3(-iTime * 0.7 + pm.x * 6.0,\n                   14.0 + pm.y * 1.5,\n                   -pm.x * 4.0);\n    float pitch = -0.65 - pm.y * 0.08;\n    float yaw   = -pm.x * 0.20;\n    vec3 fw = vec3(sin(yaw) * cos(pitch), sin(pitch), cos(yaw) * cos(pitch));\n    vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fw));\n    vec3 up = cross(fw, right);\n    vec3 rd = normalize(uv.x * right + uv.y * up + 0.9 * fw);\n\n    float cs = dot(rd, L);\n    float ph = mix(hg(cs, -0.2), hg(cs, 0.6), 0.3) + 0.05 * hg(cs, 0.9);\n    float phS = mix(ph, 1.0, 0.6);\n\n    float tEnd = min(90.0, rd.y > 0.0 ? (10.5 - ro.y) / rd.y : (-8.0 - ro.y) / rd.y);\n    float t = 0.0;\n    vec3 T = vec3(1.0), S = vec3(0.0);\n    if (ro.y > 10.5) t = (10.5 - ro.y) / rd.y;\n    float px = 0.5 / (iResolution.y * 0.9);\n    vec3 lumc = vec3(0.0);\n    float tNext = -1.0;\n\n    for (int i = 0; i < 280 && t < tEnd && T.r > 0.03; i++) {\n        float dt = 0.045 + 0.006 * t;\n        vec3 p = ro + rd * (t + jit * dt);\n        float hd = heaps(p);\n        if (hd > 2.0) {\n            vec2 f = mod(p.xz, 4.0);\n            float edge = min(min(f.x, 4.0 - f.x), min(f.y, 4.0 - f.y));\n            t += max(min(hd - 1.9, edge + 0.1), dt);\n            continue;\n        }\n        vec3 lq = p;\n        float lfr = 0.5;\n        float d = lobesRange(p, hd, 2.0, 0, 2, lq, lfr);\n        float dc = d - 0.3;\n        if (dc > 0.0) {\n            t += max(dc * 0.5, dt);\n            continue;\n        }\n        float lod = clamp(log2(0.6 / (px * max(t, 0.1))) / 1.07 + 1.0, 3.0, 5.0);\n        d = lobesRange(p, d, lod, 2, 4, lq, lfr);\n        if (d > 0.55) {\n            t += max((d - 0.55) * 0.5, dt);\n            continue;\n        }\n        float foct = clamp(log2(0.33 / (2.0 * px * max(t, 0.1))) + 1.0, 1.0, 4.0);\n        d -= bumps(p, foct);\n        float dens = puff(d);\n        if (dens <= 0.0) {\n            t += dt;\n            continue;\n        }\n\n        if (t >= tNext) {\n            vec3 so = SIG_T * sunDepth(p, L, lod);\n            vec3 sun = exp(-so) * ph\n                     + 0.35 * (0.5   * exp(-0.25  * so)\n                             + 0.25  * exp(-0.06  * so)\n                             + 0.125 * exp(-0.015 * so)) * phS;\n            float hy = smoothstep(-4.0, 8.0, p.y);\n            vec3 amb = 0.85 * SKY_AMB * (0.1 + 0.25 * hy) * exp(-1.5 * skyDepth(p));\n            lumc = 2.0 * SUN_COL * sun + amb;\n            tNext = t + 3.0 * dt;\n        }\n        vec3 lum = mix(lumc, HAZE, 1.0 - exp(-0.018 * max(t - 8.0, 0.0)));\n        vec3 tr = exp(-SIG_T * dens * dt);\n        S += T * ALBEDO * (1.0 - tr) * lum;\n        T *= tr;\n        t += dt;\n    }\n    vec3 l = S + T * HAZE;\n\n    float m = max(max(l.r, l.g), max(l.b, 1e-6));\n    return l * ((1.0 - exp(-1.1 * m)) / m);\n}\n\nvoid mainImage(out vec4 fragColor, in vec2 fragCoord)\n{\n    heapSetup();\n\n    vec2 fc = floor(fragCoord) + 0.5;\n    float jit = fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715))));\n    fragColor = vec4(linearToSrgb(render(fc, jit)), 1.0);\n}",
+      "channels": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ],
+      "year": 2026,
+      "featured": false,
+      "published": true,
+      "color": "#8a7dff",
+      "createdAt": "2026-12-03T14:05:12.441Z",
+      "thumbTime": 3,
+      "updatedAt": "2026-12-03T14:26:50.224Z",
+      "palette": [
+        "#f4d39a"
+      ],
+      "thumb": "/thumbs/3zjw4p5.jpg?v=mx7nescl"
+    },
+    {
       "id": "9jcvhch",
       "slug": "waterfall-tunnel",
       "title": "Waterfall Tunnel",
@@ -979,6 +1013,45 @@
         "#839b3b"
       ],
       "thumb": "/thumbs/dg4cgzr.jpg?v=mx7n36nc"
+    },
+    {
+      "id": "24w2o9h",
+      "slug": "bubble-shaft",
+      "title": "Bubble Shaft",
+      "subtitle": "",
+      "description": "Iridescent *bubbles* float through a bright corridor of stacked blocks.",
+      "tags": [
+        "Tunnel",
+        "Bubbles",
+        "Iridescent",
+        "Minimal",
+        "Raymarching"
+      ],
+      "author": "metaglsl",
+      "shadertoyUrl": "https://www.shadertoy.com/view/sflyDB",
+      "code": "#define I float\n#define V vec3\n#define W vec2\n#define Z normalize\n#define SS smoothstep\n#define Z0 min(iFrame, 0)\n#define K(x) clamp(x, 0., 1.)\n#define D(a, b) max(dot(a, b), 0.)\n#define J(u, v) fract(a * u + b * v)\n#define G(t) (1. + .15 * exp(-4. * (t)) * sin(25. * (t)))\n#define RT(a) mat2(cos(a + vec4(0, 11, 33, 0)))\n#define TW(z) (.45 * S(z * .045) * K(S(z * .012) * 2.))\n#define T(u) (1. - 4. * abs(fract(u) - .5))\n\nconst V L = Z(V(.55, .75, -.35)), F = V(.5, .52, .57);\n\nI H(W p){\n    V q = fract(p.xyx * .1031);\n    q += dot(q, q.yzx + 33.33);\n    return fract((q.x + q.y) * q.z);\n}\n\nI B(V p, V b){\n    p = abs(p) - b;\n    return min(max(p.x, max(p.y, p.z)), 0.) + length(max(p, 0.));\n}\n\nI S(I x){\n    x = fract(x * .15915494 + .5) - .5;\n    return 16. * x * (.5 - abs(x));\n}\n\nW Q(I z){\n    return W(2.6 * S(z * .1) + 1.2 * S(z * .043 + 2.),\n             1.3 * S(z * .075 + 1.));\n}\n\nI M(V p){\n    p.xy = RT(TW(p.z)) * (p.xy - Q(p.z));\n    I c = floor(p.z * .1666667), z = p.z - c * 6. - 3.,\n      w = 3.2 - abs(z),\n      d = 2.6 - max(abs(p.x), abs(p.y)), x, y, a, b, g, e, j;\n    W q = p.xy, s;\n    for (int k = Z0; k < 4; k++){\n        y = q.y + 2.6;\n        if (y > 1.7) d = min(d, y - 1.65);\n        else {\n            j = I(k);\n            x = floor(q.x * .7692308);\n            s = W(x * 7.13 + j * 31.7, c * 3.91 + j * 5.3);\n            x = q.x - x * 1.3 - .65;\n            a = H(s);\n            b = H(s + 11.1);\n            g = max((.35 + 1.3 * b) * step(.2, a), .02) * .5;\n            e = .9 + 1.9 * J(3.1, 29.3);\n            d = min(d, min(B(V(x, y - g,\n                               z - (J(53.1, 17.7) - .5) * (5.6 - 2. * e)),\n                             V(.3 + .17 * J(37.7, 5.3), g, e)),\n                           min(.83 - abs(x), w)));\n        }\n        q = W(-q.y, q.x);\n    }\n    return d;\n}\n\nV E(I i, out V R, out I q){\n    I T = iTime, p = H(W(i, 5.7)), v = .3 + .4 * H(W(i, 3.3)),\n      u = T * v + p,\n      c = 0., t, g = 1.;\n    q = 0.;\n    if (H(W(i, 9.1)) < .45){\n        c = floor(u / 1.5);\n        t = (u - c * 1.5) / v;\n        if (t < .2) q = t * 5., u = c * 1.5, T = (u - p) / v, c--;\n        else g = SS(.15, .8, t);\n    }\n    W s = W(i, c);\n    I a = H(s), b = H(s + 1.7), e = H(s + 3.1), r = .12 + .5 * a * a,\n      A = 1.4 - .65 * r, w = .3 + .4 * e, y = T * w + b,\n      k = .5 + .65 * r,\n      z = 2. + 10. * H(s + 5.3)\n        + 3.5 * S(T * (.3 + .4 * b) + 6.28 * e) - k,\n      X = min(1., (1.4 - abs(A * T(u))) / r)\n        * G(fract(2. * u) * .5 / v),\n      Y = min(1., (1.4 - abs(A * T(y))) / r)\n        * G(fract(2. * y) * .5 / w);\n    z = abs(z) + k;\n    k = min(1., (z - .5) / r);\n    R = r * g * V(X, Y, k) * inversesqrt(V(Y * k, X * k, X * Y));\n    q *= sign(T(u));\n    z += T * 2.35;\n    return V(Q(z) + A * W(T(u), T(y)) * RT(TW(z)), z);\n}\n\nvoid mainImage(out vec4 O, W U){\n    W u = (U - .5 * iResolution.xy) / iResolution.y;\n    I z = iTime * 2.35, l = 0., s = 0., t, h, v, a, A, g, q, w;\n    mat2 m = RT(iTime * .2);\n    V o = V(Q(z) + m * W(.3, -.3), z),\n      f = Z(V(Q(z + 2.5) + m * W(-.15, -.18), z + 2.5) - o),\n      r = Z(cross(V(m * W(.218, .976), 0), f)),\n      d = Z(u.x * r + u.y * cross(f, r) + 1.15 * f),\n      c = F, e = F, n, p;\n    f = o;\n    r = d;\n    z = 1e3;\n    for (int b = Z0; b < 2; b++){\n        g = b > 0 ? 25. : 50.;\n        t = .02;\n        for (int i = Z0; i < (b > 0 ? 24 : 200); i++){\n            h = M(o + d * t);\n            if (h < .001 * t || t > g) break;\n            t += h * .8;\n        }\n        if (h > .04 * t || t > g) break;\n        o += d * t;\n        n = V(0);\n        for (int i = Z0; i < 4; i++)\n            p = V((i + 3) >> 1 & 1, i >> 1 & 1, i & 1) * 2. - 1.,\n            n += p * M(o + p * .001);\n        n = Z(n);\n        A = .85;\n        v = 1.;\n        if (b < 1){\n            A = .475;\n            for (int i = Z0; i < 2; i++)\n                h = I(i),\n                A += 1.4 / (h + 1.) * M(o + n * (.15 + .3 * h));\n            A = K(A);\n            a = .06;\n            for (int i = Z0; i < 60 && v > .02 && a < 9.; i++)\n                h = M(o + n * .03 + L * a),\n                v = min(v, 8. * h / a),\n                a += clamp(h, .08, .9);\n            v = SS(0., 1., v);\n        }\n        h = D(n, Z(L - d));\n        h *= h; h *= h; h *= h; h *= h; h *= h; h *= h;\n        p = (max(dot(n, L) * .9 + .1, 0.) * v * V(.95, .931, .9025)\n             + (.55 + .2 * n.y) * A * V(.95, .97, 1)\n             + D(-n, L) * .15 * A)\n          + .5 * v * h;\n        h = .022 * (t + l);\n        e = mix(p, F, h / (1. + h));\n        if (b > 0) break;\n        c = e;\n        s = 1. - D(n, -d);\n        s *= s;\n        s = .03 + .27 * s * s;\n        l = z = t;\n        d = reflect(d, n);\n        h = D(d, L);\n        h *= h;\n        e = (mix(V(.38, .4, .45), V(.82, .86, .92), d.y * .5 + .5)\n             + .25 * h * h * h) * (.55 + .45 * A);\n        o += n * .01;\n    }\n    c = mix(c, e, s);\n    for (int i = Z0; i < 14; i++){\n        p = E(I(i), n, q);\n        m = RT(TW(p.z));\n        o = f - p;\n        d = r;\n        o.xy = m * o.xy;\n        d.xy = m * d.xy;\n        o /= n;\n        d /= n;\n        a = dot(d, d);\n        h = dot(o, d);\n        g = h * h - a * (dot(o, o) - 1.);\n        if (g < 0.) continue;\n        g = sqrt(g);\n        for (int j = Z0; j < 2; j++){\n            t = (j > 0 ? -g - h : g - h) / a;\n            if (t < 0. || t > z) continue;\n            e = (o + d * t) / n;\n            e.xy *= m;\n            e = Z(e);\n            v = .5 - .5 * e.x * sign(q)\n              + .12 * sin(9. * e.y + 7. * e.z + I(i));\n            l = abs(q) * 1.3;\n            v = q == 0. ? 1. : SS(l - .1, l - .04, v);\n            w = .3 + .3 * (1. - e.y)\n              + .12 * sin(6. * e.x + 4. * e.z + iTime * 2. + I(i));\n            if (dot(e, r) > 0.) e = -e;\n            A = -dot(e, r);\n            s = 1. - A;\n            s *= s;\n            s = (.05 + .8 * s * s) * v / (1. + .022 * t);\n            e = reflect(r, e);\n            l = D(e, L);\n            l *= l; l *= l; l *= l; l *= l; l *= l; l *= l;\n            w *= 16.7 * sqrt(1. - (1. - A * A) * .565);\n            c = c * (1. - s)\n              + s * mix(V(.55, .57, .62), V(1.1), e.y * .5 + .5)\n                  * (1. - .8 * cos(w * V(1.54, 1.89, 2.22)))\n              + .8 * v * l / (1. + .022 * t);\n        }\n    }\n    O = vec4(sqrt(K(c * 1.18)) * (1. - .18 * dot(u, u)), 1);\n}",
+      "channels": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ],
+      "year": 2026,
+      "featured": false,
+      "published": true,
+      "color": "#8a7dff",
+      "createdAt": "2026-12-03T14:05:12.441Z",
+      "thumbTime": 3,
+      "updatedAt": "2026-12-03T14:26:58.444Z",
+      "accent": "#3bf1f7",
+      "palette": [
+        "#95f6f9",
+        "#eea0eb",
+        "#efcd9f",
+        "#9db2f1",
+        "#a0f995"
+      ],
+      "thumb": "/thumbs/24w2o9h.jpg?v=mx7nexsf"
     },
     {
       "id": "3qh38u5",
@@ -1722,6 +1795,234 @@
         "#4fbc8f"
       ],
       "thumb": "/thumbs/2274xzf.jpg?v=mx7nbga0"
+    },
+    {
+      "id": "phmdd0x",
+      "slug": "violet-gateway",
+      "title": "Violet Gateway",
+      "subtitle": "",
+      "description": "A woven *violet* vortex carries glowing fragments around a golden sphere.",
+      "tags": [
+        "Fractal",
+        "Tunnel",
+        "Neon",
+        "Spiral",
+        "Sci-Fi"
+      ],
+      "author": "metaglsl",
+      "shadertoyUrl": "https://www.shadertoy.com/view/NfScRW",
+      "code": "void mainImage(out vec4 o, vec2 F) {\n    float i = 0., e = 0., g = 0., s = 1., k = 0., h = 9., w = 9., l = 0., t = iTime;\n    vec3 p, q, d = iResolution;\n    d = normalize(vec3(F - .5 * d.xy, d.y * .7));\n    d.xy *= mat2(cos(sin(t * .13) * 1.5 + vec4(0, 11, 33, 0)));\n    for (o = vec4(0, 0, 0, 1);\n        p = d * g,\n        p.z += t,\n        p.xy += vec2(cos(p.z * .21), sin(p.z * .17)) - vec2(cos(t * .21), sin(t * .17)),\n        l = length(p.xy) + .01,\n        q = abs(mod(vec3(atan(p.y, p.x + 1e-5) / .5236 + p.z * .3, log(l) * 3.8 - t * .2, p.z * 1.9), 2.) - 1.),\n        s = 1., h = w = 9.,\n        i++ < 100.;\n        g += e = abs(e) * .45 + .002,\n        k = exp(-w * 55.) * (.35 + 5. * pow(.5 + .5 * cos(p.z * 1.3 - t * 4.), 6.)),\n        o.rgb += exp(-abs(e) * 16.) / 12. * exp(-g * .08) * (\n                (.04 + exp(-h * 32.)) * max(1. - 2. * k, .15)\n                    * (.05 + .95 * clamp(abs(fract(.58 + h * .9 + g * .022 + .07 * sin(p.z * .2) + vec3(0, 2, 1) / 3.) * 6. - 3.) - 1., 0., 1.))\n                + k * (.04 + .96 * clamp(abs(fract(.08 + .04 * sin(p.z * .5) + vec3(0, 2, 1) / 3.) * 6. - 3.) - 1., 0., 1.)))\n            + exp(-l * 3.) * smoothstep(3., 24., g) * vec3(.16, .09, .05))\n    {\n        for (int j = 0; j < 4; j++)\n            q = abs(q) - vec3(.35, .45, .3),\n            q.xy = q.x < q.y ? q.yx : q.xy,\n            q.yz = q.y < q.z ? q.zy : q.yz,\n            q *= k = 1.6 / clamp(dot(q, q), .6, 1.4),\n            s *= k,\n            h = min(h, length(q.yz) / s),\n            w = min(w, abs(length(q) - .6) / sqrt(s));\n        e = 2. - l - .25 * exp(-h * 10.);\n    }\n    o = pow(1. - exp(-o * 2.3), vec4(1.2));\n    o.a = 1.;\n}",
+      "channels": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ],
+      "year": 2026,
+      "featured": false,
+      "published": true,
+      "color": "#8a7dff",
+      "createdAt": "2026-12-03T14:05:12.442Z",
+      "thumbTime": 3,
+      "updatedAt": "2026-12-03T14:27:23.510Z",
+      "accent": "#a643ef",
+      "palette": [
+        "#7910c6",
+        "#cc4aad",
+        "#d39b74"
+      ],
+      "thumb": "/thumbs/phmdd0x.jpg?v=mx7nfh3q"
+    },
+    {
+      "id": "m41bjl1",
+      "slug": "elastic-flow",
+      "title": "Elastic Flow",
+      "subtitle": "",
+      "description": "Black and white *currents* stretch and curl in a symmetric flow pattern.",
+      "tags": [
+        "Fluid",
+        "Monochrome",
+        "Math",
+        "Abstract",
+        "Flow"
+      ],
+      "author": "metaglsl",
+      "shadertoyUrl": "https://www.shadertoy.com/view/fcSyRD",
+      "code": "// ρ(∂v/∂t + v·∇v) = −∇p + μ∇²v + f\nvoid mainImage(out vec4 o, vec2 F) {\n    float i, e, R, s, l, t = iTime*.1,\n          mu = .02,\n          k = mod(iTime, 6.),\n          w = k < 2. ? 2.5*smoothstep(0., 2., k)\n                     : 2.5*exp(1.2*(2.-k))*cos(9.*(k-2.));\n\n    vec3 p = iResolution, v,\n         q = vec3(0, 0, -1.7),\n         d = normalize(vec3(F - .5*p.xy, 1.3*p.y));\n\n    for ( ;\n          p = vec3(log(R = length(q)) - t*4.,\n                   e = acos(q.z/R),\n                   atan(q.y, q.x) + w*R) * 5.,\n          e -= .9 + .15*sin(p.x*.4 + p.z),             // f\n          i++ < 70. ;\n          q += d*.1*((s = max(e, 0.))*R + .01),\n          i > 40. ? l += s*.75 + exp(-e*e*120.) * (.8 + .8*sin(5.*(p.x + p.z) + 3.*sin(3.*p.y + p.z))) : i\n    )\n        for (s = 1.; s < 20.; s += s)\n            v = sin(p.zxy*s + t*3.) + cos(p.yzx*s + t*2.),  // ∇·v = 0 (type ABC)\n            p += v * .65/s * exp(-mu*s*s),    // v·∇v\n            e += .12 * v.x * exp(-mu*s*s) / s;             // μ∇²v\n\n    o = vec4(pow(max((.88 - exp(-l*.036))*1.7, 0.), 1.25));\n}",
+      "channels": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ],
+      "year": 2026,
+      "featured": false,
+      "published": true,
+      "color": "#8a7dff",
+      "createdAt": "2026-12-03T14:05:12.442Z",
+      "thumbTime": 3,
+      "updatedAt": "2026-12-03T14:27:20.339Z",
+      "palette": [
+        "#c5c5c5"
+      ],
+      "thumb": "/thumbs/m41bjl1.jpg?v=mx7nfeni"
+    },
+    {
+      "id": "5brgzmr",
+      "slug": "golden-neurons",
+      "title": "Golden Neurons",
+      "subtitle": "",
+      "description": "Bright *cellular* filaments pulse across a warm and intricate background.",
+      "tags": [
+        "Voronoi",
+        "Network",
+        "Gold",
+        "Abstract",
+        "Multipass"
+      ],
+      "author": "metaglsl",
+      "shadertoyUrl": "https://www.shadertoy.com/view/Ncjyzm",
+      "code": "#define time iTime\n#define res  iResolution\n\nconst float GA = 2.399;\nconst mat2 rot = mat2(cos(GA), sin(GA), -sin(GA), cos(GA));\n\nvec3 dof(sampler2D tex, vec2 uv, float rad)\n{\n    vec3 acc = vec3(0);\n    vec2 pixel = vec2(.002*res.y/res.x, .002), angle = vec2(0, rad);\n    rad = 1.;\n    for (int j=0; j<80; j++)\n    {\n        rad += 1./rad;\n        angle *= rot;\n        vec4 col = texture(tex, uv + pixel*(rad-1.)*angle);\n        acc += col.xyz;\n    }\n    return acc/80.;\n}\n\nvoid mainImage(out vec4 fragColor, in vec2 fragCoord)\n{\n    vec2 uv = gl_FragCoord.xy / res.xy;\n    fragColor = vec4(dof(iChannel0, uv, texture(iChannel0, uv).w), 1.0);\n}",
+      "channels": [
+        "bufA",
+        "none",
+        "none",
+        "none"
+      ],
+      "year": 2026,
+      "featured": false,
+      "published": true,
+      "color": "#8a7dff",
+      "createdAt": "2026-12-03T14:05:12.442Z",
+      "buffers": [
+        {
+          "name": "A",
+          "code": "#define time iTime\n\nfloat h(vec3 p) {\n    p = fract(p * .1031);\n    p += dot(p, p.zyx + 31.32);\n    return fract((p.x + p.y) * p.z);\n}\n\nfloat n(vec3 x, float N) {\n    vec3 i = floor(x), f = x - i, j = i + 1.;\n    f *= f * (3. - f - f);\n    i.z = mod(i.z, N);\n    j.z = mod(j.z, N);\n    return mix(mix(mix(h(i), h(vec3(j.x, i.yz)), f.x),\n                   mix(h(vec3(i.x, j.y, i.z)), h(vec3(j.xy, i.z)), f.x), f.y),\n               mix(mix(h(vec3(i.xy, j.z)), h(vec3(j.x, i.y, j.z)), f.x),\n                   mix(h(vec3(i.x, j.yz)), h(j), f.x), f.y), f.z);\n}\n\nfloat P(vec3 p, float N) {\n    return n(p * vec3(N / 18.8496, N / 18.8496, N / 18.8496), N);\n}\n\nfloat crackCells(vec3 x){\n    vec3 p = floor(x);\n    vec3 f = fract(x);\n    float d1 = 8.0, d2 = 8.0;\n    for(int k=-1;k<=1;k++)\n    for(int j=-1;j<=1;j++)\n    for(int i=-1;i<=1;i++){\n        vec3 b = vec3(float(i),float(j),float(k));\n        vec3 rp = p + b;\n        vec3 rnd = vec3(h(rp), h(rp+vec3(19.1,7.2,3.3)), h(rp+vec3(5.7,31.0,11.4)));\n        vec3 r = b + rnd - f;\n        float dd = dot(r,r);\n        if(dd < d1){ d2 = d1; d1 = dd; } else if(dd < d2){ d2 = dd; }\n    }\n    return sqrt(d2) - sqrt(d1);\n}\n\nfloat veine(vec3 p) {\n    p += 1.6 * (vec3(P(p, 24.), P(p + 5.2, 24.), P(p + 9.7, 24.)) - .5);\n    float a = 1. - abs(P(p, 30.) * 2. - 1.),\n          b = 1. - abs(P(p + 3.1, 72.) * 2. - 1.);\n    return min(pow(a, 14.) + .6 * pow(b, 10.) * smoothstep(.3, .9, a), 1.);\n}\n\nfloat hash2(vec2 p){\n    float hh = dot(p, vec2(127.1,311.7));\n    return fract(sin(hh)*43758.5453123);\n}\n\nfloat noise2(vec2 p){\n    vec2 i = floor(p), f = fract(p);\n    vec2 u = f*f*(3.0-2.0*f);\n    return -1.0+2.0*mix(mix(hash2(i+vec2(0.0,0.0)), hash2(i+vec2(1.0,0.0)), u.x),\n                         mix(hash2(i+vec2(0.0,1.0)), hash2(i+vec2(1.0,1.0)), u.x), u.y);\n}\n\nconst mat2 waveRot = mat2(1.6,1.2,-1.2,1.6);\n\nfloat seaOctave(vec2 uv, float choppy){\n    uv += noise2(uv);\n    vec2 wv = 1.0 - abs(sin(uv));\n    vec2 swv = abs(cos(uv));\n    wv = mix(wv, swv, wv);\n    return pow(1.0 - pow(wv.x*wv.y, 0.65), choppy);\n}\n\nfloat waveField(vec2 p, float t){\n    float freq = 1.1, amp = 0.75, choppy = 5.5;\n    float hgt = 0.0;\n    vec2 uv = p;\n    for(int i = 0; i < 2; i++){\n        float dd = seaOctave((uv+t)*freq, choppy);\n        dd += seaOctave((uv-t)*freq, choppy);\n        hgt += dd*amp;\n        uv *= waveRot;\n        freq *= 1.9;\n        amp *= 0.3;\n        choppy = mix(choppy, 2.0, 0.3);\n    }\n    return hgt;\n}\n\nfloat heightField(vec3 p){\n    float ce = crackCells(p*0.7);\n    float cedge = 1.0 - smoothstep(0.0, 0.18, ce);\n    float vv = veine(p);\n    float b4 = P(p*2.2 + 17., 90.);\n    float bump = b4;\n    return bump*.22 - cedge*.32 + pow(vv, 1.5)*.18;\n}\n\nvoid mainImage(out vec4 o, vec2 F) {\n    vec3 p = iResolution,\n         A3 = vec3(0.0),\n         u = vec3(0.0, 0.0, -1.0),\n         a = normalize(cross(u, vec3(0.0, 1.0, 2.5))),\n         d = normalize(mat3(a, cross(u, a), u)\n                       * vec3(F - .5*p.xy, 1.3*p.y));\n\n    vec3 camRight = a,\n         camUp = cross(u, a);\n\n    float camDist = 1.75;\n    float R = 1.3;\n    vec3 ro = camDist * u;\n    vec3 rd = d;\n\n    float bq = dot(rd, ro);\n    float cq = dot(ro, ro) - R*R;\n    float disc = bq*bq - cq;\n\n    vec3 col = vec3(0.0);\n\n    if (disc > 0.0) {\n        float th = -bq - sqrt(disc);\n        vec3 surf = ro + rd*th;\n        vec3 Nb = normalize(surf);\n\n        vec3 tp2 = surf*2.2;\n        tp2.z -= tp2.x*1.2;\n\n        vec3 flowOff = vec3(P(tp2*0.4+time*0.3, 8.0), P(tp2*0.4+time*0.26+5.0, 8.0), P(tp2*0.4+time*0.22+9.0, 8.0)) - 0.5;\n        tp2 += flowOff*0.5;\n\n        float v = veine(tp2);\n        float crackEdge = crackCells(tp2*0.7);\n        float crackPhase = P(tp2*0.9+3.3, 9.0)*6.2831853;\n        float crackOpen = 0.5 + 0.5*sin(time*0.6 + crackPhase);\n        float crackCore = 1.0 - smoothstep(0.0, mix(0.03,0.075,crackOpen), crackEdge);\n        float crackHalo = 1.0 - smoothstep(0.0, mix(0.13,0.32,crackOpen), crackEdge);\n\n        float g  = P(tp2, 12.);\n        float g2 = P(tp2 + 7., 48.);\n        float g3 = P(tp2 + 3., 150.);\n        float g4 = P(tp2*4. + 17., 220.);\n        float g5 = P(tp2*9. + 41., 400.);\n        float microBump = g4*.6 + g5*.4;\n\n        vec3 heatCoord = tp2*0.45 + vec3(time*0.18, time*0.13, -time*0.1);\n        float heatPatch = P(heatCoord, 14.);\n        float heatBase = clamp(pow(v,1.3)*.5 + crackCore*1.1 + crackHalo*.5, 0.0, 1.2);\n\n        float wEps = 0.03;\n        vec2 wUV = tp2.xy*5.0;\n        float wC = clamp(waveField(wUV, time*0.5)*0.95, 0.0, 1.0);\n        float wX = clamp(waveField(wUV+vec2(wEps,0.0), time*0.5)*0.95, 0.0, 1.0);\n        float wY = clamp(waveField(wUV+vec2(0.0,wEps), time*0.5)*0.95, 0.0, 1.0);\n        float waveEdge = length(vec2(wC-wX, wC-wY)) / wEps;\n        float waveNorm = wC;\n        float waveCrest = pow(clamp(waveEdge*0.3, 0.0, 1.0), 0.9);\n\n        float gi = clamp(heatBase*.55 + heatPatch*.35, 0.0, 1.0);\n\n        float bEps = 0.04;\n        float hC = heightField(tp2);\n        float hX = heightField(tp2 + vec3(bEps,0.,0.));\n        float hY = heightField(tp2 + vec3(0.,bEps,0.));\n        vec2 slope = vec2((hC-hX)/bEps, (hC-hY)/bEps) * 0.15;\n\n        vec3 tangent = normalize(cross(camUp, Nb));\n        vec3 bitangent = cross(Nb, tangent);\n        vec3 N = normalize(Nb + tangent*slope.x + bitangent*slope.y);\n\n        vec3 Vv = -rd;\n        vec3 Ld = normalize(camUp*.6 + camRight*.22 + Vv*.7);\n        float diff = max(dot(N, Ld), 0.0);\n        vec3 Hv = normalize(Ld + Vv);\n        float specBump = pow(max(dot(N, Hv), 0.0), 42.0);\n        float fres = pow(1.0 - clamp(dot(N, Vv), 0.0, 1.0), 3.0);\n\n        vec3 crust = mix(vec3(.05,.01,.01), vec3(.22,.05,.03), smoothstep(.2,.8,g));\n        crust = mix(crust, vec3(.3,.09,.05), smoothstep(.5,.85,g2)*.5);\n        crust *= .55 + .45*g3;\n        crust *= .82 + .36*microBump;\n        crust = mix(crust, vec3(.3,.07,.28), v*.55);\n\n        float crevAO = 1.0 - crackHalo*.5 - (1.0-microBump)*.18;\n        crust *= clamp(crevAO, .35, 1.0);\n\n        vec3 veinGlow = mix(vec3(.9,.25,.12), vec3(1.4,.95,.4), pow(v,2.5));\n        crust += veinGlow * pow(v,3.0) * 1.8;\n\n        float flowTurb = clamp(gi*1.3, 0.0, 1.0);\n        vec3 coolRed   = vec3(.55,.04,.015);\n        vec3 midOrange = vec3(1.0,.32,.04);\n        vec3 hotYellow = vec3(1.0,.82,.35);\n        vec3 whiteCore = vec3(1.6,1.35,1.05);\n        vec3 hot = mix(coolRed, midOrange, smoothstep(.0,.4,flowTurb));\n        hot = mix(hot, hotYellow, smoothstep(.35,.75,flowTurb));\n        hot = mix(hot, whiteCore, smoothstep(.78,.98,flowTurb));\n\n        float flicker = .7 + .3*sin(time*9.0 + h(tp2*37.0)*6.2831853)\n                           + .15*sin(time*23.0 + h(tp2*71.0 + 3.1)*6.2831853)\n                           + .1*sin(time*47.0 + h(tp2*113.0 + 7.0)*6.2831853);\n\n        float breathePulse = 0.6 + 0.4*sin(time*1.6 + crackPhase);\n\n        float glowMask = clamp(pow(v,1.4)*.4\n                              + crackHalo*mix(.35,.75,flowTurb)*breathePulse\n                              + crackCore*mix(.9,2.4,flowTurb)*breathePulse, 0.0, 3.0) * gi;\n\n        float sparkleN = P(tp2*3.1 + time*0.08, 40.);\n        float sparkle = pow(max(sparkleN*2.0-1.0, 0.0), 14.0) * (.5 + .5*flicker);\n        vec3 specular = vec3(1.6,1.5,1.3) * sparkle * (.3 + .7*gi);\n\n        float sheenN = P(tp2*0.6 - time*0.04, 10.);\n        float sheen = pow(max(sheenN*2.0-1.0, 0.0), 3.0) * .35;\n        vec3 sheenCol = mix(vec3(.6,.15,.4), vec3(1.0,.5,.25), v) * sheen;\n\n        vec3 bumpSpec = vec3(1.8,1.55,1.15) * specBump * (.22 + .4*gi);\n        vec3 rimLight = mix(vec3(.25,.07,.05), vec3(1.0,.45,.18), gi) * fres * .4;\n\n        vec3 crestGlow = mix(vec3(.5,.16,.04), vec3(1.5,1.0,.4), waveCrest) * waveCrest * (.25 + .55*gi);\n\n        col = crust*(.22 + .55*gi + .28*diff)\n            + hot*glowMask*flicker\n            + specular*.7 + bumpSpec + sheenCol + rimLight + crestGlow;\n\n        col *= mix(0.45, 1.0, pow(max(dot(Nb, Vv), 0.0), 0.6));\n    } else {\n        float perp = length(ro - rd*bq);\n        float haze = exp(-max(perp - R, 0.0)*3.2) * 0.4;\n        col = vec3(1.0,.4,.12) * haze;\n    }\n\n    vec2 uv = F / iResolution.xy;\n    float vig = smoothstep(1.25, .25, length(uv - .5) * 1.5);\n    col *= mix(.72, 1.08, vig);\n\n    col = col / (1.0 + col * .7);\n    float lum = dot(col, vec3(.299,.587,.114));\n    col = mix(vec3(lum), col, 1.22);\n    col = pow(max(col, 0.0), vec3(.85));\n\n    o = vec4(max(col, 0.0), 0.12);\n}",
+          "channels": [
+            "none",
+            "none",
+            "none",
+            "none"
+          ]
+        }
+      ],
+      "thumbTime": 3,
+      "updatedAt": "2026-12-03T14:27:08.862Z",
+      "accent": "#dba257",
+      "palette": [
+        "#ba8948",
+        "#9f373f"
+      ],
+      "thumb": "/thumbs/5brgzmr.jpg?v=mx7nf7c6"
+    },
+    {
+      "id": "b2ulhsv",
+      "slug": "glacier-bloom",
+      "title": "Glacier Bloom",
+      "subtitle": "",
+      "description": "Ribbed *icy* surfaces unfold from darkness as the camera travels through them.",
+      "tags": [
+        "Fractal",
+        "Ice",
+        "Raymarching",
+        "Abstract",
+        "Code Golf"
+      ],
+      "author": "metaglsl",
+      "shadertoyUrl": "https://www.shadertoy.com/view/sf2yzm",
+      "code": "#define V vec3\nvoid mainImage(out vec4 c, vec2 u){\n    V  q, p, C, R = iResolution;\n    float e = R.y, t = iTime*.5, r, y, j, n, v, f;\n    \n    for ( q.z-- ; n++ < 70.; j = (p.x + p.z) / v )\n          \n    for ( C += ( V(1, .2, .55)\n               + mat3(  0, .5, -.4,\n                      -.9, .2, .65,\n                      .45,-.65, .2 )\n               * smoothstep(0., 1., n*.043 - V(0,1,2) )\n             ) \n             * \n             ( .01 / exp( 3e2*clamp(j, -.1, .2))\n               + ( n>1. ? 4./(1.+40.*j) + 1./(1.+4.*j) :0. )/1e3\n             ),\n        p = q += V(.5 - u/R.x, .5) * max(y,j) * r,\n        p.zy *= mat2(.486, -.987, .755, -.416),\n        r = length(p.xz),\n        n = r > 1e2 || r < 1e-6 ? C-=C, 70. : n,\n        // if (r > 1e2 || r < 1e-6) { C-=C; break; }\n\n        p = mod( V( log(r) + e*.1 - t\n                  , y = p.y/r + r*.5\n                  , atan(p.x,p.z) * 2. + t\n                  ) / .628 + 1., 2.) - 1.,\n                  \n        v = 2., f = 1.; f++ < 9.; )\n        // for (v = 2., f = 1.; f++ < 9.; )\n            v /= e = clamp(dot(p,p)/f, .3, .57),\n            p = abs(p) / e - V( .1, f + 1., .8);\n\n        // j = (p.x + p.z) / v;\n\n    C = clamp(C, 1e-4, 1e4);\n    C += .3 * C*C / (1. + C);\n    c.rgb = 1. - exp(-1.5*C - pow(C, V(2.2)));\n}",
+      "channels": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ],
+      "year": 2026,
+      "featured": false,
+      "published": true,
+      "color": "#8a7dff",
+      "createdAt": "2026-12-03T14:05:12.442Z",
+      "thumbTime": 3,
+      "updatedAt": "2026-12-03T14:27:16.115Z",
+      "accent": "#57badb",
+      "palette": [
+        "#479db9",
+        "#3b469b",
+        "#3b9b74",
+        "#9b733b",
+        "#859b3b"
+      ],
+      "thumb": "/thumbs/b2ulhsv.jpg?v=mx7nfbdf"
+    },
+    {
+      "id": "hlo1e3x",
+      "slug": "floating-cubes",
+      "title": "Floating Cubes",
+      "subtitle": "",
+      "description": "Layers of *grey* cubes repeat at every scale in a quiet infinite descent.",
+      "tags": [
+        "3D",
+        "Fractal",
+        "Cubes",
+        "Monochrome",
+        "Infinite Zoom"
+      ],
+      "author": "metaglsl",
+      "shadertoyUrl": "https://www.shadertoy.com/view/7c2czm",
+      "code": "mat3 rotate3D(float angle, vec3 axis)\n{\n    axis = normalize(axis);\n    float s = sin(angle);\n    float c = cos(angle);\n    float oc = 1.0 - c;\n\n    return mat3(\n        oc*axis.x*axis.x + c,          oc*axis.x*axis.y - axis.z*s,   oc*axis.z*axis.x + axis.y*s,\n        oc*axis.x*axis.y + axis.z*s,   oc*axis.y*axis.y + c,          oc*axis.y*axis.z - axis.x*s,\n        oc*axis.z*axis.x - axis.y*s,   oc*axis.y*axis.z + axis.x*s,   oc*axis.z*axis.z + c\n    );\n}\n\nvec3 hsv(float h, float s, float v)\n{\n    vec3 k = vec3(1.0, 2.0/3.0, 1.0/3.0);\n    vec3 p = abs(fract(h + k) * 6.0 - 3.0);\n    return v * mix(vec3(1.0), clamp(p - 1.0, 0.0, 1.0), s);\n}\n\nvoid mainImage( out vec4 fragColor, in vec2 fragCoord )\n{\n    vec3 rayPos = vec3(0.0);\n    vec3 testPos;\n    vec3 rayDir;\n    fragColor = vec4(0.0);\n\n    rayDir.zx = (fragCoord.xy - 0.5 * iResolution.xy) / iResolution.y;\n    rayDir.y -= 1.0;\n\n    rayPos.y += 0.3;\n    rayDir *= rotate3D(0.5, hsv(iTime / 6.0, 9.0, rayPos.y));\n\n    float distEstimate;\n    float scale;\n    float j;\n\n    for (float i = 0.0; i < 100.0; i++)\n    {\n        distEstimate = rayPos.y;\n\n        for (j = distEstimate; j < 9.0; j++)\n        {\n            scale = exp2(j - fract(iTime));\n            testPos = rayPos * scale;\n            testPos.xz = fract(testPos.xz) - 0.5;\n            distEstimate = min(distEstimate, length(testPos - clamp(testPos, -0.2, 0.2)) / scale);\n        }\n\n        if (i <= 70.0)\n        {\n            fragColor += 0.01 / exp(distEstimate * 10000.0);\n            rayPos += rayDir * distEstimate * 0.5;\n        }\n        else\n        {\n            distEstimate += 0.0002;\n            rayDir /= rayDir;\n        }\n    }\n\n    fragColor += log(rayPos.y) * 0.1;\n}",
+      "channels": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ],
+      "year": 2026,
+      "featured": false,
+      "published": true,
+      "color": "#8a7dff",
+      "createdAt": "2026-12-03T14:05:12.442Z",
+      "thumbTime": 3,
+      "updatedAt": "2026-12-03T14:27:27.051Z",
+      "palette": [
+        "#8c8c8c"
+      ],
+      "thumb": "/thumbs/hlo1e3x.jpg?v=mx7nfjtq"
+    },
+    {
+      "id": "se7tc4z",
+      "slug": "solar-crystals",
+      "title": "Solar Crystals",
+      "subtitle": "",
+      "description": "Spikes of *molten* gold erupt in an infrared inspired fractal landscape.",
+      "tags": [
+        "Fractal",
+        "Crystals",
+        "Infrared",
+        "Warm",
+        "Raymarching"
+      ],
+      "author": "metaglsl",
+      "shadertoyUrl": "https://www.shadertoy.com/view/NfByWR",
+      "code": "#define S smoothstep\n#define M(x, y, z, A, B) c = mix(c, vec3(x, y, z), S(A, B, l));\n\nvoid mainImage(out vec4 o, vec2 F) {\n    float w = 6.28318531 * mod(iTime, 30.) / 30.,\n          e = .7 + .25 * sin(w),\n          R = w * 3.,\n          s = fract(iTime / 15.),\n          i, l;\n\n    vec3 r = iResolution,\n         u = vec3(sin(e) * vec2(cos(R), sin(R)), -cos(e)),\n         q = mix(3.4, .55, S(.12, .28, s) - S(.58, .74, s)) * u,\n         c = q,\n         a = normalize(cross(u, vec3(sin(w), cos(w), 1.6))),\n         d = normalize(mat3(a, -cross(u, a), u)\n                       * vec3(F - .5 * r.xy, r.y));\n\n    d.xy *= mat2(cos(w + vec4(0, 11, 33, 0)));\n\n    for (i = l = 0.;\n         r = vec3(log(R = length(q) + 1e-4) - w * 1.956522,\n                  e = acos(q.z / R) * .4 - .82,\n                  abs(mod(atan(q.y, q.x), 1.0472) - .5236)) * 4.6,\n         a = abs(sin(r)),\n         u = cos(r),\n         i++ < 76.;\n         e += max(0., 1. - length(q - c) * .3) * .6,\n         q -= d * .09 * ((s = max(e, 0.)) * R + .01),\n         i > 36. ? l += s * .028 + exp(-e * e * 95.) * .04 : i)\n        for (s = 3.; s < 1e2; s += s)\n            e += abs(cos(length(u.yxz)\n                         / (dot(a, a) * .5 + .18) - s * .15)) / s * 2.,\n            a = abs(a * u) * vec2(1.55, 2.05).xyy\n                - vec3(.62, .28, .28),\n            u = 1.73 - u * u * 3.1;\n\n    l = clamp(pow(max((.88 - exp(-l * 1.1)) * 1.2, 0.), 1.3)\n              * 1.08, 0., 1.);\n\n    c = vec3(0, 0, .02) * (1. - S(0., .2, l));\n    M(.88, .04, .28, .15, .4)\n    M(1., .42, .02, .35, .6)\n    M(1., .88, .22, .55, .8)\n    M(1., .98, .92, .78, 1.)\n\n    s = .96 + .04 * sin(F.y * 1.8);\n    F = (F - .5 * iResolution.xy) / iResolution.y;\n    c *= 1. - .5 * dot(F, F);\n    c += vec3(.35, .06, 0) * exp(-l * 6.) * l * 2.;\n\n    o = vec4(c * s, 1);\n}",
+      "channels": [
+        "none",
+        "none",
+        "none",
+        "none"
+      ],
+      "year": 2026,
+      "featured": false,
+      "published": true,
+      "color": "#8a7dff",
+      "createdAt": "2026-12-03T14:05:12.442Z",
+      "thumbTime": 3,
+      "updatedAt": "2026-12-03T14:27:32.001Z",
+      "accent": "#ee6f44",
+      "palette": [
+        "#cc4213",
+        "#d3bb3a"
+      ],
+      "thumb": "/thumbs/se7tc4z.jpg?v=mx7nfnnf"
     },
     {
       "id": "j4jqs9u",
@@ -2579,5 +2880,5 @@
       "thumb": "/thumbs/kza9054.jpg?v=mx7n79w1"
     }
   ],
-  "updatedAt": "2026-12-03T14:25:07.728Z"
+  "updatedAt": "2026-12-03T14:27:52.241Z"
 }
