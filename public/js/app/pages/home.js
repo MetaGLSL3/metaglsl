@@ -1,19 +1,16 @@
 import { $, $$, clamp, lerp, esc, href, pad, splitText, words, cartouche, T, ICON, isTouch } from '../util.js';
 import { state, stage, byId, scroller, fx, tagsHtml, spec } from '../core.js';
 import { card, footer, featured, heroIntro } from './common.js';
-import { tunnelOn, tunnelHtml, mountTunnel } from './tunnel.js';
 
 export default function home() {
   const S = state.settings;
   const hero = byId(S.heroShaderId) || state.shaders[0];
   const feat = featured();
   const mq = esc(S.marqueeText || '').replace(/·/g, '<span class="serif">✦</span>');
-  // the tunnel replaces the hero when the device can run the 3D scene (11.4, 11.17)
-  const tunnel = tunnelOn();
   return {
     title: S.siteName,
     html: `
-    ${tunnel ? tunnelHtml() : `<section class="hero" aria-labelledby="hero-title">
+    <section class="hero" aria-labelledby="hero-title">
       ${hero ? `<div class="hero__shader" data-shader="${esc(hero.id)}" data-priority="high"></div>` : ''}
       <div class="hero__shade"></div>
       <div class="hero__content">
@@ -25,7 +22,7 @@ export default function home() {
           <div class="hero__count reveal" data-hero style="--d:900ms"><strong>${pad(state.shaders.length)}</strong><span class="mono">${T.liveShaders}</span></div>
         </div>
       </div>
-    </section>`}
+    </section>
 
     <section class="intro" aria-label="Manifesto">
       <div class="intro__grid">
@@ -62,9 +59,8 @@ export default function home() {
     </section>
     ${footer()}`,
     mount(root) {
-      const offTunnel = tunnel ? mountTunnel(root) : () => { };
       const shade = $('.hero__shade', root), content = $('.hero__content', root), heroEl = $('.hero', root);
-      if (heroEl) fx.hooks.push(() => {
+      fx.hooks.push(() => {
         const h = heroEl.offsetHeight, p = clamp(scroller.current / h);
         shade.style.opacity = (p * 0.85).toFixed(3);
         content.style.transform = `translate3d(0,${(scroller.current * 0.35).toFixed(1)}px,0)`;
@@ -90,9 +86,8 @@ export default function home() {
           const w = fp.offsetWidth, h = fp.offsetHeight;
           fp.style.transform = `translate3d(${(st.x - w / 2).toFixed(1)}px,${(st.y - h / 2).toFixed(1)}px,0) scale(${st.s.toFixed(3)})`;
         });
-        return () => { stage.remove(view); offTunnel(); };
+        return () => stage.remove(view);
       }
-      return offTunnel;
     },
     intro: heroIntro
   };

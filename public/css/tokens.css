@@ -32,12 +32,10 @@
   --p4: var(--glacier);
   /* breathing of the display font axes (11.12), 0..1, written by the scroll / the sound */
   --breath: 0;
-  /* positions written by the scripts: torch (11.9), tunnel progress, timeline */
+  /* positions written by the scripts: torch (11.9), timeline */
   --tx: 50vw;
   --ty: 50vh;
-  --p: 0;
   --at: 0;
-  --vh-stations: 200;
   --display-font: 'Fraunces', Georgia, serif;
 
   /* colour */

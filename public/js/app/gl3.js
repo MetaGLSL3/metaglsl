@@ -5,8 +5,8 @@
 // The artworks are live textures: offscreen views of the stage wrapped as
 // THREE.ExternalTexture, multipass shaders included.
 //
-// Materials of the phase 11 scenes: cut glass (11.7), tunnel walls, dust in the
-// torch beam (11.9), titles in signed distance field (11.10).
+// Materials of the phase 11 scenes: cut glass (11.7), dust in the torch beam (11.9),
+// titles in signed distance field (11.10).
 import { asset, reduced, isTouch, clamp } from './util.js';
 import { stage, state } from './core.js';
 
@@ -46,7 +46,7 @@ vec2 h22(vec2 p){ return vec2(h21(p), h21(p + 17.7)); }
 float vnoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
 `;
-/** Path of the tunnel (same function in GLSL and JavaScript). */
+/** Curved path (GLSL and JavaScript); uBend = 0 keeps it straight (Explore). */
 export const PATH_GLSL = `vec2 path(float z){ return vec2(sin(z * 0.11) * 1.4, (cos(z * 0.08) - 1.0) * 0.8) * uBend; }`;
 export const path = (z, bend = 1) => [Math.sin(z * 0.11) * 1.4 * bend, (Math.cos(z * 0.08) - 1) * 0.8 * bend];
 
@@ -86,9 +86,8 @@ void main(){
   gl_FragColor = vec4(max(col, 0.0), 1.0);
 }`;
 const QUAD_VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-/** Post-process profiles per page (11.14): present on the home, discreet elsewhere. */
+/** Post-process profiles (11.14). */
 export const PROFILES = {
-  home: { aperture: 0.55, hal: 0.9, grain: 0.07, ab: 1.4 },
   explore: { aperture: 0.4, hal: 0.7, grain: 0.06, ab: 1.0 },
   calm: { aperture: 0.15, hal: 0.35, grain: 0.035, ab: 0.4 }
 };
@@ -246,59 +245,6 @@ export function glassMaterial(T, extra = {}, seed = 0) {
         vec2 b = min(vUv, 1.0 - vUv); float fr = smoothstep(0.012, 0.0, min(b.x, b.y * 1.78));
         c += uC1 * fr * (0.35 + 0.65 * uFocus);
         gl_FragColor = vec4(c * uFade, 1.0);
-      }`
-  });
-}
-
-// ---------------------------------------------------------------- tunnel walls
-export function wallMaterial(T, n = 8) {
-  return new T.ShaderMaterial({
-    side: T.BackSide,
-    uniforms: {
-      uBend: { value: 1 }, uTime: { value: 0 }, uCam: { value: new T.Vector3() }, uTorchDir: { value: new T.Vector3(0, 0, -1) }, uTorch: { value: 1 },
-      uInk: { value: new T.Vector3(0.043, 0.043, 0.047) }, uEmber: { value: new T.Vector3(1, 0.42, 0.12) }, uNacre: { value: new T.Vector3(0.95, 0.94, 0.92) },
-      uLP: { value: Array.from({ length: n }, () => new T.Vector4(0, 0, 0, 0)) }, uLC: { value: Array.from({ length: n }, () => new T.Vector3(0, 0, 0)) },
-      uD: { value: 9 }, uAudio: { value: 0 }, uFog: { value: 0.035 }
-    },
-    vertexShader: `uniform float uBend; varying vec3 vP; varying float vA;
-      ${PATH_GLSL}
-      void main(){ vec3 p = position; vA = atan(p.y, p.x); p.xy += path(p.z); vP = p; gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
-    fragmentShader: `
-      uniform float uBend, uTime, uTorch, uD, uAudio, uFog; uniform vec3 uCam, uTorchDir, uInk, uEmber, uNacre;
-      uniform vec4 uLP[${n}]; uniform vec3 uLC[${n}];
-      varying vec3 vP; varying float vA;
-      ${GLSL}
-      ${PATH_GLSL}
-      // carved panels: Voronoi cells around the tunnel (14 around, periodic), long along the axis
-      vec2 cells(vec2 q){
-        vec2 i = floor(q), f = fract(q); float d1 = 8.0, d2 = 8.0, id = 0.0;
-        for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
-          vec2 b = vec2(x, y), c = i + b; c.x = mod(c.x, 14.0);
-          vec2 r = b + h22(c) * 0.8 + 0.1 - f; float d = dot(r, r);
-          if (d < d1) { d2 = d1; d1 = d; id = h21(c + 3.1); } else if (d < d2) d2 = d;
-        }
-        return vec2(sqrt(d2) - sqrt(d1), id);
-      }
-      void main(){
-        vec2 q = vec2((vA / 6.2831853 + 0.5) * 14.0, vP.z * 0.55);
-        vec2 v = cells(q);
-        vec3 n = normalize(vec3(path(vP.z) - vP.xy, 0.0));
-        vec3 lit = vec3(0.0);
-        for (int i = 0; i < ${n}; i++) {
-          vec3 L = uLP[i].xyz - vP; float d = length(L);
-          lit += uLC[i] * uLP[i].w * (0.3 + 0.7 * max(dot(n, L / d), 0.0)) / (1.0 + d * d * 0.09);
-        }
-        vec3 tc = vP - uCam; float td = length(tc);
-        float cone = smoothstep(0.88, 0.985, dot(tc / td, uTorchDir));
-        lit += uNacre * cone * uTorch * 2.4 / (1.0 + td * td * 0.025);
-        float seam = smoothstep(0.07, 0.0, v.x);
-        float ring = exp(-abs(fract(vP.z / uD + 0.5) - 0.5) * uD * 9.0);   // a ring of embers at every station
-        float pulse = 0.6 + 0.4 * sin(uTime * 1.3 + vP.z * 0.35) + uAudio;
-        vec3 col = uInk * (1.4 + v.y * 1.2) * (0.25 + lit * 1.6);
-        col += uEmber * seam * (0.04 + 0.55 * length(lit)) + uEmber * ring * 0.16 * pulse;
-        col += vec3(0.02, 0.025, 0.03) * vnoise(q * vec2(3.0, 8.0));
-        col = mix(col, uInk, 1.0 - exp(-td * uFog));
-        gl_FragColor = vec4(col, 1.0);
       }`
   });
 }

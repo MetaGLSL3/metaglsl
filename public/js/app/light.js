@@ -15,7 +15,7 @@ import { audioLevel } from './sound.js';
 const html = document.documentElement;
 export const light = {
   rgb: [0.95, 0.94, 0.92], target: [0.95, 0.94, 0.92], l: 0, tl: 0,
-  /** a page can give the light itself (tunnel: palette of the work in front of the camera) */
+  /** a page can give the light itself (Explore: palette of the current work) */
   source: /** @type {null|(() => number[])} */ (null),
   written: '', writtenL: -1, breath: 0, writtenB: -1, audio: { level: 0, bass: 0, on: false }
 };

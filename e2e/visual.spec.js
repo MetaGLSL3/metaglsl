@@ -38,9 +38,9 @@ for (const [name, url] of [['home', '/'], ['work', '/work'], ['about', '/about']
   });
 }
 
-// the 3D scenes of phase 11 (?three forces them despite the reduced motion of the tests;
+// the 3D scene of phase 11 (?three forces them despite the reduced motion of the tests;
 // frozen time: cameras without smoothing, seeded randomness)
-for (const [name, url, sel] of [['home-tunnel', '/', '.tunnel'], ['explore-3d', '/explore', '.explore']]) {
+for (const [name, url, sel] of [['explore-3d', '/explore', '.explore']]) {
   test(`scene ${name}`, async ({ page }) => {
     test.setTimeout(90000);
     await pin(page);

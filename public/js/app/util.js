@@ -46,8 +46,7 @@ export const T = {
   prev: 'Previous', nextShader: 'Next shader', prevShader: 'Previous shader', swipeHint: 'Swipe to change shader',
   copyShadertoy: 'Copy for Shadertoy', copiedShadertoy: 'Copied — paste into Shadertoy ✓', png4k: 'PNG 4K', videoHq: 'Video (HQ)', motionBlur: 'Motion blur',
   results: n => n === 1 ? '1 shader shown' : n + ' shaders shown', close: 'Close', passes: 'Passes',
-  tunnelIndex: 'The collection, in the tunnel', tunnelHint: 'Scroll to descend · ← → · Enter to open',
-  layout: 'Layout', layoutGrid: 'Grid', layoutSpiral: 'Spiral', layoutTunnel: 'Tunnel', catalogue: 'Catalogue', timeline: 'Timeline'
+    layout: 'Layout', layoutGrid: 'Grid', layoutSpiral: 'Spiral', layoutTunnel: 'Tunnel', catalogue: 'Catalogue', timeline: 'Timeline'
 };
 
 export const ICON = {

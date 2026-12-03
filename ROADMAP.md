@@ -289,7 +289,7 @@ Trois règles pour toute la phase :
 - [x] **11.3** 🟠 `S` — **Palette automatique par œuvre** : à la capture de la vignette, l'admin extrait 3 à 5 teintes (plus seulement l'accent de 8.6). Elles pilotent la lumière, le halo et la typographie de la page de l'œuvre.
 
 **La scène d'accueil**
-- [x] **11.4** 🔴 `L` — **Le Tunnel** : l'accueil devient une descente dans un tunnel, en écho à vos tunnels.
+- ~~**11.4** 🔴 `L` — **Le Tunnel** : l'accueil devient une descente dans un tunnel, en écho à vos tunnels.~~ **Retiré à votre demande** (3 décembre 2026) : l'accueil garde son grand shader en fond. La disposition « tunnel » reste dans Explore.
   - Les œuvres tapissent les parois, chacune sur un anneau, dans l'ordre du catalogue.
   - Le défilement pilote la profondeur, avec inertie ; la caméra roule légèrement dans les courbes, comme dans 1130 H.
   - La lumière de l'anneau le plus proche éclaire les parois et l'interface.
@@ -331,11 +331,11 @@ Trois règles pour toute la phase :
   - repli automatique sur l'interface actuelle sans WebGL2, sur GPU faible (qualité adaptative), en économie d'énergie ou avec `prefers-reduced-motion` ;
   - un seul contexte WebGL par page ;
   - performance contrôlée par la régression visuelle (9.10) et par une mesure d'images par seconde dans les tests.
-- [x] **11.18** 🔴 `S` — **Accessibilité de la scène** : le tunnel et la spirale se parcourent au clavier (flèches, Tab sur les vrais liens) ; l'œuvre active est annoncée (`aria-live`) ; tout le contenu existe en HTML sous la scène ; contrastes vérifiés même sous la lumière dynamique de 11.8.
+- [x] **11.18** 🔴 `S` — **Accessibilité de la scène** : Explore (grille, spirale, tunnel) se parcourt au clavier (flèches, Tab sur les vrais liens) ; l'œuvre active est annoncée (`aria-live`) ; tout le contenu existe en HTML sous la scène ; contrastes vérifiés même sous la lumière dynamique de 11.8.
 
 Testé par `test/phase11.test.js` (budget, jetons, catalogue, palette au build, lumière qui ne colore jamais le texte) et `e2e/site-v4.spec.js` (tunnel au clavier et annoncé, Explore, replis, zoom infini, palette et lumière, code, catalogue, lentille, police, son) ; captures de référence du tunnel et d'Explore (`e2e/visual.spec.js`).
 
-**Fin de phase** : on reconnaît votre style avant même de voir une œuvre ; l'accueil donne envie de descendre le tunnel ; rien n'est perdu sur un vieux téléphone ni pour un lecteur d'écran.
+**Fin de phase** : on reconnaît votre style avant même de voir une œuvre ; Explore donne envie de parcourir le catalogue ; rien n'est perdu sur un vieux téléphone ni pour un lecteur d'écran.
 
 ---
 
@@ -368,7 +368,7 @@ Inutile tant que l'admin reste sur votre PC. À faire avant de l'exposer sur Int
 - [x] **Sprint 10 (finition visuelle)** : 9.2, 9.3, 9.4, 9.6, 8.4, 8.5
 - [x] **Sprint 11 (bonus)** : tout le reste des phases 8 à 10
 - [x] **Sprint 12 (identité)** : 11.1, 11.2, 11.3, 11.17, 11.18 (direction artistique, Three.js et ses garde-fous d'abord)
-- [x] **Sprint 13 (la descente)** : 11.4, 11.6, 11.8, 11.11 (tunnel d'accueil, zoom infini, lumière de l'œuvre, code vivant)
+- [x] **Sprint 13 (la descente)** : 11.6, 11.8, 11.11 (zoom infini, lumière de l'œuvre, code vivant ; le tunnel d'accueil 11.4 a été retiré)
 - [x] **Sprint 14 (matière)** : 11.5, 11.7, 11.10, 11.14
 - [x] **Sprint 15 (bonus)** : 11.9, 11.12, 11.13, 11.15, 11.16
 
@@ -392,7 +392,7 @@ Inutile tant que l'admin reste sur votre PC. À faire avant de l'exposer sur Int
 
 **Phase 11**
 - [ ] Accueil Three.js à 60 i/s sur un desktop milieu de gamme et ≥ 30 i/s sur mobile, repli automatique en dessous — *repli en place (sous 22 i/s pendant 4 s) ; 22 i/s mesurés en rendu logiciel (SwiftShader) dans les tests ; à mesurer sur vos appareils.*
-- [x] Poids ajouté par Three.js ≤ 150 Ko compressés, chargé seulement sur l'accueil et l'exploration — *132 Ko ; vérifié par un test, absent des autres pages (test de bout en bout).*
+- [x] Poids ajouté par Three.js ≤ 150 Ko compressés, chargé seulement sur l'exploration — *132 Ko ; vérifié par un test, absent des autres pages (test de bout en bout).*
 - [ ] Lighthouse Performance ≥ 85 et Accessibilité ≥ 95 maintenus avec la nouvelle scène — *à lancer dans Chrome (F12 → Lighthouse).*
-- [x] Toutes les pages restent utilisables au clavier, au lecteur d'écran et avec `prefers-reduced-motion` — *tunnel parcouru au clavier et annoncé, Explore aux flèches, repli avec mouvement réduit : testés.*
+- [x] Toutes les pages restent utilisables au clavier, au lecteur d'écran et avec `prefers-reduced-motion` — *Explore aux flèches et annoncé, repli avec mouvement réduit : testés.*
 - [ ] Test à l'aveugle : montrée sans œuvre, l'interface est reconnue comme « la vôtre » par quelqu'un qui connaît vos shaders — *demande une personne.*

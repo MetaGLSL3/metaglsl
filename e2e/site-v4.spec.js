@@ -1,4 +1,4 @@
-// Phase 11 — art direction and Three.js scenes: the tunnel, Explore layouts, the
+// Phase 11 — art direction and Three.js scenes: the home hero, Explore layouts, the
 // fallbacks, the infinite zoom, the palette and live light, the code ornament,
 // the catalogue, the lens, the display font, and the frame rate of the 3D scene.
 const { test, expect } = require('@playwright/test');
@@ -11,47 +11,23 @@ test.beforeEach(async ({ page }) => {
   page.on('pageerror', e => { throw e; });
 });
 
-test('11.4 / 11.18 the tunnel: real links, keyboard, announcements, the scene runs', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'desktop: the index is hidden on small screens');
-  test.setTimeout(90000);
+test('the home keeps its hero, even when the 3D scenes are allowed', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'desktop');
   await page.goto('/?three');
   await ready(page);
-  await expect(page.locator('.tunnel')).toBeVisible();
-  await expect(page.locator('.hero')).toHaveCount(0);
-  // the collection is a list of real links, with their catalogue cartouche
-  const links = page.locator('.tunnel__index a');
-  await expect(links).toHaveCount(4);
-  await expect(links.first().locator('.cat')).toBeVisible();
-  await expect.poll(() => threeRequested(page)).toBe(true);
-  await expect(page.locator('.tunnel')).toHaveClass(/is-ready/, { timeout: 30000 });
-  // 11.17: the scene draws frames (frame rate measured, logged for the record)
-  // (SwiftShader compiles each artwork on the CPU the first time it is drawn: frames resume after)
-  const flow = () => page.evaluate(() => new Promise(res => { const s = window.__metaglsl.stage, n = s.frameNo; setTimeout(() => res(s.frameNo - n), 1000); }));
-  await expect.poll(flow, { timeout: 40000, intervals: [0] }).toBeGreaterThan(3);
-  console.log(`tunnel: ${(await page.evaluate(() => window.__metaglsl.stage.frameRate)).toFixed(1)} images/s (SwiftShader, CPU)`);
-  // Tab reaches the index; focusing a link moves the tunnel to that work and announces it
-  await page.locator('#hero-title').focus();
-  await page.keyboard.press('Tab');
-  let guard = 0;
-  while (!(await page.evaluate(() => document.activeElement?.matches('.tunnel__index a'))) && guard++ < 15) await page.keyboard.press('Tab');
-  await page.keyboard.press('Tab'); // second work
-  await expect(page.locator('.tunnel__index a.is-on')).toHaveAttribute('data-i', '1', { timeout: 20000 });
-  await expect(page.locator('#announcer')).toContainText('Tweakable', { timeout: 10000 });
-  // → steps to the next work
-  await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.tunnel__index a.is-on')).toHaveAttribute('data-i', '2', { timeout: 20000 });
-  await expect(page.locator('.tunnel__i')).toHaveText('03');
-  // the scene is hidden from screen readers
-  await expect(page.locator('#stage')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.hero')).toBeVisible();
+  await expect(page.locator('.hero__shader')).toHaveCount(1);
+  await expect(page.locator('.tunnel')).toHaveCount(0);
+  await page.waitForTimeout(500);
+  expect(await threeRequested(page)).toBe(false);
 });
 
-test('11.17 fallbacks: ?lite, reduced motion, and no three.js outside the home and Explore', async ({ page, browser, isMobile }) => {
+test('11.17 fallbacks: ?lite, reduced motion, and no three.js outside Explore', async ({ page, browser, isMobile }) => {
   test.skip(isMobile, 'desktop');
   test.setTimeout(120000); // two browser contexts, on a busy CPU
   await page.goto('/?lite');
   await ready(page);
   await expect(page.locator('.hero')).toBeVisible();
-  await expect(page.locator('.tunnel')).toHaveCount(0);
   expect(await threeRequested(page)).toBe(false);
   await page.goto('/work/feedback');
   await ready(page);
@@ -88,14 +64,16 @@ test('11.5 Explore: three layouts, keys 1 2 3, the choice is kept, ← → annou
   await expect(page.locator('.explore__i')).toHaveText('02');
 });
 
-test('11.6 the infinite zoom is the default transition, and opening a work from the tunnel works', async ({ page, isMobile }) => {
+test('11.6 the infinite zoom is the default transition, and Explore opens a work', async ({ page, isMobile }) => {
   test.skip(isMobile, 'desktop');
-  await page.goto('/?three');
+  await page.goto('/explore?three');
   await ready(page);
-  await page.locator('.tunnel__index a').nth(2).click();
-  await expect(page).toHaveURL(/\/work\/feedback/);
+  await expect(page.locator('.explore')).toHaveClass(/is-ready/, { timeout: 40000 });
+  await page.locator('.explore__stage').focus();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/work\/liquid/, { timeout: 20000 });
   await notBusy(page);
-  await expect(page.locator('.detail-title')).toContainText('Feedback');
+  await expect(page.locator('.detail-title')).toContainText('Liquid');
   expect(await page.evaluate(async () => (await import('/js/app/transition.js')).pick('auto', '/', '/work/x'))).toBe('droste');
 });
 

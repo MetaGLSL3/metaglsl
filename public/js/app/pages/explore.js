@@ -256,6 +256,7 @@ function mount3d(root, list, layout0) {
           tState.shown = st.cur;
         }
       } else tu.uDis.value = Math.max(0, tu.uDis.value - dt * 1.4);
+      if (freeze != null && tState.shown === st.cur) tu.uDis.value = 0; // frozen time: the title fully drawn
       hud.place(aspect, innerWidth < 700 ? 0.085 : 0.12, 0.16);
       tu.uTime.value = time;
       tu.tMap.value = L.live(views[st.cur]); tu.uHasMap.value = views[st.cur].cache ? 1 : 0;

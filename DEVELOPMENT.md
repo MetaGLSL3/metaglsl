@@ -35,7 +35,6 @@ public/
                        verre taillé, parois, poussière, titres SDF
     light.js           lumière vivante de l'œuvre (--live), lentille du curseur, lampe torche, respiration des titres
     brand.js           jetons de marque et palettes en JavaScript (pour les scènes et les shaders d'interface)
-    pages/tunnel.js    le Tunnel de l'accueil (11.4)
     share.js           lien ?t=, PNG (4K / 8K en tuiles), vidéo image par image, GIF
     webm.js            encodeur WebM (vidéo à cadence exacte)
     sound.js           sound design
@@ -43,7 +42,7 @@ public/
     pages/*.js         une page par fichier (home, work, detail, about, explore, demo, process)
   css/                 styles (tokens.css = système de design), polices auto-hébergées
   vendor/codemirror.js éditeur de code, partagé par l'admin et le Lab du site
-  vendor/three.js      parties de Three.js utilisées (npm run vendor:three), chargé seulement par l'accueil et Explore
+  vendor/three.js      parties de Three.js utilisées (npm run vendor:three), chargé seulement par Explore
   admin/               admin (index.html, admin.js, admin.css) ; preview.html = aperçu second écran
 data/
   site.json            contenu publié (versionné)
