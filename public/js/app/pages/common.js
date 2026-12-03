@@ -1,4 +1,4 @@
-import { esc, href, pad, splitText, T, ICON } from '../util.js';
+import { esc, href, pad, splitText, cartouche, T, ICON } from '../util.js';
 import { state, tagsHtml } from '../core.js';
 
 export const featured = () => { const f = state.shaders.filter(s => s.featured); return f.length ? f : state.shaders.slice(0, 4); };
@@ -13,7 +13,7 @@ export function card(s, i) {
       <div class="fcard__frame"></div>
     </div>
     <div class="fcard__meta">
-      <span class="fcard__num">${pad(i + 1)}</span>
+      <span class="fcard__num">${cartouche(s, i)}</span>
       <h3 class="fcard__title">${esc(s.title)}</h3>
       <span class="fcard__year">${esc(s.year || '')}</span>
       ${s.subtitle ? `<p class="fcard__sub">${esc(s.subtitle)}</p>` : ''}

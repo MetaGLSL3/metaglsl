@@ -30,7 +30,12 @@ public/
     main.js            démarrage, chrome (nav, menu), mode économie, boucle
     core.js            état, scène WebGL partagée, vignettes, scroll, curseur
     router.js          routes, rendu des pages, transitions
-    transition.js      dissolution en shader entre les pages
+    transition.js      transitions en shader entre les pages (zoom infini / droste par défaut)
+    gl3.js             couche Three.js (11.2) : chargement à la demande, contexte WebGL partagé, post-process,
+                       verre taillé, parois, poussière, titres SDF
+    light.js           lumière vivante de l'œuvre (--live), lentille du curseur, lampe torche, respiration des titres
+    brand.js           jetons de marque et palettes en JavaScript (pour les scènes et les shaders d'interface)
+    pages/tunnel.js    le Tunnel de l'accueil (11.4)
     share.js           lien ?t=, PNG (4K / 8K en tuiles), vidéo image par image, GIF
     webm.js            encodeur WebM (vidéo à cadence exacte)
     sound.js           sound design
@@ -38,6 +43,7 @@ public/
     pages/*.js         une page par fichier (home, work, detail, about, explore, demo, process)
   css/                 styles (tokens.css = système de design), polices auto-hébergées
   vendor/codemirror.js éditeur de code, partagé par l'admin et le Lab du site
+  vendor/three.js      parties de Three.js utilisées (npm run vendor:three), chargé seulement par l'accueil et Explore
   admin/               admin (index.html, admin.js, admin.css) ; preview.html = aperçu second écran
 data/
   site.json            contenu publié (versionné)
@@ -46,7 +52,8 @@ data/
 test/                  tests node --test
 e2e/                   tests Playwright ; __screenshots__/ = références visuelles par système
 bench/                 banc de fidélité Shadertoy
-tools/                 génération du bundle CodeMirror et des polices
+tools/                 génération des bundles CodeMirror et Three.js, et des polices
+DESIGN.md              direction artistique : palette, matière, typographie, mouvement, règles
 ```
 
 ### Le moteur (`ShaderStage`)
@@ -109,6 +116,23 @@ et utilisée par défaut sur le site. Le visiteur peut les modifier avec le pann
 
 L'admin compile d'abord chaque shader publié et refuse de publier en cas d'erreur.
 `PUBLISH_DRY=1` construit dans un dossier temporaire sans toucher à git (tests).
+
+## Scènes Three.js (phase 11)
+
+Three.js ne crée pas son propre contexte : `gl3.js` construit un `WebGLRenderer` sur le contexte WebGL2 du moteur. Chaque image :
+
+1. le moteur dessine les shaders (vues à l'écran et vues `offscreen` des œuvres) ;
+2. depuis le crochet `after` (`onAfter` dans `core.js`, par ordre), la scène Three se dessine dans ses propres cibles, avec les œuvres en `THREE.ExternalTexture` (la texture de la vue offscreen, multipasse compris) ;
+3. le post-process d'interface (flou de profondeur à l'angle d'or, halation, grain, aberration) produit l'image finale, posée sur le stage par `stage.drawQuad` ;
+4. les titres SDF sont dessinés après le post-process (nets) ;
+5. le moteur reprend la main (`resetState` de Three, échantillonneurs détachés, `_bindTri`).
+
+Les programmes sont compilés en arrière-plan (`compileAsync`) avant la première image de la scène.
+
+- `threeAllowed()` décide (WebGL2, pas de mouvement réduit, pas de mode économie, appareil correct, réglage `tunnel`). `?lite` / `?three` forcent. Un navigateur automatisé (`navigator.webdriver` : tests, robots) garde l'interface classique sauf avec `?three`.
+- Sous 22 images/s pendant 4 s, la page repasse à l'interface classique (`rerender` du routeur).
+- Le bundle `public/vendor/three.js` ne contient que les classes de `tools/three-entry.js` ; `test/phase11.test.js` vérifie qu'il reste sous 150 Ko compressés et qu'aucun module ne l'importe statiquement.
+- Temps figé (`?freeze=2`) : caméras sans lissage et hasard à graine fixe, pour la régression visuelle.
 
 ## Régression visuelle (9.10)
 

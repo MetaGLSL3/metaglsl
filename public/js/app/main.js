@@ -6,6 +6,8 @@ import { state, stage, scroller, cursor, bindMagnets, updateMagnets, updateFx, s
 import { renderPage, startPage, bindLinks } from './router.js';
 import { initSound } from './sound.js';
 import { preload as preloadTransition } from './transition.js';
+import { initLight } from './light.js';
+import { displayFont } from './brand.js';
 
 // ---------------------------------------------------------------- data
 function localize() {
@@ -35,6 +37,8 @@ function renderChrome() {
 function applySettings() {
   const S = state.settings;
   document.documentElement.style.setProperty('--accent', S.accent || '#d4ff3a');
+  // display font of the large titles (11.12), chosen in the admin
+  document.documentElement.dataset.display = displayFont();
   stage.opts.scale = clamp(parseFloat(S.quality) || 0.85, 0.25, 1);
   stage.opts.post = S.postfx !== false && !reduced && !isTouch && !state.economy ? 1 : false;
   // blue-noise dithering of the final image: no banding in dark gradients (9.1)
@@ -101,6 +105,7 @@ async function boot() {
   initMenu();
   initSound();
   initEconomy();
+  initLight();
   bindLinks();
   addEventListener('pointermove', e => { state.mouse.x = e.clientX; state.mouse.y = e.clientY; }, { passive: true });
   bindMagnets(nav);

@@ -6,7 +6,9 @@ const path = require('path');
 
 const OUT = path.join(__dirname, '..', 'public', 'fonts');
 const CSS = path.join(__dirname, '..', 'public', 'css', 'fonts.css');
-const URL = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap';
+// display fonts of 11.12 (variable, OFL): Fraunces (opsz, wght, SOFT, WONK), Bricolage Grotesque (opsz, wdth, wght), Bodoni Moda (opsz, wght)
+const URL = 'https://fonts.googleapis.com/css2?family=Inter+Tight:wght@100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500'
+  + '&family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Bodoni+Moda:opsz,wght@6..96,400..900&display=swap';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36';
 
 (async () => {
@@ -22,6 +24,7 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
     const weight = body.match(/font-weight:\s*(\d+(?: \d+)?)/)[1]; // "100 900" for a variable font (9.8)
     const src = body.match(/url\((https:[^)]+\.woff2)\)/)[1];
     const range = body.match(/unicode-range:\s*([^;]+);/)[1];
+    const stretch = (body.match(/font-stretch:\s*([^;]+);/) || [])[1];
     const name = `${family.toLowerCase().replace(/\s+/g, '-')}-${style === 'italic' ? 'i' : ''}${weight.includes(' ') ? 'var' : weight}.woff2`;
     if (!files.has(src)) {
       const buf = Buffer.from(await (await fetch(src)).arrayBuffer());
@@ -29,7 +32,7 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
       files.set(src, name);
       console.log('  ✓', name, (buf.length / 1024).toFixed(1) + ' KB');
     }
-    out.push(`@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; font-display: swap; src: url('../fonts/${files.get(src)}') format('woff2'); unicode-range: ${range}; }`);
+    out.push(`@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight};${stretch ? ` font-stretch: ${stretch};` : ''} font-display: swap; src: url('../fonts/${files.get(src)}') format('woff2'); unicode-range: ${range}; }`);
   }
   fs.writeFileSync(CSS, out.join('\n') + '\n');
   console.log('  ✓ public/css/fonts.css');

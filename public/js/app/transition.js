@@ -4,16 +4,18 @@
 //   displace  — the brightest parts of the image melt first, the image flows
 //   ripple    — a ring spreads from the click and refracts the image
 //   pixelsort — columns of pixels drip, sorted by brightness
+//   droste    — infinite log-polar zoom (11.6): the page sinks into itself, copies of it
+//               nested ever smaller, and the new page opens at its heart (default)
 // Durations come from the motion tokens (--dur-*). With reduced motion: a plain fade (8.5).
 import { $, wait, reduced } from './util.js';
 import { stage } from './core.js';
 
-export const MODES = ['dissolve', 'displace', 'ripple', 'pixelsort'];
+export const MODES = ['dissolve', 'displace', 'ripple', 'pixelsort', 'droste'];
 
 const FS = `#version 300 es
 precision highp float;
 uniform vec2 uRes, uOrigin; uniform float uP, uTime, uDir, uHasSnap, uFill; uniform int uMode; uniform vec3 uBg, uAccent;
-uniform sampler2D uSnap;
+uniform sampler2D uSnap, uOld; uniform float uHasOld;
 out vec4 o;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
@@ -21,8 +23,44 @@ float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
 float fbm(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
 vec3 snap(vec2 uv){ return uHasSnap > 0.5 ? texture(uSnap, clamp(uv, 0.001, 0.999)).rgb : uBg; }
 float lum(vec2 uv){ return dot(snap(uv), vec3(0.299, 0.587, 0.114)); }
+// Droste: the image nested in itself, ever smaller, on a log-polar spiral.
+// zoom = 0 → the image as it is; each unit of zoom goes one copy deeper.
+vec3 droste(sampler2D tex, vec2 uv, float zoom, vec2 asp){
+  const float LS = 1.16315;                      // log of the scale between two copies (3.2)
+  vec2 p = (uv - 0.5) * asp;
+  float r = max(length(p), 1e-5), a = atan(p.y, p.x);
+  float l = log(r) - zoom * LS;
+  float rout = 0.5 * asp.x;                      // the outer copy fills the screen width
+  float k = ceil((l - log(rout)) / LS);
+  float lr = l - k * LS;
+  a += 0.18 * (k + zoom);                        // the copies turn as they shrink (spiral)
+  vec2 q = exp(lr) * vec2(cos(a), sin(a));
+  vec2 st = q / asp + 0.5;
+  float shade = 1.0 - 0.05 * clamp(-k, 0.0, 6.0);  // the deeper copies are a little darker
+  return texture(tex, clamp(st, 0.001, 0.999)).rgb * shade;
+}
 void main(){
   vec2 uv = gl_FragCoord.xy / uRes, asp = vec2(uRes.x / uRes.y, 1.0), q = uv * asp * 2.6;
+  if (uMode == 4) {
+    // cover (uDir > 0): the old page zooms into itself. Reveal (uDir < 0): the new page,
+    // a small picture at the heart of the old one, grows until it fills the screen.
+    float e = uDir > 0.0 ? uP : 1.0 + (1.0 - uP);
+    vec3 old = uDir > 0.0 ? droste(uSnap, uv, e * 1.15, asp) : (uHasOld > 0.5 ? droste(uOld, uv, e * 1.15, asp) : uBg);
+    vec3 c = old;
+    if (uDir < 0.0) {
+      float sc = max(1.0 - uP, 1e-3);               // size of the new page
+      vec2 p = (uv - 0.5) * asp, rot = vec2(cos(uP * 0.6), sin(uP * 0.6));
+      p = vec2(p.x * rot.x - p.y * rot.y, p.x * rot.y + p.y * rot.x);
+      vec2 nu = p / asp / sc + 0.5;
+      vec2 inside = step(vec2(0.0), nu) * step(nu, vec2(1.0));
+      float m = inside.x * inside.y;
+      vec2 b = min(nu, 1.0 - nu) * asp * sc;
+      float rim = exp(-min(b.x, b.y) * 160.0) * m * step(0.001, uP);
+      c = mix(old, uHasSnap > 0.5 ? texture(uSnap, clamp(nu, 0.001, 0.999)).rgb : uBg, m) + uAccent * rim * 1.4;
+    }
+    o = vec4(c, uHasSnap > 0.5 || uHasOld > 0.5 ? 1.0 : smoothstep(0.0, 0.2, uP));
+    return;
+  }
   float t = uTime, P = uP, glowK = 38.0, f, edge = P * 1.35 - 0.2;
   vec3 extra = vec3(0.0); float extraA = 0.0;
   if (uMode == 1) {            // displace: luminance-guided melt
@@ -60,7 +98,7 @@ void main(){
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
 
-let gl = null, prog = null, U = {}, cvs = null, raf = 0, snapTex = null, hasSnap = 0;
+let gl = null, prog = null, U = {}, cvs = null, raf = 0, snapTex = null, oldTex = null, hasSnap = 0, hasOld = 0;
 const state = { mode: 'dissolve', origin: [0.5, 0.5], fill: 0 };
 const hex = c => { const m = String(c || '#d4ff3a').replace('#', ''); const v = m.length === 3 ? m.split('').map(x => x + x).join('') : m; return [0, 2, 4].map(i => parseInt(v.slice(i, i + 2), 16) / 255); };
 /** Motion token in milliseconds (--dur-4 → 900). */
@@ -83,12 +121,17 @@ function init() {
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    ['uRes', 'uP', 'uTime', 'uDir', 'uBg', 'uAccent', 'uMode', 'uOrigin', 'uHasSnap', 'uSnap', 'uFill'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
-    snapTex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, snapTex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    ['uRes', 'uP', 'uTime', 'uDir', 'uBg', 'uAccent', 'uMode', 'uOrigin', 'uHasSnap', 'uSnap', 'uFill', 'uOld', 'uHasOld'].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+    const mk = () => {
+      const t = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([11, 11, 12, 255]));
+      return t;
+    };
+    snapTex = mk(); oldTex = mk();
     document.documentElement.classList.add('gl-curtain');
   } catch (e) { console.warn(e); gl = false; }
   return !!gl;
@@ -129,6 +172,8 @@ function draw(p, dir) {
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.useProgram(prog);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, snapTex); gl.uniform1i(U.uSnap, 0);
+  gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, oldTex); gl.uniform1i(U.uOld, 1); gl.uniform1f(U.uHasOld, hasOld);
+  gl.activeTexture(gl.TEXTURE0);
   gl.uniform2f(U.uRes, w, h); gl.uniform1f(U.uP, p); gl.uniform1f(U.uTime, performance.now() / 1000); gl.uniform1f(U.uDir, dir);
   gl.uniform1i(U.uMode, MODES.indexOf(state.mode));
   gl.uniform2f(U.uOrigin, state.origin[0], state.origin[1]);
@@ -165,9 +210,8 @@ export function pick(setting, from, to) {
   if (setting === 'random') return MODES[Math.floor(Math.random() * MODES.length)];
   const isDetail = r => /^\/work\/[^/]+/.test(r || '');
   if (isDetail(from) && isDetail(to)) return 'ripple';
-  if (isDetail(to)) return 'displace';
-  if (/^\/(explore|demo)/.test(to || '')) return 'pixelsort';
-  return 'dissolve';
+  if (/^\/demo/.test(to || '')) return 'pixelsort';
+  return 'droste';                      // the signature transition (11.6)
 }
 /** Transition of the next navigation: mode and click point (0..1, y up). */
 export function prepare(mode, origin) {
@@ -208,8 +252,11 @@ export async function reveal() {
   }
   if (gl) {
     curtain.classList.add('is-leaving');
+    // droste: the old page stays (it keeps zooming) while the new one grows at its heart
+    if (state.mode === 'droste') { [snapTex, oldTex] = [oldTex, snapTex]; hasOld = hasSnap; }
     await snapshot(); // the new page guides the reveal
     await animate(1, 0, timing().reveal, -1);
+    hasOld = 0;
     curtain.classList.remove('is-in', 'is-leaving', 'is-gl');
     return;
   }

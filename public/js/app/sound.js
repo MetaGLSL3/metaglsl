@@ -2,13 +2,14 @@
 import { $, ICON, T, isTouch } from './util.js';
 
 const KEY = 'metaglsl-sfx';
-let ctx = null, master = null, lastHover = 0;
+let ctx = null, master = null, analyser = null, lastHover = 0;
 export const sfx = { on: localStorage.getItem(KEY) === '1' };
 
 function ac() {
   if (!ctx) {
     ctx = new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = 0.18; master.connect(ctx.destination);
+    analyser = ctx.createAnalyser(); analyser.fftSize = 256; master.connect(analyser);
   }
   if (ctx.state === 'suspended') ctx.resume();
   return ctx;
@@ -25,7 +26,9 @@ const FLAVOUR = {
   dissolve: { type: 'bandpass', f0: 300, f1: 3200, f2: 500, q: 2.5 },
   displace: { type: 'lowpass', f0: 1800, f1: 260, f2: 120, q: 6 },
   ripple: { type: 'bandpass', f0: 900, f1: 2400, f2: 700, q: 9, ring: true },
-  pixelsort: { type: 'highpass', f0: 600, f1: 5200, f2: 2400, q: 1.2, crackle: true }
+  pixelsort: { type: 'highpass', f0: 600, f1: 5200, f2: 2400, q: 1.2, crackle: true },
+  // the infinite zoom falls into itself: a deep sweep, then a ring when the new page opens
+  droste: { type: 'lowpass', f0: 2600, f1: 180, f2: 900, q: 8, ring: true }
 };
 /**
  * @param {'hover'|'click'|'whoosh'} kind
@@ -68,4 +71,35 @@ export function initSound() {
     if (a && !a.contains(e.relatedTarget)) play('hover');
   });
   document.addEventListener('click', e => { if (e.target.closest('a, button') && !e.target.closest('.nav__sound')) play('click'); });
+}
+
+// ---------------------------------------------------------------- reactivity (11.15)
+const bins = new Uint8Array(512);
+let level = 0, bass = 0;
+/** Mean energy of an analyser, 0..1 (all bins) and of its low bins (bass). */
+function energy(an) {
+  const n = Math.min(bins.length, an.frequencyBinCount);
+  an.getByteFrequencyData(bins);
+  let all = 0, low = 0;
+  const lowN = Math.max(2, Math.floor(n / 12));
+  for (let i = 0; i < n; i++) { all += bins[i]; if (i < lowN) low += bins[i]; }
+  return [all / n / 255, low / lowN / 255];
+}
+/**
+ * Sound level of the page, 0..1, smoothed: interface sounds (when on) and the music
+ * of the artworks or of the demo mode (when playing). 0 when everything is silent,
+ * so nothing reacts unless the visitor turned the sound on.
+ * @param {any} [stage] the shader stage (music channels)
+ * @returns {{ level:number, bass:number, on:boolean }}
+ */
+export function audioLevel(stage) {
+  let l = 0, b = 0, on = false;
+  if (sfx.on && analyser) { const [x, y] = energy(analyser); l = Math.max(l, x * 3); b = Math.max(b, y * 2); on = true; }
+  for (const m of Object.values((stage && stage.streams) || {})) {
+    if (m.kind !== 'music' || !m.an || !m.el || m.el.paused) continue;
+    const [x, y] = energy(m.an); l = Math.max(l, x * 1.6); b = Math.max(b, y * 1.3); on = true;
+  }
+  level += (Math.min(1, l) - level) * (l > level ? 0.5 : 0.08);
+  bass += (Math.min(1, b) - bass) * (b > bass ? 0.6 : 0.1);
+  return { level, bass, on };
 }

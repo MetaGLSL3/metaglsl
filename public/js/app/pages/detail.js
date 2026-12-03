@@ -2,12 +2,13 @@
 // inputs (2.6 / 2.8 / 10.2), sound pass (2.9), series (6.8), process (6.9),
 // previous / next with precompilation (8.3), mobile sheets and swipe (8.4),
 // per-shader accent (8.6), HQ exports (9.9), copy for Shadertoy (10.11)
-import { $, $$, esc, href, url, pad, splitText, rich, highlight, T, ICON, toast, isTouch, asset } from '../util.js';
+import { $, $$, esc, href, url, pad, splitText, rich, highlight, cartouche, T, ICON, toast, isTouch, asset, reduced } from '../util.js';
 import { state, stage, scroller, tagsHtml, spec, paramsOf } from '../core.js';
 import { footer, heroIntro } from './common.js';
 import { shareLink, savePNG, recordVideo, recordGIF, copyForShadertoy } from '../share.js';
 import { navigate } from '../router.js';
 import { statsApi } from '../stats.js';
+import { applyPalette } from '../brand.js';
 
 const passTabs = s => {
   const list = [];
@@ -69,6 +70,7 @@ export default function detail(slug) {
     html: `
     <section class="detail-hero">
       <div class="detail-hero__shader" data-shader="${esc(s.id)}" data-priority="high" id="mainShader"></div>
+      <pre class="codeplay" aria-hidden="true" hidden><code></code></pre>
       <div class="detail-hero__ui">
         <div class="detail-top mono">
           <a class="back" href="${href('/work')}" data-magnetic>${ICON.back} ${T.work}</a>
@@ -79,6 +81,7 @@ export default function detail(slug) {
           </nav>
         </div>
         <div>
+          <div class="detail-cat reveal" data-hero style="--d:200ms">${cartouche(s, i)}</div>
           <h1 class="detail-title split" data-hero tabindex="-1">${splitText(s.title)}</h1>
           <div class="detail-bar">
             <p class="detail-sub reveal" data-hero style="--d:500ms">${esc(s.subtitle || '')}</p>
@@ -193,6 +196,32 @@ export default function detail(slug) {
       const t0 = parseFloat(new URLSearchParams(location.search).get('t'));
       if (view && t0 > 0) view.time = t0;
       const cleanups = [];
+      // palette of the artwork (11.3): light, halo and title gradient of the page
+      cleanups.push(applyPalette(s));
+      if (Array.isArray(s.palette) && s.palette.length) root.querySelector('.detail-hero')?.classList.add('has-palette');
+      // the code as ornament (11.11): written while the shader compiles, then it fades as the image appears
+      const cp = $('.codeplay', root);
+      if (cp && view && !reduced && stage.supported && (s.code || '').trim()) {
+        const src = s.code.replace(/^\s*\n/, '').slice(0, 1600), out = cp.firstElementChild;
+        let k = 0, hold = 0, raf = 0;
+        cp.hidden = false;
+        const tick = () => {
+          if (!cp.isConnected) return;
+          const pending = el.classList.contains('is-pending');
+          const cs = stage.compileStats, prog = cs && cs.total ? cs.done / cs.total : 0;
+          // the real compile progress sets the pace; once the image is there, the rest is written at once
+          const cap = pending ? src.length * (0.35 + 0.6 * prog) : src.length;
+          k = Math.min(cap, k + (pending ? 7 : 90));
+          out.innerHTML = highlight(src.slice(0, Math.floor(k))) + '<span class="codeplay__caret"></span>';
+          if (!pending && k >= src.length) {
+            if (!hold) { hold = performance.now(); cp.classList.add('is-done'); }
+            if (performance.now() - hold > 260) { cp.classList.add('is-out'); setTimeout(() => cp.remove(), 1400); return; }
+          }
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        cleanups.push(() => cancelAnimationFrame(raf));
+      }
       // per-shader accent (8.6): the whole interface takes the shader's colour
       if (s.accent) {
         const html = document.documentElement, before = html.style.getPropertyValue('--accent');

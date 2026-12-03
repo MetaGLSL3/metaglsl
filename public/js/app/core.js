@@ -17,6 +17,19 @@ export const stage = new ShaderStage(canvas, {
 });
 if (!stage.supported) document.documentElement.classList.add('no-webgl');
 
+/**
+ * Drawing after the shaders, in order (low first): page scenes (Three.js, 0),
+ * live light sampling (50), cursor lens (90). Returns a remover.
+ * @param {(gl:WebGL2RenderingContext, api:any)=>void} fn @param {number} [order]
+ */
+const afterHooks = [];
+export function onAfter(fn, order = 0) {
+  const h = { fn, order };
+  afterHooks.push(h); afterHooks.sort((a, b) => a.order - b.order);
+  return () => { const k = afterHooks.indexOf(h); if (k >= 0) afterHooks.splice(k, 1); };
+}
+stage.after = (gl, api) => { for (const h of afterHooks.slice()) { try { h.fn(gl, api); } catch (e) { console.error(e); } } };
+
 /** Shader → view options (code + passes + params) */
 export const spec = s => ({
   key: s.id, code: s.code, common: s.common || '', buffers: s.buffers || [], channels: s.channels || [], cubeA: s.cubeA || null,

@@ -1,5 +1,5 @@
 // Work: tag / series filters, search and sort (6.7, 6.8)
-import { $, $$, esc, pad, splitText, T } from '../util.js';
+import { $, $$, esc, pad, href, splitText, catalog, T } from '../util.js';
 import { state, scroller, announce } from '../core.js';
 import { card, footer, heroIntro } from './common.js';
 
@@ -12,6 +12,17 @@ export default function work() {
   state.shaders.forEach(s => { if (s.series) series[s.series] = (series[s.series] || 0) + 1; });
   const seriesList = Object.entries(series);
   const q0 = new URLSearchParams(location.search);
+  // timeline of the catalogue (11.13): works placed by date (code "1130 A" or creation date)
+  const dated = state.shaders.map(s => {
+    const c = catalog(s), d = s.createdAt ? new Date(s.createdAt) : null;
+    const md = c ? [c.month, c.day] : d && !isNaN(+d) ? [d.getMonth() + 1, d.getDate()] : null;
+    return md ? { s, c, x: (md[0] - 1) * 31 + md[1], label: c ? c.code : `${pad(md[1])}.${pad(md[0])}` } : null;
+  }).filter(Boolean).sort((a, b) => a.x - b.x);
+  const span = dated.length ? [dated[0].x, dated[dated.length - 1].x] : [0, 1];
+  const timeline = dated.length >= 2 ? `
+    <nav class="timeline" aria-label="${T.timeline}">
+      <ol>${dated.map(d => `<li style="--at:${((d.x - span[0]) / Math.max(1, span[1] - span[0])).toFixed(4)}"><a href="${href('/work/' + d.s.slug)}" title="${esc(d.s.title)}"><span class="mono">${esc(d.label)}</span></a></li>`).join('')}</ol>
+    </nav>` : '';
   return {
     title: T.work + ' — ' + S.siteName,
     html: `
@@ -38,6 +49,7 @@ export default function work() {
         </select>
       </div>
     </div>
+    ${timeline}
     <p class="grid-empty mono" hidden role="status">${T.noResult}</p>
     <div class="grid">${state.shaders.map(card).join('')}</div>
     ${footer()}`,

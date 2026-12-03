@@ -124,7 +124,8 @@ test('9.6 transitions: the mode follows the pair of pages', async ({ page, isMob
     const t = await import('/js/app/transition.js');
     return [t.pick('auto', '/work', '/work/x'), t.pick('auto', '/work/a', '/work/b'), t.pick('auto', '/', '/explore'), t.pick('auto', '/work', '/about'), t.pick('pixelsort', '/', '/about'), t.MODES.includes(t.pick('random', '/', '/'))];
   });
-  expect(mode).toEqual(['displace', 'ripple', 'pixelsort', 'dissolve', 'pixelsort', true]);
+  // the infinite zoom is the default (11.6); detail ↔ detail keeps the ripple
+  expect(mode).toEqual(['droste', 'ripple', 'droste', 'droste', 'pixelsort', true]);
 });
 
 test('10.10 Lab: one CodeMirror tab per pass, a buffer edit reaches the live view', async ({ page, isMobile }) => {

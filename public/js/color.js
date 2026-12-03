@@ -65,7 +65,42 @@
     const [h, s] = toHsl(c);
     return toHex(fromHsl([h, Math.max(0.65, s), 0.6]));
   }
-  const api = { rgb, toHex, contrast, ensureContrast, dominant };
+  /**
+   * Palette of a thumbnail (11.3): up to `n` distinct hues, the strongest first.
+   * Hue histogram (36 bins) of the saturated, visible pixels; peaks at least 40°
+   * apart; each colour keeps its own mean lightness (clamped to stay visible on
+   * the dark background). A grey picture gives its mean tint.
+   * @param {Uint8ClampedArray|number[]} data RGBA pixels
+   * @param {number} [n] @param {number} [step]
+   * @returns {string[]} hex colours
+   */
+  function palette(data, n = 5, step = 4) {
+    const bins = new Float64Array(36), acc = Array.from({ length: 36 }, () => [0, 0, 0]);
+    let grey = [0, 0, 0], gw = 0;
+    for (let i = 0; i < data.length; i += 4 * step) {
+      const c = [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255];
+      const max = Math.max(...c), min = Math.min(...c), sat = max ? (max - min) / max : 0;
+      if (max < 0.12) continue;
+      if (sat < 0.18) { grey = grey.map((g, k) => g + c[k] * max); gw += max; continue; }
+      const [h] = toHsl(c), k = Math.min(35, Math.floor(h * 36)), w = sat * max * max;
+      bins[k] += w; acc[k][0] += c[0] * w; acc[k][1] += c[1] * w; acc[k][2] += c[2] * w;
+    }
+    const smooth = k => bins[k] + 0.5 * (bins[(k + 35) % 36] + bins[(k + 1) % 36]);
+    const order = [...Array(36).keys()].filter(k => bins[k] > 0).sort((a, b) => smooth(b) - smooth(a));
+    const picked = [];
+    for (const k of order) {
+      if (picked.length >= n) break;
+      if (picked.some(p => Math.min(Math.abs(p - k), 36 - Math.abs(p - k)) < 4)) continue;
+      picked.push(k);
+    }
+    const out = picked.map(k => {
+      const [h, s, l] = toHsl(acc[k].map(v => v / bins[k]));
+      return toHex(fromHsl([h, Math.max(0.45, s), Math.min(0.78, Math.max(0.42, l))]));
+    });
+    if (!out.length && gw) { const [h, s, l] = toHsl(grey.map(v => v / gw)); out.push(toHex(fromHsl([h, s, Math.min(0.85, Math.max(0.55, l))]))); }
+    return out;
+  }
+  const api = { rgb, toHex, contrast, ensureContrast, dominant, palette };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else /** @type {any} */ (global).MetaColor = api;
 })(typeof window !== 'undefined' ? window : globalThis);

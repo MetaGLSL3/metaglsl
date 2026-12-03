@@ -38,6 +38,20 @@ for (const [name, url] of [['home', '/'], ['work', '/work'], ['about', '/about']
   });
 }
 
+// the 3D scenes of phase 11 (?three forces them despite the reduced motion of the tests;
+// frozen time: cameras without smoothing, seeded randomness)
+for (const [name, url, sel] of [['home-tunnel', '/', '.tunnel'], ['explore-3d', '/explore', '.explore']]) {
+  test(`scene ${name}`, async ({ page }) => {
+    test.setTimeout(90000);
+    await pin(page);
+    await page.goto(url + '?three&freeze=2');
+    await settle(page);
+    await expect(page.locator(sel)).toHaveClass(/is-ready/, { timeout: 40000 });
+    await page.waitForTimeout(1500);
+    await expect(page).toHaveScreenshot(name + '.png', { ...shot, maxDiffPixelRatio: 0.01 });
+  });
+}
+
 test('shaders at t = 2 s', async ({ page }) => {
   await page.goto('/robots.txt');
   await page.evaluate(() => { document.body.innerHTML = '<canvas id="c" width="16" height="16"></canvas>'; });

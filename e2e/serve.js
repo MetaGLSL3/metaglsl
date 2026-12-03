@@ -24,6 +24,9 @@ site.shaders.push({
   id: 'mu', slug: 'music', title: 'Music', tags: ['audio'], year: 2026, channels: ['music:/uploads/tone.wav'],
   code: 'void mainImage(out vec4 o, in vec2 f){ float s = texture(iChannel0, vec2(0.04, 0.25)).r; o = vec4(s, s, s, 1.0); }'
 });
+// dates for the catalogue timeline (11.13), a palette for the detail page (11.3)
+site.shaders.forEach((s, i) => { s.createdAt = new Date(Date.UTC(2026, 10, 3 + i * 6)).toISOString(); });
+site.shaders.find(s => s.id === 'm4').palette = ['#3dd6ff', '#ff6a1f', '#b48cff'];
 fs.writeFileSync(path.join(dir, 'data', 'site.json'), JSON.stringify(site));
 Object.assign(process.env, { DATA_DIR: path.join(dir, 'data'), THUMBS_DIR: path.join(dir, 'thumbs'), UPLOADS_DIR: path.join(dir, 'uploads'), ADMIN_PASSWORD: 'e2e-password', PUBLISH_DRY: '1', PORT: process.env.PORT || '3333', HOST: '127.0.0.1' });
 process.on('exit', () => fs.rmSync(dir, { recursive: true, force: true }));

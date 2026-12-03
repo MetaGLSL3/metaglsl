@@ -43,7 +43,11 @@ async function build(opts = {}) {
   data.shaders = (data.shaders || []).filter(s => s.published !== false);
   const S = data.settings || {};
   // per-shader accents (8.6): readable on the dark background (WCAG AA, 4.5:1), same hue
-  for (const s of data.shaders) if (s.accent) s.accent = ensureContrast(s.accent, '#0b0b0c', 4.5);
+  for (const s of data.shaders) {
+    if (s.accent) s.accent = ensureContrast(s.accent, '#0b0b0c', 4.5);
+    // palette (11.3): also used for the title of the page, so readable too
+    if (Array.isArray(s.palette)) s.palette = s.palette.slice(0, 5).map(c => ensureContrast(c, '#0b0b0c', 4.5));
+  }
   if (S.accent) S.accent = ensureContrast(S.accent, '#0b0b0c', 4.5);
   const name = S.siteName || 'MetaGLSL';
   const siteUrl = (domain ? `https://${domain}` : (S.siteUrl || opts.siteUrl || '')).replace(/\/+$/, '');

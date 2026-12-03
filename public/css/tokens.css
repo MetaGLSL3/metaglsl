@@ -4,9 +4,45 @@
    style.css and admin.css comes from here (test/design.test.js checks it).
    ========================================================================== */
 :root {
+  /* brand (11.1, DESIGN.md): the palette of the shaders themselves — stage black,
+     ember, amber, infrared, nacre; green marble and glacier blue as counterpoint.
+     Hex values first, OKLCH below for the browsers that support it (same colours). */
+  --ink: #0b0b0c;
+  --nacre: #f2f0eb;
+  --ember: #ff6a1f;
+  --amber: #ffb347;
+  --infrared: #ff2d55;
+  --pearl: #efe6d4;
+  --marble: #3fae8c;
+  --glacier: #7fc8ff;
+  /* matter (11.1): grain, halo and glass shared by the site, the admin and the 3D scenes */
+  --grain-amount: .06;
+  --halo-radius: 60px;
+  --halo-strength: .35;
+  --glass-edge: rgba(255, 179, 71, .22);
+  --glass-sheen: rgba(239, 230, 212, .08);
+  /* live light of the artwork (11.8): "r g b" triplet and luminance 0..1, written by light.js */
+  --live: 242 240 235;
+  --live-l: 0;
+  /* palette of the current artwork (11.3); defaults = brand */
+  --p0: var(--ember);
+  --p1: var(--amber);
+  --p2: var(--infrared);
+  --p3: var(--marble);
+  --p4: var(--glacier);
+  /* breathing of the display font axes (11.12), 0..1, written by the scroll / the sound */
+  --breath: 0;
+  /* positions written by the scripts: torch (11.9), tunnel progress, timeline */
+  --tx: 50vw;
+  --ty: 50vh;
+  --p: 0;
+  --at: 0;
+  --vh-stations: 200;
+  --display-font: 'Fraunces', Georgia, serif;
+
   /* colour */
-  --bg: #0b0b0c;
-  --fg: #f2f0eb;
+  --bg: var(--ink);
+  --fg: var(--nacre);
   --muted: rgba(242, 240, 235, .62);
   --line: rgba(242, 240, 235, .14);
   --line-strong: rgba(242, 240, 235, .22);
@@ -93,4 +129,18 @@
   --z-toast: 150;
   --z-skip: 200;
   --z-top: 300;
+}
+
+/* the same brand colours in OKLCH (11.1): one perceptual space for every hue */
+@supports (color: oklch(0% 0 0)) {
+  :root {
+    --ink: oklch(15% .0021 286.1);
+    --nacre: oklch(95.53% .007 88.6);
+    --ember: oklch(70.18% .1979 42.5);
+    --amber: oklch(82.08% .1486 72.1);
+    --infrared: oklch(64.97% .2383 17.9);
+    --pearl: oklch(92.72% .0259 84.6);
+    --marble: oklch(67.85% .1129 169.2);
+    --glacier: oklch(80.58% .1071 242.3);
+  }
 }

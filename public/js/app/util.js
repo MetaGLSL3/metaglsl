@@ -45,7 +45,9 @@ export const T = {
   stillImage: 'Still image', failCompile: 'This shader does not compile on this device — still image shown.', failDevice: 'This device cannot render this shader correctly — still image shown.',
   prev: 'Previous', nextShader: 'Next shader', prevShader: 'Previous shader', swipeHint: 'Swipe to change shader',
   copyShadertoy: 'Copy for Shadertoy', copiedShadertoy: 'Copied — paste into Shadertoy ✓', png4k: 'PNG 4K', videoHq: 'Video (HQ)', motionBlur: 'Motion blur',
-  results: n => n === 1 ? '1 shader shown' : n + ' shaders shown', close: 'Close', passes: 'Passes'
+  results: n => n === 1 ? '1 shader shown' : n + ' shaders shown', close: 'Close', passes: 'Passes',
+  tunnelIndex: 'The collection, in the tunnel', tunnelHint: 'Scroll to descend · ← → · Enter to open',
+  layout: 'Layout', layoutGrid: 'Grid', layoutSpiral: 'Spiral', layoutTunnel: 'Tunnel', catalogue: 'Catalogue', timeline: 'Timeline'
 };
 
 export const ICON = {
@@ -128,3 +130,27 @@ export function toast(msg) {
   t.textContent = msg; t.classList.add('is-on');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('is-on'), 2400);
 }
+
+// ---------------------------------------------------------------- catalogue (11.13)
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/**
+ * Catalogue number of a work, read from titles such as "1130 A" or "1127 A (UFO)":
+ * month, day and the letter of the day. null when the title has no such code.
+ * @param {{title?:string, year?:number|string}} s
+ */
+export function catalog(s) {
+  const m = String((s && s.title) || '').match(/^(\d{2})(\d{2})\s*([A-Z])(\d?)\b/);
+  if (!m) return null;
+  const month = +m[1], day = +m[2];
+  if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const rest = String(s.title).slice(m[0].length).replace(/[()]/g, ' ').replace(/^[\s—–-]+/, '').replace(/\s+/g, ' ').trim();
+  return { code: `${m[1]}${m[2]} ${m[3]}${m[4]}`, month, day, letter: m[3] + m[4], label: `${MONTHS[month - 1]} ${day}`, rest, year: s.year || '' };
+}
+/** Cartouche of a work: its catalogue code (month·day + letter), or its number in the collection. */
+export function cartouche(s, i) {
+  const c = catalog(s);
+  if (c) return `<span class="cat" aria-label="Catalogue ${esc(c.code)}, ${esc(c.label)}${c.year ? ' ' + esc(c.year) : ''}"><b>${pad(c.month)}<i>·</i>${pad(c.day)}</b><em>${esc(c.letter)}</em>${c.year ? `<small>${esc(c.year)}</small>` : ''}</span>`;
+  return `<span class="cat cat--num" aria-label="Number ${i + 1}"><b>N°${pad(i + 1)}</b>${s.year ? `<small>${esc(s.year)}</small>` : ''}</span>`;
+}
+/** Title without its catalogue code when it has a name too: "1127 A (UFO)" → "UFO". */
+export const shortTitle = s => { const c = catalog(s); return c && c.rest ? c.rest : String((s && s.title) || ''); };

@@ -45,7 +45,6 @@ export function renderPage(path) {
   state.route = path;
   if (state.cleanup) { try { state.cleanup(); } catch (e) { console.error(e); } state.cleanup = null; }
   stage.clear();
-  stage.after = null;
   pruneMagnets();
   const page = resolve(path);
   state.page = page;
@@ -89,7 +88,8 @@ addEventListener('pointerdown', e => { origin = [e.clientX / innerWidth, 1 - e.c
 /**
  * @param {string} to
  * @param {boolean} [push]
- * @param {{ swift?: boolean }} [opt] swift: fast swap between two shaders (previous / next, 8.3)
+ * @param {{ swift?: boolean, mode?: string }} [opt] swift: fast swap between two shaders (previous / next, 8.3);
+ *   mode: transition forced by the page (the tunnel dives into an artwork, then zooms: 'droste')
  */
 export async function navigate(to, push = true, opt = {}) {
   const u = new URL(to, location.origin);
@@ -117,7 +117,7 @@ export async function navigate(to, push = true, opt = {}) {
     origin = null;
     return;
   }
-  const mode = pick(state.settings.transition || 'auto', state.route, route);
+  const mode = opt.mode || pick(state.settings.transition || 'auto', state.route, route);
   prepare(mode, origin);
   origin = null;
   const t = timing();
@@ -151,4 +151,15 @@ export function bindLinks() {
     navigate(u.pathname + u.search + u.hash);
   });
   addEventListener('popstate', () => navigate(location.pathname + location.search + location.hash, false));
+}
+
+/**
+ * Renders the current page again without a transition (the 3D scenes fall back to
+ * the plain interface on a weak device, 11.17). The scroll position is kept.
+ */
+export function rerender() {
+  const y = scroller.current;
+  const page = renderPage(state.route);
+  scroller.to(y, true);
+  startPage(page, false);
 }

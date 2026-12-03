@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "typecheck": "tsc -p jsconfig.json",
     "bench": "node bench/run.js",
-    "vendor": "node tools/vendor-codemirror.js",
+    "vendor": "node tools/vendor-codemirror.js && node tools/vendor-three.js",
+    "vendor:three": "node tools/vendor-three.js",
     "fonts": "node tools/fetch-fonts.js"
   },
   "engines": {
@@ -30,6 +31,7 @@
     "@types/node": "^22.20.7",
     "codemirror": "^6.0.2",
     "esbuild": "^0.28.2",
+    "three": "^0.187.0",
     "typescript": "^7.0.2"
   }
 }
