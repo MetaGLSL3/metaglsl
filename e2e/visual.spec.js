@@ -23,6 +23,8 @@ async function settle(page) {
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('#preloader')).toHaveCount(0, { timeout: 15000 });
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.is-pending')].filter(el => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight * 0.85; }).length), { timeout: 20000 }).toBe(0);
+  // with ?freeze=, a shader stops after 60 frames: wait for all drawn views to be still
+  await expect.poll(() => page.evaluate(() => [...window.__metaglsl.stage.views].filter(v => v._drawn && v.enabled).every(v => v.frame >= 60)), { timeout: 30000 }).toBe(true);
   await page.waitForTimeout(300);
 }
 const shot = { animations: /** @type {'disabled'} */ ('disabled'), caret: /** @type {'hide'} */ ('hide'), threshold: 0.1, maxDiffPixelRatio: 0.002 };

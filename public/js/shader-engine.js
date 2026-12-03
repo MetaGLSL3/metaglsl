@@ -1416,7 +1416,8 @@ void main(){
      */
     _renderPasses(v, F, passes, w, h, dest, x, y, scissor) {
       const gl = this.gl;
-      const frozen = v.paused && !v._step && v.frame > 0 && v._drawn;
+      // paused, or frozen time once the buffers have run 60 frames (still image for visual tests)
+      const frozen = (v.paused && !v._step && v.frame > 0 && v._drawn) || (this.opts.freezeTime != null && v.frame >= 60 && v._drawn);
       if (!frozen) this._runBuffers(v, F, passes, w, h);
       const img = passes[passes.length - 1];
       const fx = v.fx && !this.webgl1 && this.hfmt ? v.fx : null;
@@ -1539,7 +1540,7 @@ void main(){
       gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, this.bnTex); gl.bindSampler(unit, null);
       gl.uniform1i(P.uBN, unit);
       // golden-ratio offsets: the pattern changes every frame (temporal dither)
-      const k = this.frameNo % 64;
+      const k = this.opts.freezeTime != null ? 0 : this.frameNo % 64; // frozen time: a still image (9.10)
       gl.uniform2f(P.uBNOff, Math.floor((k * 0.61803398875 % 1) * 64), Math.floor((k * 0.7548776662 % 1) * 64));
     }
     /**
